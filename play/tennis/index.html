@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../config.js"></script><script src="../../gate.js"></script>
+<script src="../../config.js"></script><script src="../../gate.js"></script><script src="../../firebase-config.js"></script><script src="../../net.js"></script><script src="../../door.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>테니스 체험판</title>
@@ -60,6 +60,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #face{flex:none;width:86px;height:86px;border-radius:50%;background:#cfa074;border:4px solid var(--ink);position:relative;box-shadow:0 4px 0 var(--ink)}
 #face::before,#face::after{content:"";position:absolute;top:-10px;width:30px;height:30px;border-radius:50%;background:#cfa074;border:4px solid var(--ink);z-index:-1}
 #face::before{left:-4px}#face::after{right:-4px}
+#face{overflow:hidden}#face svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}#face::before,#face::after{display:none}
 #face i{position:absolute;top:34px;width:9px;height:12px;border-radius:50%;background:var(--ink)}#face i:first-child{left:24px}#face i:nth-child(2){right:24px}
 #face u{position:absolute;left:28px;top:48px;width:30px;height:20px;border-radius:50%;background:#f1d2b0}
 #face s{position:absolute;left:37px;top:20px;width:28px;height:5px;background:var(--ink);border-radius:3px;transform:rotate(-14deg)}
@@ -80,7 +81,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #btns .btn{text-align:left;display:flex;align-items:center;gap:10px;font-size:17px}
 #btns .btn b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:400;font-size:15px}
 </style>
-<div id="dlg"><div id="face"><i></i><i></i><u></u><s></s><em></em></div><div id="say"><span id="who">체육 선생님</span><p id="line"></p><span id="next">▼ 눌러서 계속</span></div></div>
+<div id="dlg"><div id="face"><svg viewBox="0 0 86 86" aria-hidden="true"><rect width="86" height="86" fill="#55477f"/><path d="M8 86c2-16 14-22 35-22s33 6 35 22z" fill="#c0392b" stroke="#2f2745" stroke-width="3"/><path d="M43 64v22" stroke="#fff" stroke-width="3"/><path d="M30 64q13 12 26 0" fill="none" stroke="#f2b632" stroke-width="3"/><rect x="38" y="72" width="10" height="6" rx="2" fill="#d9dde6" stroke="#2f2745" stroke-width="1.5"/><rect x="36" y="52" width="14" height="14" fill="#dba577" stroke="#2f2745" stroke-width="3"/><path d="M23 30c0-13 9-20 20-20s20 7 20 20v10c0 8-3 13-7 16h-26c-4-3-7-8-7-16z" fill="#dba577" stroke="#2f2745" stroke-width="3"/><path d="M22 30c-1-14 9-22 21-22s22 8 21 22c-3-7-7-10-21-10s-18 3-21 10z" fill="#1f1a2b"/><ellipse cx="21.5" cy="37" rx="3" ry="5" fill="#dba577" stroke="#2f2745" stroke-width="2"/><ellipse cx="64.500" cy="37" rx="3" ry="5" fill="#dba577" stroke="#2f2745" stroke-width="2"/><path d="M27 28l13 6M59 28l-13 6" stroke="#1f1a2b" stroke-width="5" stroke-linecap="round"/><path d="M41.500 27v5M44.500 27v5" stroke="#b98058" stroke-width="1.5"/><rect x="29" y="35.500" width="9" height="3" rx="1" fill="#1f1a2b"/><rect x="48" y="35.500" width="9" height="3" rx="1" fill="#1f1a2b"/><path d="M43 37v7h-3" fill="none" stroke="#b98058" stroke-width="2"/><path d="M34 52q9-6 18 0" fill="none" stroke="#5a2a22" stroke-width="3" stroke-linecap="round"/></svg></div><div id="say"><span id="who">체육 선생님</span><p id="line"></p><span id="next">▼ 눌러서 계속</span></div></div>
 <div id="ov"><div id="card"><h2 id="ct"></h2><div id="stars"></div><p id="cb"></p><div id="btns"></div></div></div>
 <style>
 #party{display:flex;flex-direction:column;gap:6px;min-width:min(320px,84vw)}
@@ -353,8 +354,8 @@ function point(w,why){if(state!=='rally')return;state='point';stT=2.0;pts[w]++;f
 if(pts[w]>=4&&pts[w]-pts[1-w]>=2){over=true;hud();setTimeout(function(){endGame(w===0);},1300);}else{hud();setTimeout(function(){if(!over)toast(w===0?'우리 팀 득점!':'상대 팀 득점');},1350);}}
 function endGame(win){if(phase!=='play')return;phase='end';$('pad').style.display='none';joyOff();$('joy').style.display='none';$('note').style.display='none';$('gauge').style.display='none';
 var st=Object.keys(STAT).map(function(k){return k+' '+STAT[k]+'번';}).join(' · ')||'없음';
-if(win){sfx('win');confetti(90);banner('게임!',2000);setTimeout(function(){showCard('win','테니스 승리!','한 게임을 먼저 따냈습니다.\n가장 길었던 랠리 '+maxRally+'번\n우리 팀이 쓴 기술: '+st+'\n\n방 문이 열렸습니다. 실제 게임에서는 이제 방 안으로 들어가 방탈출을 시작합니다.',[['다시 하기',function(){location.reload();}],['확인',null,1]],pts[1]===0?3:pts[1]<=2?2:1);},2100);}
-else{sfx('lose');banner('패배…',2000);setTimeout(function(){showCard('info','아쉽게 졌습니다','상대가 한 게임을 먼저 따냈습니다.\n우리 팀이 쓴 기술: '+st+'\n\n문은 아직 잠겨 있습니다. 다시 도전해 보세요.',[['다시 도전',function(){location.reload();},1]]);},2100);}}
+if(win){if(window.SE_DOOR)SE_DOOR.won();sfx('win');confetti(90);banner('게임!',2000);setTimeout(function(){showCard('win','테니스 승리!','한 게임을 먼저 따냈습니다.\n가장 길었던 랠리 '+maxRally+'번\n우리 팀이 쓴 기술: '+st+'\n\n방 문이 열렸습니다!',(window.SE_DOOR?SE_DOOR.winBtns():[['다시 하기',function(){location.reload();}],['확인',null,1]]),pts[1]===0?3:pts[1]<=2?2:1);},2100);}
+else{sfx('lose');banner('패배…',2000);setTimeout(function(){showCard('info','아쉽게 졌습니다','상대가 한 게임을 먼저 따냈습니다.\n우리 팀이 쓴 기술: '+st+'\n\n문은 아직 잠겨 있습니다. 다시 도전해 보세요.',(window.SE_DOOR?SE_DOOR.loseBtns():[['다시 도전',function(){location.reload();},1]]));},2100);}}
 $('snd').onclick=function(){muted=!muted;$('snd').textContent=muted?'소리 끔':'소리 켬';sfx('click');};
 $('go').onclick=function(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
 if(joined.length<2){sfx('click');toast('복식은 혼자서 시작할 수 없어요. 모둠 친구를 기다려 주세요');return;}

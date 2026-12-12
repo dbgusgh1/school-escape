@@ -10,13 +10,34 @@
      .team .uid .sid .place            .here {uid:{...}} 지금 같은 공간에 있는 사람
      .names() 같은 공간 팀원 이름       .onChange(cb) 사람·팀이 바뀔 때마다 cb()
      .roster() 방 전체 명단 {uid:{name,animal,team,…}}
-   과학실 협동판(play/science)이 이 값을 써서 팀원 캐릭터·쪽지·자물쇠를 함께 씀. */
+   과학실 협동판(play/science)이 이 값을 써서 팀원 캐릭터·쪽지·자물쇠를 함께 씀.
+   6단계(복도 연결)에서 더한 것
+     .clear()       이 방을 깼다고 기록: teams/{팀}/cleared/{장소}=true, teams/{팀}/keys=깬 방 수
+     .toCorridor()  복도로 나감(복도는 이 방 문 앞에서 시작)
+     .selfClear     true 면 "우리 팀이 이 방을 탈출했어요" 안내를 이 파일이 띄우지 않음(방이 스스로 처리)
+     이미 깬 방에 들어오면 바로 복도로 돌려보냄. 내가 방 안에 있는 동안 팀 친구가 먼저 깨면 안내 뒤 복도로. */
 (function(){
 if(!window.SE||!window.SEN||window.SE_BLOCKED||!SE.page)return;
 if(SE.isTeacher()&&/try/.test(String(location.hash||'')))return; /* 교사의 "해 보기"는 혼자 하는 체험판 그대로 */
 var sid=SE.room();if(!sid)return;
 var place=SE.page,uid='',base=null,team=0,roster={},gone=false,chip=null,open=false,cbs=[];
 var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);}};window.SE_SPACE=S;
+var isRoom=SE.isRoom(place),clRef=null,clCb=null;
+function from(p){try{sessionStorage.setItem('se_from',p);}catch(e){}}
+S.selfClear=false;
+S.toCorridor=function(){from(place);go('../corridor/');};
+S.clear=function(){S.selfClear=true;if(!team||!base)return Promise.resolve();var tb=base.child('teams/'+team);
+return tb.child('cleared/'+place).set(true).then(function(){return tb.child('cleared').once('value');}).then(function(q){var c=q.val()||{},k=0;for(var pl in c)if(c[pl])k++;return tb.child('keys').set(k);});};
+/* 팀 친구가 먼저 이 방을 깼을 때 */
+function teamCleared(){if(gone||document.getElementById('seCleared'))return;var o=document.createElement('div');o.id='seCleared';o.setAttribute('role','dialog');
+o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(42,35,64,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Jua,sans-serif';
+var c=document.createElement('div');c.style.cssText='background:#fbf3e2;border:4px solid #2f2745;border-radius:22px;box-shadow:0 8px 0 #2f2745;max-width:420px;width:100%;box-sizing:border-box;overflow:hidden;text-align:center;color:#2f2745';
+var h=document.createElement('div');h.textContent=SE.placeName(place)+' 탈출 성공!';h.style.cssText='font-size:21px;padding:12px 16px;background:#4cb87a;color:#fff;border-bottom:4px solid #2f2745';
+var p=document.createElement('p');p.textContent='우리 팀 친구가 이 방을 탈출했어요. 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요.';p.style.cssText='margin:16px 20px;font-size:17px;line-height:1.6';
+var b=document.createElement('button');b.type='button';b.textContent='복도로 나가기';b.style.cssText='font:19px Jua,sans-serif;color:#2f2745;margin:0 0 18px;padding:11px 26px;border-radius:16px;border:3px solid #2f2745;background:#f2b632;box-shadow:0 4px 0 #2f2745;cursor:pointer';
+b.onclick=function(){S.toCorridor();};c.appendChild(h);c.appendChild(p);c.appendChild(b);o.appendChild(c);document.body.appendChild(o);}
+function watchClear(){if(!isRoom)return;if(clRef)clRef.off('value',clCb);var first=true;clRef=base.child('teams/'+team+'/cleared/'+place);
+clCb=clRef.on('value',function(s){var v=s.val()===true;if(first){first=false;if(v)S.toCorridor();return;}if(v&&!S.selfClear)teamCleared();});}
 function go(u,wait){if(gone)return;if(wait){setTimeout(function(){go(u);},wait);return;}gone=true;location.replace(u);}
 function names(){var a=[];for(var k in S.here){var r=roster[k];if(r&&r.name)a.push(String(r.name)+(k===uid?'(나)':''));}return a.sort();}
 function draw(){cbs.forEach(function(cb){try{cb();}catch(e){}});if(!chip)return;
@@ -26,7 +47,7 @@ chip.textContent=T.n+' · '+SE.placeName(place)+' · 함께 '+Math.max(1,n.lengt
 function present(){if(!S.ref)return;var me=base.child('players/'+uid),sp=S.ref.child('players/'+uid);me.child('online').onDisconnect().set(false);sp.onDisconnect().remove();me.update({online:true,place:place});sp.update({at:SEN.TS});}
 function enter(t){var moved=!!team;if(S.ref){var old=S.ref.child('players/'+uid);S.ref.child('players').off();old.onDisconnect().cancel();old.remove();}
 team=t;S.team=t;S.key='T'+t+'_'+place;S.ref=base.child('spaces/'+S.key);S.here={};
-S.ref.child('players').on('value',function(s){S.here=s.val()||{};draw();});present();
+S.ref.child('players').on('value',function(s){S.here=s.val()||{};draw();});present();watchClear();
 if(moved)say('선생님이 '+(SE.TEAMS[t]?SE.TEAMS[t].n:t+'팀')+'으로 옮겼어요');}
 function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9998;background:#2f2745;color:#fff;border:2px solid #f2b632;border-radius:999px;padding:9px 16px;font:16px Jua,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3200);}
 function mount(){chip=document.createElement('button');chip.type='button';chip.id='seSpace';chip.setAttribute('aria-label','우리 팀 공간 정보');

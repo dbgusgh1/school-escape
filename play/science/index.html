@@ -60,6 +60,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #face{flex:none;width:86px;height:86px;border-radius:50%;background:#cfa074;border:4px solid var(--ink);position:relative;box-shadow:0 4px 0 var(--ink)}
 #face::before,#face::after{content:"";position:absolute;top:-10px;width:30px;height:30px;border-radius:50%;background:#cfa074;border:4px solid var(--ink);z-index:-1}
 #face::before{left:-4px}#face::after{right:-4px}
+#face{overflow:hidden}#face svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}#face::before,#face::after{display:none}
 #face i{position:absolute;top:34px;width:9px;height:12px;border-radius:50%;background:var(--ink)}#face i:first-child{left:24px}#face i:nth-child(2){right:24px}
 #face u{position:absolute;left:28px;top:48px;width:30px;height:20px;border-radius:50%;background:#f1d2b0}
 #face s{position:absolute;left:37px;top:20px;width:28px;height:5px;background:var(--ink);border-radius:3px;transform:rotate(-14deg)}
@@ -94,7 +95,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #btns .btn{text-align:left;display:flex;align-items:center;gap:10px;font-size:17px}
 #btns .btn b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:400;font-size:15px}
 </style>
-<div id="dlg"><div id="face"><i></i><i></i><u></u><s></s><em></em></div><div id="say"><span id="who">체육 선생님</span><p id="line"></p><span id="next">눌러서 계속</span></div></div>
+<div id="dlg"><div id="face"><svg viewBox="0 0 86 86" aria-hidden="true"><rect width="86" height="86" fill="#55477f"/><path d="M8 86c2-16 14-22 35-22s33 6 35 22z" fill="#c0392b" stroke="#2f2745" stroke-width="3"/><path d="M43 64v22" stroke="#fff" stroke-width="3"/><path d="M30 64q13 12 26 0" fill="none" stroke="#f2b632" stroke-width="3"/><rect x="38" y="72" width="10" height="6" rx="2" fill="#d9dde6" stroke="#2f2745" stroke-width="1.5"/><rect x="36" y="52" width="14" height="14" fill="#dba577" stroke="#2f2745" stroke-width="3"/><path d="M23 30c0-13 9-20 20-20s20 7 20 20v10c0 8-3 13-7 16h-26c-4-3-7-8-7-16z" fill="#dba577" stroke="#2f2745" stroke-width="3"/><path d="M22 30c-1-14 9-22 21-22s22 8 21 22c-3-7-7-10-21-10s-18 3-21 10z" fill="#1f1a2b"/><ellipse cx="21.5" cy="37" rx="3" ry="5" fill="#dba577" stroke="#2f2745" stroke-width="2"/><ellipse cx="64.500" cy="37" rx="3" ry="5" fill="#dba577" stroke="#2f2745" stroke-width="2"/><path d="M27 28l13 6M59 28l-13 6" stroke="#1f1a2b" stroke-width="5" stroke-linecap="round"/><path d="M41.500 27v5M44.500 27v5" stroke="#b98058" stroke-width="1.5"/><rect x="29" y="35.500" width="9" height="3" rx="1" fill="#1f1a2b"/><rect x="48" y="35.500" width="9" height="3" rx="1" fill="#1f1a2b"/><path d="M43 37v7h-3" fill="none" stroke="#b98058" stroke-width="2"/><path d="M34 52q9-6 18 0" fill="none" stroke="#5a2a22" stroke-width="3" stroke-linecap="round"/></svg></div><div id="say"><span id="who">체육 선생님</span><p id="line"></p><span id="next">눌러서 계속</span></div></div>
 <div id="ov"><div id="card"><h2 id="ct"></h2><div id="stars"></div><p id="cb"></p><div id="hintbox"><div id="hints"></div><div id="hintT"></div></div><div id="inrow"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 써 주세요" aria-label="답"><button class="btn gold" id="ok">확인</button></div><div id="err"></div><div id="btns"></div></div></div>
 <div id="title"><h1>학교 <b>탈출</b></h1><p id="sub">마지막 수행평가 · 과학실</p><button class="btn gold" id="go">시작하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -320,7 +321,31 @@ o.m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:false,alphaTest:
 o.model=critter(color,kind,outfit);o.g.add(o.model);scene.add(o.g);return o;}
 var player=makeChar('b',0,5,0,0);player.face=Math.PI;
 var npcs=[makeChar('b',-3,4.5,3,10),makeChar('b',3,5,1,7),makeChar('b',1.5,6.6,2,8)];
-var teacher=makeChar('r',-1,-7.3,2,0);teacher.face=0;teacher.g.scale.set(1.45,1.45,1.45);
+var teacher=makeChar('r',-1,-7.3,2,0);teacher.face=0;teacher.g.scale.set(1,1,1);
+/* 체육 선생님은 곰이 아니라 사람(인상 쓴 7등신, 빨간 체육복, 호루라기) */
+function humanT(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
+[-1,1].forEach(function(sg){var L=new THREE.Group();L.position.set(sg*0.13,1.14,0);g.add(L);tadd(L,S,NV,0,-0.3,0,0.125,0.34,0.13);tadd(L,S,NV,0,-0.76,0,0.1,0.32,0.105);tadd(L,box(0.02,0.9,0.06),'#ffffff',sg*0.118,-0.5,0,1,1,1,true);tadd(L,S,'#ffffff',0,-1.08,0.07,0.1,0.065,0.19);legs.push(L);});
+tadd(g,S,NV,0,1.14,0,0.26,0.16,0.17);
+tadd(g,S,RD,0,1.48,0,0.29,0.36,0.19);tadd(g,S,RD,0,1.72,0,0.37,0.17,0.2);
+tadd(g,box(0.03,0.62,0.02),'#ffffff',0,1.5,0.185,1,1,1,true);tadd(g,box(0.5,0.07,0.36),'#ffffff',0,1.2,0,1,1,1,true);
+tadd(g,S,RD,0,1.9,0,0.12,0.06,0.11);
+[-1,1].forEach(function(sg){var A=new THREE.Group();A.position.set(sg*0.4,1.76,0);A.rotation.z=sg*0.1;g.add(A);tadd(A,S,RD,0,-0.2,0,0.1,0.26,0.1);tadd(A,S,RD,0,-0.56,0,0.085,0.25,0.085);tadd(A,box(0.02,0.7,0.05),'#ffffff',sg*0.092,-0.36,0,1,1,1,true);tadd(A,S,SK,0,-0.84,0,0.075,0.085,0.075);armsP.push(A);});
+tadd(g,cyl(0.07,0.12),SK,0,1.96,0);
+var ln=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.012,6,24),TM('#f2b632'));ln.rotation.x=1.15;ln.position.set(0,1.83,0.07);g.add(ln);
+tadd(g,box(0.09,0.05,0.04),'#d9dde6',0,1.67,0.21);tadd(g,cyl(0.03,0.04),'#d9dde6',0.03,1.67,0.21).rotation.x=Math.PI/2;
+var hd=new THREE.Group();hd.position.y=2.0;g.add(hd);var hi=new THREE.Group();hd.add(hi);
+tadd(hi,S,SK,0,0.13,0,0.155,0.185,0.165);tadd(hi,box(0.23,0.11,0.2),SK,0,0.0,0.03);
+tadd(hi,S,BK,0,0.235,-0.045,0.165,0.115,0.165);
+[-1,1].forEach(function(sg){tadd(hi,S,SK,sg*0.16,0.12,0,0.028,0.045,0.03,true);
+e=tadd(hi,box(0.052,0.02,0.012),BK,sg*0.062,0.15,0.156,1,1,1,true);e.userData.sy=1;eyes.push(e);
+e=tadd(hi,box(0.1,0.034,0.022),BK,sg*0.064,0.192,0.158,1,1,1,true);e.rotation.z=sg*0.5;
+e=tadd(hi,box(0.034,0.016,0.012),'#5a2a22',sg*0.054,0.012,0.135,1,1,1,true);e.rotation.z=-sg*0.7;
+e=tadd(hi,box(0.012,0.05,0.012),'#b98058',sg*0.018,0.215,0.158,1,1,1,true);});
+tadd(hi,S,'#c98f62',0,0.095,0.168,0.027,0.04,0.03,true);
+tadd(hi,box(0.085,0.016,0.012),'#5a2a22',0,0.028,0.137,1,1,1,true);
+tadd(hi,S,'#b98058',0,-0.01,0.09,0.12,0.07,0.07,true).visible=false;
+g.userData={feet:[],arms:[[],[]],head:hi,eyes:eyes,ears:[],bl:2,legs:legs,armsP:armsP};return g;}
+teacher.g.remove(teacher.model);teacher.model=humanT();teacher.g.add(teacher.model);
 
 var all=[player].concat(npcs);all.concat([teacher]).forEach(function(o){o.sh.visible=false;});
 var NAMES=['토끼','고양이','곰','여우','병아리'];
@@ -338,7 +363,7 @@ var seed0=window.__seed;
 function nameOf(id){if(id===myId)return '나';var r=(SP.roster()||{})[id];return r&&r.name?String(r.name):'친구';}
 function hereN(){var n=0;for(var k in (SP.here||{}))n++;return Math.max(1,n);}
 function coErr(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');}
-if(CO){TC.y='#f2b632';if(typeof HOOD!=='undefined')HOOD.y='#d99a1c';npcs.forEach(function(n){scene.remove(n.g);});npcs.length=0;
+if(CO){SP.selfClear=true;TC.y='#f2b632';if(typeof HOOD!=='undefined')HOOD.y='#d99a1c';npcs.forEach(function(n){scene.remove(n.g);});npcs.length=0;
 var me0=(SP.roster()||{})[myId]||{},tcol=(SE.TEAMS[SP.team]||{c:'b'}).c;scene.remove(player.g);
 player=makeChar(tcol,Math.round((Math.random()*5-2.5)*10)/10,Math.round((4.6+Math.random()*2)*10)/10,me0.animal||0,0);player.face=Math.PI;player.sh.visible=false;all=[player];}
 /* 같은 공간의 팀원 캐릭터 */
@@ -347,7 +372,7 @@ for(id in here){if(id===myId)continue;var r=ro[id],h=here[id]||{};if(!r||!r.name
 if(!m){m=MATES[id]=makeChar((SE.TEAMS[r.team]||{c:'b'}).c,h.x,h.z,r.animal||0,0);m.sh.visible=false;tag(m,String(r.name),(SE.TEAMS[r.team]||{h:'#4c6fd0'}).h);}
 if(Math.hypot(m.pos.x-h.x,m.pos.z-h.z)>9)m.pos.set(h.x,0,h.z);m.target.set(h.x,0,h.z);}
 for(id in MATES){if(!here[id]){scene.remove(MATES[id].g);delete MATES[id];}}}
-tag(player,'나','#f2b632');npcs.forEach(function(n){tag(n,NAMES[n.kind],'#4c6fd0');});tag(teacher,'체육 선생님','#ef6a5e');
+tag(player,'나','#f2b632');npcs.forEach(function(n){tag(n,NAMES[n.kind],'#4c6fd0');});tag(teacher,'체육 선생님','#ef6a5e');teacher.g.children[teacher.g.children.length-1].position.y=2.7;
 var AC=null,muted=false;
 function tone(f,t0,d,type,v){if(!AC||muted)return;try{var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(v||0.12,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+0.03);}catch(e){}}
 function sfx(n){if(n==='click')tone(720,0,0.06,'square',0.04);
@@ -446,8 +471,8 @@ function finish(){if(done)return;focus=false;locks=5;done=true;hud();sfx('unlock
 $('note').style.display='none';
 setTimeout(function(){doorOpen=true;DOOR.gem.visible=false;DOOR.halo.visible=false;phase='done';banner('탈출 성공!',2400);confetti(90);sfx('win');
 all.forEach(function(o,i){o.hold=true;o.job=null;o.queue=[];o.target.set(-9.5+((i%2)?0.55:-0.55),0,-7.0+i*0.55);});},700);
-setTimeout(function(){var s=Math.floor(clock),st=wrong===0?3:wrong<=2?2:1;showCard('win',CO?'탈출 성공! 열쇠 조각 획득':'과학실 탈출!','걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 틀린 횟수 '+wrong+'번 · 살펴본 곳 '+seen+'곳\n\n'+(CO?'우리 팀이 열쇠 조각 하나를 얻었습니다! 선생님의 안내를 기다려 주세요.':'열쇠 조각 하나를 얻었습니다. 실제 게임에서는 여기서 이 방의 스포츠 게임이 열리고, 이기면 복도로 나갑니다.'),[['확인',null,1]],st);},3600);
-if(CO){var tb=SEN.ref('sessions/'+SP.sid+'/teams/'+SP.team);tb.child('cleared/science').set(true).then(function(){return tb.child('cleared').once('value');}).then(function(q){var c=q.val()||{},k=0;for(var pl in c)if(c[pl])k++;return tb.child('keys').set(k);}).catch(coErr);}}
+setTimeout(function(){var s=Math.floor(clock),st=wrong===0?3:wrong<=2?2:1;showCard('win',CO?'탈출 성공! 열쇠 조각 획득':'과학실 탈출!','걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 틀린 횟수 '+wrong+'번 · 살펴본 곳 '+seen+'곳\n\n'+(CO?'우리 팀이 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요. 복도에는 좀비가 있으니 조심!':'열쇠 조각 하나를 얻었습니다. 실제 게임에서는 여기서 이 방의 스포츠 게임이 열리고, 이기면 복도로 나갑니다.'),CO?[['복도로 나가기',function(){SP.toCorridor();},1]]:[['확인',null,1]],st);},3600);
+if(CO)SP.clear().catch(coErr);}
 /* 팀이 함께 쓰는 상태를 내 화면에 반영 (누가 주웠는지, 어떤 자물쇠가 풀렸는지) */
 function applyState(){if(!CO||!started)return;if(typeof ST.seed==='number'&&ST.seed!==seed0){location.reload();return;}
 var N=ST.notes||{},S2=ST.seen||{},K=ST.locks||{},i,m=0;
@@ -511,7 +536,7 @@ for(var fi=flashes.length-1;fi>=0;fi--){var f=flashes[fi];f.t-=dt;if(f.t<=0){f.m
 if(doorOpen)doorP.rotation.y+=(-1.95-doorP.rotation.y)*Math.min(1,dt*3);
 npcs.forEach(function(o){var moving=step(o,dt,t,2.0);if(!moving){if(o.job){o.jt=(o.jt||0)+dt;if(o.jt>1.0){o.jt=0;if(o.job.clue&&!o.job.clue.found)mark(o.job,NAMES[o.kind]);else see(o.job);nextJob(o);o.wait=1.5;hud();}}
 else if(!o.hold&&started){o.wait-=dt;if(o.wait<0){o.wait=1.5+Math.random()*3;o.target.set((Math.random()*2-1)*9.5,0,-4.5+Math.random()*12);}}}});
-step(teacher,dt,t,2.0);
+step(teacher,dt,t,2.0);(function(){var u=teacher.model.userData,sw=Math.sin((teacher.wp||0)*0.55)*(teacher.amp||0);u.legs[0].rotation.x=sw*0.55;u.legs[1].rotation.x=-sw*0.55;u.armsP[0].rotation.x=-sw*0.45;u.armsP[1].rotation.x=sw*0.45;teacher.model.rotation.z=0;})();
 if(CO){for(var mk in MATES)step(MATES[mk],dt,t,3.6);
 if(started&&now-lastSend>320&&(Math.abs(player.pos.x-sentX)>0.15||Math.abs(player.pos.z-sentZ)>0.15)){lastSend=now;sentX=player.pos.x;sentZ=player.pos.z;SP.ref.child('players/'+myId).update({x:Math.round(sentX*10)/10,z:Math.round(sentZ*10)/10});}}
 if(!step(player,dt,t,3.4)&&pend){var q=pend;pend=null;trigger(q);}

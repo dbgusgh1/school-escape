@@ -511,7 +511,8 @@ function pickPart(pt){if(pt.name==='축구공'){focus=false;locks=5;done=true;hu
 $('note').style.display='none';
 setTimeout(function(){doorOpen=true;DOOR.gem.visible=false;DOOR.halo.visible=false;phase='done';banner('탈출 성공!',2400);confetti(90);sfx('win');
 all.forEach(function(o,i){o.hold=true;o.job=null;o.queue=[];goTo(o,-15+((i%2)?0.55:-0.55),-11.0+i*0.55);});},700);
-setTimeout(function(){var s=Math.floor(clock),st=wrong===0?3:wrong<=2?2:1;showCard('win','체육관 탈출!','걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 틀린 횟수 '+wrong+'번 · 살펴본 곳 '+seen+'곳\n\n두 번째 열쇠 조각을 얻었습니다. 실제 게임에서는 이제 복도로 나가 다음 방을 찾습니다.',[['확인',null,1]],st);},3600);}
+setTimeout(function(){var s=Math.floor(clock),st=wrong===0?3:wrong<=2?2:1;showCard('win','체육관 탈출!','걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 틀린 횟수 '+wrong+'번 · 살펴본 곳 '+seen+'곳\n\n'+(RS?'우리 팀이 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요.':'두 번째 열쇠 조각을 얻었습니다. 실제 게임에서는 이제 복도로 나가 다음 방을 찾습니다.'),RS?[['복도로 나가기',function(){RS.toCorridor();},1]]:[['확인',null,1]],st);},3600);
+var RS=(window.SE_SPACE&&SE_SPACE.ref)?SE_SPACE:null;if(RS)RS.clear().catch(function(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');});}
 else{wrong++;sfx('wrong');flash(pt.key,'#6f6494');toast('그건 '+pt.name+'이에요. 다시 찾아보세요');}}
 function scr(v){var q=v.clone().project(cam);return [(q.x+1)/2*window.innerWidth,(1-q.y)/2*window.innerHeight,q.z];}
 function nearest(list,e,r){var best=null,bd=r;list.forEach(function(it){var s=scr(it.v);if(s[2]>1)return;var d=Math.hypot(s[0]-e.clientX,s[1]-e.clientY);if(d<bd){bd=d;best=it;}});return best;}
