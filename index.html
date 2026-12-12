@@ -107,7 +107,7 @@ function tab(t){$('stu').hidden=t;$('tea').hidden=!t;$('tabS').setAttribute('ari
 /* ---------- 학생 ---------- */
 function drawS(){var m=SE.mask();if(m&&!SE.isTeacher()){location.replace('play/lobby/');return;}$('sEnter').hidden=!!m;$('sList').hidden=!m;if(!m)return;var g=$('sGrid');g.textContent='';
 G.forEach(function(q,i){if(!(m&(1<<i)))return;var a=el('a','card');a.href='play/'+q[0]+'/';a.appendChild(el('b','',q[1]));a.appendChild(el('span','',q[2]));g.appendChild(a);});}
-function enter(code,quiet){var m=SE.enter(code);if(m){$('sMsg').textContent='';drawS();return true;}if(!quiet){$('sMsg').className='msg';$('sMsg').textContent='코드가 맞지 않아요. 오늘 받은 코드인지 확인해 보세요.';}return false;}
+function enter(code,quiet){var m=SE.enter(code);if(m){$('sMsg').textContent='';location.replace('play/lobby/');return true;}if(!quiet){$('sMsg').className='msg';$('sMsg').textContent='코드가 맞지 않아요. 오늘 받은 코드인지 확인해 보세요.';}return false;}
 $('codeGo').onclick=function(){enter($('code').value);};
 $('code').addEventListener('keydown',function(e){if(e.key==='Enter')enter($('code').value);});
 $('sLeave').onclick=function(){SE.leave();$('code').value='';drawS();$('code').focus();};
