@@ -1,37 +1,53 @@
-/* 학교 탈출 게임 저장소 — 공통 잠금 장치 (index.html 과 play/ 의 모든 게임이 함께 씀) */
+/* 학교탈출 — 공통 잠금 장치 (index.html 과 play/ 의 모든 화면이 함께 씀)
+   - 교사: 비밀번호(config.js 의 pinHash)로 교사 모드에 들어감. 오늘 자정까지 유지.
+   - 학생: 방 번호(여섯 자리 숫자)로 들어옴. 방 번호가 맞는지는 net.js 가 서버에서 확인.
+   - 시험용 탭: 주소 끝에 #test 를 붙여 열면 그 탭은 "따로 떨어진 학생 한 명"이 됨(한 컴퓨터로 여러 학생 시험). */
 (function(){
 var C=window.SE_CONFIG||{salt:'',pinHash:''};
+/* 새 게임은 맨 끝에만 추가 (기존 순서 유지) */
 var GAMES=[
 ['science','과학실 탈출','근육과 뼈','방 탈출'],['gym','체육관 탈출','경기 규칙','방 탈출'],['library','도서관 탈출','체육의 역사','방 탈출'],['cafeteria','급식실 탈출','영양','방 탈출'],['corridor','복도','좀비를 피해 4층에서 1층까지','방 탈출'],
 ['dodgeball','피구','10 대 10 스포츠피구','스포츠'],['tennis','테니스','복식 2 대 2','스포츠'],['curling','컬링','스톤 4개씩','스포츠'],['soccer','축구','6 대 6','스포츠'],['volleyball','배구','5 대 5 · 7점','스포츠'],['bobsled','봅슬레이','컴퓨터와 대결','스포츠'],
 ['penalty','승부차기','체육 선생님과 다섯 번씩','보스'],['boss','보스전','체육 선생님 · 다섯 부위','보스'],
 ['story','이어하기','과학실 → 복도 → 피구 → 체육관','모음'],['characters','캐릭터 시안','동물 5종 · 옷 12가지','모음'],
-['lobby','대기실','모두 함께 모이는 곳 · 연결 시험','함께 하기']];
-var AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+['lobby','대기실','모두 함께 모이는 곳','함께 하기']];
+/* 팀이 출발할 수 있는 방 (방탈출 방이 늘어나면 여기에 추가) */
+var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],['cafeteria','급식실']];
+var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
-function sig(mask,day){return h32(C.salt+'|open|'+mask+'|'+day)&1023;}
-function encode(mask){var v=mask*1024+sig(mask,today()),s='';for(var i=0;i<6;i++){s=AL[v%32]+s;v=Math.floor(v/32);}return s;}
-function decode(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6)return 0;var v=0;for(var i=0;i<6;i++){var k=AL.indexOf(code[i]);if(k<0)return 0;v=v*32+k;}var mask=Math.floor(v/1024);if(!mask||mask>=(1<<GAMES.length))return 0;return sig(mask,today())===(v%1024)?mask:0;}
 function get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function put(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function sget(k){try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){return null;}}
+function sput(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function pinHash(pin){return h32(C.salt+'|pin|'+pin).toString(16);}
 function tSig(day){return h32(C.salt+'|teacher|'+C.pinHash+'|'+day);}
-function pSig(mask,day){return h32(C.salt+'|pass|'+mask+'|'+day);}
-var SE={GAMES:GAMES,encode:encode,decode:decode,pinHash:pinHash,
+/* 시험용 탭 */
+var TAB=sget('se_tab')||'';
+if(!TAB&&/(^|[#&])test($|&)/.test(String(location.hash||''))){TAB=Math.random().toString(36).slice(2,8);sput('se_tab',TAB);}
+function okSid(s){return /^[0-9]{6}$/.test(String(s||''));}
+var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,pinHash:pinHash,
+testTab:function(){return TAB;},
 teacherIn:function(pin){if(pinHash(String(pin))!==C.pinHash)return false;put('se_teacher',{d:today(),s:tSig(today())});return true;},
 teacherOut:function(){put('se_teacher',null);},
-isTeacher:function(){var t=get('se_teacher');return !!(t&&t.d===today()&&t.s===tSig(today()));},
-enter:function(code){var m=decode(code);if(!m)return 0;put('se_pass',{m:m,d:today(),s:pSig(m,today())});return m;},
-leave:function(){put('se_pass',null);},
-mask:function(){var p=get('se_pass');return p&&p.d===today()&&p.s===pSig(p.m,today())?p.m:0;},
+isTeacher:function(){if(TAB)return false;var t=get('se_teacher');return !!(t&&t.d===today()&&t.s===tSig(today()));},
+/* 학생이 들어와 있는 방 번호 */
+room:function(){var r=TAB?sget('se_room'):get('se_room');return r&&okSid(r.sid)?r.sid:'';},
+setRoom:function(sid){if(!okSid(sid))return;if(TAB)sput('se_room',{sid:String(sid)});else put('se_room',{sid:String(sid)});},
+clearRoom:function(){if(TAB)sput('se_room',null);else put('se_room',null);},
+/* 교사가 만든 방 번호 */
+troom:function(){var r=get('se_troom');return r&&okSid(r.sid)?r.sid:'';},
+setTroom:function(sid){put('se_troom',sid?{sid:String(sid)}:null);},
 index:function(id){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===id)return i;return -1;},
-allowed:function(id){var i=SE.index(id);if(i<0)return false;if(id==='lobby'&&SE.mask())return true;return SE.isTeacher()||!!(SE.mask()&(1<<i));}};
+placeName:function(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===id)return PLACES[i][1];var k=SE.index(id);return k<0?id:GAMES[k][1];},
+startOf:function(team,teams){var s=teams&&teams[team]&&teams[team].start;if(s&&SE.index(s)>=0)return s;return PLACES[((team||1)-1)%PLACES.length][0];},
+allowed:function(id){if(SE.index(id)<0)return false;return SE.isTeacher()||!!SE.room();}};
 window.SE=SE;
-/* 게임 페이지에서만: 열리지 않은 게임이면 저장소로 돌려보냄 */
+/* 게임 화면에서만: 방 번호 없이 들어오면 첫 화면으로 돌려보냄 */
 var parts=location.pathname.split('/').filter(Boolean),last=parts[parts.length-1]||'',at=/\.html?$/i.test(last)?parts.length-2:parts.length-1;
-if(at>=1&&parts[at-1]==='play'){var id=parts[at];
+if(at>=1&&parts[at-1]==='play'){var id=parts[at];SE.page=id;
 if(!SE.allowed(id)){try{var st=document.createElement('style');st.textContent='html{display:none!important}';document.documentElement.appendChild(st);}catch(e){}window.SE_BLOCKED=true;location.replace('../../index.html#closed');return;}
-window.addEventListener('DOMContentLoaded',function(){var T=SE.isTeacher();if(!T&&id==='lobby')return;var a=document.createElement('a');a.href=T?'../../index.html':'../lobby/';a.textContent=T?'목록':'대기실';a.setAttribute('aria-label',T?'게임 목록으로 돌아가기':'대기실로 돌아가기');
+/* 교사에게만: 교사 화면으로 돌아가는 버튼 */
+window.addEventListener('DOMContentLoaded',function(){if(!SE.isTeacher())return;var a=document.createElement('a');a.href='../../index.html';a.textContent='교사 화면';a.setAttribute('aria-label','교사 화면으로 돌아가기');
 a.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.72);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(a);});}
 })();

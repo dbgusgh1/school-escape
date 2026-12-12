@@ -3,143 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>학교 탈출 게임 저장소</title>
+<title>학교탈출</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="gate.js"></script>
+<script src="firebase-config.js"></script>
+<script src="net.js"></script>
 <style>
-:root{--ink:#2f2745;--paper:#fbf3e2;--gold:#f2b632;--violet:#6b55b5;--mint:#8be0a8;--red:#d0453a;--mute:#5d5578}
+:root{--ink:#2f2745;--paper:#fbf3e2;--gold:#f2b632;--violet:#6b55b5;--mint:#8be0a8;--red:#d0453a;--mute:#5d5578;--bg:#efe4cc}
 *{box-sizing:border-box}
-body{margin:0;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#efe4cc;color:var(--ink);font-size:17px;line-height:1.45}
-main{max-width:1000px;margin:0 auto;padding:22px 16px 70px}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
-h1{font-weight:400;font-size:clamp(30px,6.5vw,50px);margin:0;line-height:1.1}h1 b{font-weight:400;color:var(--violet)}
-h1 small{display:block;font-size:16px;color:var(--mute);margin-top:6px}
-h2{font-weight:400;font-size:22px;margin:26px 0 10px;border-bottom:3px solid var(--ink);padding-bottom:4px}
-.tabs{display:flex;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
-.tabs button{font:inherit;font-size:18px;border:0;background:none;color:var(--ink);padding:9px 20px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+html,body{min-height:100%}
+body{margin:0;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+h1,h2,h3,b,strong{font-weight:400}
 .btn{font:inherit;font-size:18px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:9px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.gold{background:var(--gold)}.btn.big{font-size:22px;padding:12px 26px}.btn.sm{font-size:15px;padding:6px 12px;box-shadow:0 3px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
-.panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:20px;box-shadow:0 6px 0 var(--ink);max-width:520px}
-.panel label{display:block;font-size:20px;margin-bottom:10px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input.code{font:inherit;font-size:34px;letter-spacing:6px;text-transform:uppercase;text-align:center;width:250px;max-width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 6px;background:#fff;color:var(--ink)}
-input.pin{letter-spacing:6px;width:200px}
 .msg{min-height:26px;margin:10px 0 0;color:var(--red)}.msg.ok{color:#22805a}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
-.card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 5px 0 var(--ink);display:flex;flex-direction:column;gap:8px}
-.card b{font-weight:400;font-size:21px;display:block}.card span{font-size:14px;color:var(--mute)}
-.card.on{background:#e9f8ee}
-a.card{text-decoration:none;color:var(--ink)}a.card:hover{background:#fff6d8}
-.card .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
-.chk{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;white-space:nowrap}.foot .btn{white-space:nowrap}.chk input{width:22px;height:22px;accent-color:var(--violet)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 6px}
-#openBox{margin-top:16px;max-width:none}
-#codeOut{font-size:clamp(46px,12vw,84px);letter-spacing:10px;color:var(--violet);line-height:1.1;word-break:break-all}
-#linkOut{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;display:block;margin:8px 0}
 .note{font-size:15px;color:var(--mute);margin:8px 0 0}
-details{margin-top:26px}summary{cursor:pointer;font-size:18px}
-#bigc{position:fixed;inset:0;background:var(--ink);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50;cursor:pointer}
-#bigc p{margin:0;font-size:clamp(20px,3.6vw,40px)}#bigc strong{font-weight:400;font-size:clamp(90px,24vw,300px);letter-spacing:.08em;color:var(--gold);line-height:1.05}
-#bigc em{font-style:normal;font-size:clamp(15px,2.2vw,26px);opacity:.85;word-break:break-all;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 [hidden]{display:none!important}
+
+/* ---------- 학생 첫 화면 ---------- */
+#stu{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:0 16px}
+#stuMid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;width:100%;padding:28px 0}
+#stu h1{margin:0;font-size:clamp(58px,17vw,104px);line-height:1;letter-spacing:.02em;text-align:center}
+#stu h1 b{color:var(--violet)}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:20px;box-shadow:0 6px 0 var(--ink)}
+#sEnter{width:100%;max-width:400px;text-align:center}
+#sEnter label{display:block;font-size:22px;margin-bottom:12px}
+input.code{font:inherit;font-size:38px;letter-spacing:8px;text-align:center;width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 6px;background:#fff;color:var(--ink)}
+#codeGo{width:100%;margin-top:14px}
+#stuFoot{padding:10px 0 14px;text-align:center}
+#tOpen{font:inherit;font-size:12px;color:#b3a583;background:none;border:0;padding:8px 14px;cursor:pointer}
+
+/* ---------- 교사 화면 (밤 운동장 · 동글동글) ---------- */
+body.tmode{background:#171c36;color:#f2f4ff}
+#tea{max-width:1400px;margin:0 auto;padding:24px 20px 70px;--ink:#f2f4ff;--mute:#b9c0e6;--violet:#ffd84a;--red:#ff9d94}
+#tea :focus-visible,#bigc:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}
+#tea .panel{background:#222a52;border:0;border-radius:28px;box-shadow:0 10px 28px rgba(5,8,25,.35);padding:22px}
+#tea .btn{background:#343f7a;color:#f2f4ff;border:0;border-radius:999px;box-shadow:none;min-height:44px;padding:9px 18px;text-align:center}
+#tea .btn:active{transform:translateY(1px);box-shadow:none}
+#tea .btn.gold{background:#ffd84a;color:#12172b}#tea .btn.red{color:#ff9d94}
+#tea .btn.sm{min-height:38px;padding:6px 14px}#tea .btn.big{font-size:21px;padding:12px 28px}
+#tea .msg.ok{color:#7fe0a8}
+#tea input.code{background:#171c36;color:#f2f4ff;border:2px solid #3d4a8c;border-radius:18px}
+#tea select{font:inherit;font-size:15px;color:#f2f4ff;background:#3d4a8c;border:0;border-radius:999px;padding:6px 10px;max-width:100%}
+#tea select option{background:#222a52;color:#f2f4ff}
+#tea h2{font-size:24px;margin:0;border:0;padding:0}
+.logo{font-size:32px;line-height:1.1;margin:0}.logo b{color:#ffd84a}.logo small{font-size:14px;color:#b9c0e6;margin-left:6px}
+#tEnter{max-width:420px;margin:12vh auto 0}
+#tEnter label{display:block;font-size:20px;margin:14px 0 10px}
+input.pin{font-size:30px;letter-spacing:6px;width:200px;max-width:100%}
+#tWrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+#tSide{flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:14px}
+#tBody{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+#netNote{background:#2d3668;border-radius:18px;padding:10px 14px;font-size:14px;line-height:1.5;color:#b9c0e6;margin:0}
+#noRoom,#roomBox{display:flex;flex-direction:column;gap:12px}
+#roomNo{background:#2d3668;border-radius:26px;padding:12px 8px;text-align:center;font-size:clamp(40px,4.4vw,52px);letter-spacing:.08em;color:#ffd84a;line-height:1.05}
+#roomState{font-size:13px;border-radius:999px;padding:3px 12px;background:#2d3668;color:#f2f4ff;margin-left:6px}
+#roomState.play{background:#7fe0a8;color:#12172b}
+#sideFoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#teamHead{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#teamGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;align-items:start}
+.team{background:#222a52;border-radius:28px;box-shadow:0 10px 28px rgba(5,8,25,.35);overflow:hidden}
+.team h3{margin:0;padding:13px 16px 2px;font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.team h3 span:first-child{display:flex;align-items:center;gap:8px}
+.team h3 span:last-child{font-size:14px;color:#b9c0e6}
+.team .sw{width:16px;height:16px;border-radius:50%;flex:none}
+.team .sub{padding:6px 16px 0;font-size:14px;color:#b9c0e6;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.team .where{padding:6px 16px 0;font-size:14px;color:#b9c0e6}
+.team ul{list-style:none;margin:0;padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px}
+.team li{display:flex;align-items:center;gap:6px;background:#2d3668;border-radius:999px;padding:5px 6px 5px 8px;font-size:16px}
+.team li.off{opacity:.55}
+.team li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team li .nm small{font-size:12px;color:#b9c0e6;margin-left:4px}
+.team li .dot{flex:none;width:20px;height:20px;border-radius:50%;background:#8d93a8}
+.team li select{font-size:13px;padding:5px 6px}
+.team li button{font:inherit;font-size:13px;line-height:1;border:0;border-radius:999px;background:none;color:#ff9d94;padding:7px 6px;cursor:pointer}
+.team .none{padding:10px 16px 14px;font-size:14px;color:#b9c0e6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.card{background:#222a52;border-radius:20px;padding:12px 16px;text-decoration:none;color:#f2f4ff;display:block}
+.card b{font-size:18px;display:block}.card span{font-size:13px;color:#b9c0e6}
+a.card:hover{background:#2d3668}
+#tea details{margin:0;background:#1d2446;border-radius:22px;padding:12px 18px}#tea summary{cursor:pointer;font-size:17px}
+#tea details h2{font-size:18px;margin:16px 0 0;color:#b9c0e6}
+#bigc{position:fixed;inset:0;background:#12172b;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50;cursor:pointer}
+#bigc p{margin:0;font-size:clamp(20px,3.6vw,40px)}#bigc strong{font-size:clamp(90px,24vw,300px);letter-spacing:.08em;color:#ffd84a;line-height:1.05}
+#bigc em{font-style:normal;font-size:clamp(15px,2.2vw,26px);opacity:.85;word-break:break-all;margin-top:10px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#171c36;color:#f2f4ff;border-radius:14px;padding:8px 10px;display:block;min-height:34px}
 </style>
 </head>
 <body>
-<main>
-<header>
-<h1>학교 <b>탈출</b><small>게임 저장소</small></h1>
-<div class="tabs" role="group" aria-label="모드 고르기"><button id="tabS" type="button" aria-pressed="true">학생</button><button id="tabT" type="button" aria-pressed="false">교사</button></div>
-</header>
 
-<section id="stu">
+<!-- ================= 학생 ================= -->
+<main id="stu">
+<div id="stuMid">
+<h1>학교<b>탈출</b></h1>
 <div id="sEnter" class="panel">
-<label for="code">선생님이 알려 준 오픈 코드를 넣으세요</label>
-<div class="row"><input id="code" class="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button id="codeGo" class="btn gold big" type="button">입장</button></div>
+<label for="code">방 번호를 입력하세요</label>
+<input id="code" class="code" maxlength="6" autocomplete="off" spellcheck="false" inputmode="numeric" pattern="[0-9]*" placeholder="······" aria-describedby="sMsg">
+<button id="codeGo" class="btn gold big" type="button">입장</button>
 <p id="sMsg" class="msg" role="status"></p>
 </div>
-<div id="sList" hidden>
-<h2>오늘 열린 게임</h2>
-<div id="sGrid" class="grid"></div>
-<p class="row" style="margin-top:18px"><button id="sLeave" class="btn sm" type="button">코드 다시 넣기</button></p>
 </div>
-</section>
+<div id="stuFoot"><button id="tOpen" type="button">교사 모드</button></div>
+</main>
 
-<section id="tea" hidden>
+<!-- ================= 교사 ================= -->
+<main id="tea" hidden>
 <div id="tEnter" class="panel">
+<p class="logo">학교<b>탈출</b><small>교사 모드</small></p>
 <label for="pin">교사 비밀번호</label>
 <div class="row"><input id="pin" class="code pin" type="password" maxlength="20" autocomplete="off" inputmode="numeric"><button id="pinGo" class="btn gold big" type="button">들어가기</button></div>
 <p id="tMsg" class="msg" role="status"></p>
+<p class="row" style="margin:6px 0 0"><button id="pinBack" class="btn sm" type="button">학생 화면으로</button></p>
 </div>
+
 <div id="tMain" hidden>
-<div class="bar"><button id="openGo" class="btn gold big" type="button">게임 오픈</button><button id="selAll" class="btn sm" type="button">전체 선택</button><button id="selNone" class="btn sm" type="button">전체 해제</button><span id="selCnt" class="note" style="margin:0"></span><button id="tOut" class="btn sm" type="button" style="margin-left:auto">교사 모드 나가기</button></div>
-<p class="note">학생에게 열 게임에 표시한 뒤 "게임 오픈"을 누르세요. "해 보기"는 선생님만 바로 해 볼 수 있습니다.</p>
-<div id="openBox" class="panel" hidden>
-<div class="note" style="margin:0">학생에게 알려 줄 오픈 코드 (오늘 자정까지)</div>
-<div id="codeOut" aria-live="polite"></div>
-<div id="openNames"></div>
-<span id="linkOut"></span>
-<div class="row"><button id="bigGo" class="btn gold" type="button">크게 보여 주기</button><button id="copyGo" class="btn" type="button">학생용 주소 복사</button><span id="copyMsg" class="msg ok" style="margin:0;min-height:0"></span></div>
-<p class="note">학생은 이 저장소 주소로 들어와 코드를 넣거나, 위 주소를 열면 바로 들어옵니다. 열린 게임만 보이고, 다른 게임 주소를 직접 열어도 저장소로 돌아옵니다.</p>
+<div id="tWrap">
+<aside id="tSide" class="panel">
+<h1 class="logo">학교<b>탈출</b><small>교사 화면</small></h1>
+<p id="netNote" hidden></p>
+
+<!-- 방 없음 -->
+<div id="noRoom" hidden>
+<p class="note" style="margin:6px 0 0">방 하나가 수업 한 번입니다. 방을 만들면 방 번호가 나오고, 학생은 그 번호로 들어옵니다. 반마다 새 방을 만들면 반끼리 섞이지 않습니다.</p>
+<div class="row"><label for="tCnt">팀 수</label><select id="tCnt"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+<button id="mkRoom" class="btn gold big" type="button">방 만들기</button>
 </div>
-<div id="tGroups"></div>
+
+<!-- 방 있음 -->
+<div id="roomBox" hidden>
+<div class="note" style="margin:6px 0 0">학생에게 알려 줄 방 번호 <span id="roomState">대기 중</span></div>
+<div id="roomNo" aria-live="polite"></div>
+<button id="bigGo" class="btn gold" type="button">크게 보여 주기</button>
+<button id="copyGo" class="btn" type="button">학생용 주소 복사</button>
+<a id="lobbyGo" class="btn" href="play/lobby/#teacher" target="_blank" rel="noopener">대기실 보기</a>
+<button id="testGo" class="btn" type="button">시험용 학생 탭 열기</button>
+<button id="closeGo" class="btn red" type="button">방 닫기</button>
+<p id="copyMsg" class="msg ok" style="min-height:0;margin:0;font-size:14px;word-break:break-all"></p>
+<p class="note" style="margin:0;font-size:14px">학생은 첫 화면에 방 번호를 넣으면 바로 대기실로 들어옵니다. "시험용 학생 탭"은 이 컴퓨터에서 학생 여러 명을 흉내 낼 때 씁니다.</p>
+</div>
+
+<div id="sideFoot"><button id="tStu" class="btn sm" type="button">학생 화면 보기</button><button id="tOut" class="btn sm" type="button">교사 모드 나가기</button></div>
+</aside>
+
+<div id="tBody">
+<p id="tNote" class="msg" role="status" style="margin:0"></p>
+<div id="teamBox" hidden style="display:flex;flex-direction:column;gap:14px">
+<div id="teamHead"><h2>팀 관리</h2><span id="pplCnt" class="note" style="margin:0"></span><span style="flex:1"></span><button id="autoGo" class="btn" type="button">팀 없는 학생 자동 배정</button><button id="startGo" class="btn gold big" type="button">게임 시작</button></div>
+<p id="teamHelp" class="note" style="margin:0"></p>
+<div id="teamGrid"></div>
+</div>
+
+<details><summary>게임 해 보기 (선생님만 · 혼자 하는 체험판)</summary><div id="tGames"></div></details>
 <details><summary>비밀번호 바꾸기</summary>
-<div class="panel" style="margin-top:10px;max-width:640px">
-<label for="npin">새 비밀번호</label>
+<div style="margin-top:12px;max-width:640px">
+<label for="npin" style="display:block;font-size:18px;margin-bottom:8px">새 비밀번호</label>
 <div class="row"><input id="npin" class="code pin" type="text" maxlength="20" autocomplete="off"><button id="npinGo" class="btn" type="button">바꿀 줄 만들기</button></div>
-<p class="note">아래 줄을 <b style="font-weight:400;color:var(--ink)">config.js</b> 의 마지막 줄과 바꿔서 깃허브에 올리면 새 비밀번호가 적용됩니다.</p>
-<span id="npinOut" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;display:block;min-height:34px"></span>
+<p class="note">아래 줄을 config.js 의 마지막 줄과 바꿔서 깃허브에 올리면 새 비밀번호가 적용됩니다.</p>
+<span id="npinOut" class="mono"></span>
 </div></details>
 </div>
-</section>
+</div>
+</div>
 </main>
-<div id="bigc" role="dialog" aria-label="오픈 코드 크게 보기"><p>학교 탈출 게임 저장소 · 오픈 코드</p><strong id="bigCode"></strong><em id="bigUrl"></em><p style="font-size:16px;opacity:.7;margin-top:18px">화면을 누르면 닫힙니다</p></div>
+
+<div id="bigc" role="dialog" aria-label="방 번호 크게 보기"><p>학교탈출 · 방 번호</p><strong id="bigCode"></strong><em id="bigUrl"></em><p style="font-size:16px;opacity:.7;margin-top:18px">화면을 누르면 닫힙니다</p></div>
+
 <script>
 (function(){
-var $=function(id){return document.getElementById(id);},G=SE.GAMES,sel=0;
-try{sel=parseInt(localStorage.getItem('se_sel')||'0',10)||0;}catch(e){}
+var $=function(id){return document.getElementById(id);},DAY=86400000,KN=['토끼','고양이','곰','여우','병아리'];
 function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function base(){return location.href.split('#')[0];}
-function tab(t){$('stu').hidden=t;$('tea').hidden=!t;$('tabS').setAttribute('aria-pressed',String(!t));$('tabT').setAttribute('aria-pressed',String(t));if(t)drawT();else drawS();}
-/* ---------- 학생 ---------- */
-function drawS(){var m=SE.mask();if(m&&!SE.isTeacher()){location.replace('play/lobby/');return;}$('sEnter').hidden=!!m;$('sList').hidden=!m;if(!m)return;var g=$('sGrid');g.textContent='';
-G.forEach(function(q,i){if(!(m&(1<<i)))return;var a=el('a','card');a.href='play/'+q[0]+'/';a.appendChild(el('b','',q[1]));a.appendChild(el('span','',q[2]));g.appendChild(a);});}
-function enter(code,quiet){var m=SE.enter(code);if(m){$('sMsg').textContent='';location.replace('play/lobby/');return true;}if(!quiet){$('sMsg').className='msg';$('sMsg').textContent='코드가 맞지 않아요. 오늘 받은 코드인지 확인해 보세요.';}return false;}
-$('codeGo').onclick=function(){enter($('code').value);};
-$('code').addEventListener('keydown',function(e){if(e.key==='Enter')enter($('code').value);});
-$('sLeave').onclick=function(){SE.leave();$('code').value='';drawS();$('code').focus();};
-/* ---------- 교사 ---------- */
-function count(){var n=0;for(var i=0;i<G.length;i++)if(sel&(1<<i))n++;$('selCnt').textContent=n+'개 선택';return n;}
-function save(){try{localStorage.setItem('se_sel',String(sel));}catch(e){}count();}
-function drawT(){var ok=SE.isTeacher();$('tEnter').hidden=ok;$('tMain').hidden=!ok;if(!ok)return;var box=$('tGroups');box.textContent='';var groups=[];
-G.forEach(function(q){if(groups.indexOf(q[3])<0)groups.push(q[3]);});
-groups.forEach(function(gn){box.appendChild(el('h2','',gn));var g=el('div','grid');box.appendChild(g);
-G.forEach(function(q,i){if(q[3]!==gn)return;var c=el('div','card'+(sel&(1<<i)?' on':''));c.appendChild(el('b','',q[1]));c.appendChild(el('span','',q[2]));var f=el('div','foot'),lb=el('label','chk'),cb=el('input');cb.type='checkbox';cb.checked=!!(sel&(1<<i));
-cb.onchange=function(){if(cb.checked)sel|=(1<<i);else sel&=~(1<<i);c.className='card'+(cb.checked?' on':'');save();};lb.appendChild(cb);lb.appendChild(document.createTextNode('학생에게 열기'));
-var a=el('a','btn sm','해 보기');a.href='play/'+q[0]+'/';f.appendChild(lb);f.appendChild(a);c.appendChild(f);g.appendChild(c);});});count();}
-function pinTry(){if(SE.teacherIn($('pin').value)){$('pin').value='';$('tMsg').textContent='';drawT();}else{$('tMsg').textContent='비밀번호가 맞지 않습니다.';}}
+function show(t){$('stu').hidden=t;$('tea').hidden=!t;document.body.className=t?'tmode':'';if(t)teacher();}
+
+/* ================= 학생 ================= */
+function smsg(s,ok){$('sMsg').className=ok?'msg ok':'msg';$('sMsg').textContent=s;}
+var entering=false;
+function enterRoom(code,auto){code=String(code||'').replace(/[^0-9]/g,'');if(code.length!==6){smsg('방 번호는 숫자 여섯 자리예요.');return;}if(entering)return;entering=true;smsg(auto?'들어가던 방으로 돌아가는 중…':'방을 찾는 중…',true);
+function fail(s){entering=false;if(auto)SE.clearRoom();smsg(s);}
+SEN.ready(function(err){if(err){fail(err);return;}
+SEN.ref('sessions/'+code+'/meta').once('value').then(function(q){var m=q.val();
+if(!m||m.state==='ended'||SEN.now()-(m.createdAt||0)>DAY){fail(auto?'들어가던 방이 닫혔어요. 새 방 번호를 넣어 주세요.':'방 번호를 찾을 수 없어요. 선생님이 알려 준 번호를 다시 확인해 보세요.');return;}
+SE.setRoom(code);location.replace('play/lobby/#student');},function(e){fail(SEN.why(e));});});}
+$('codeGo').onclick=function(){enterRoom($('code').value);};
+$('code').addEventListener('keydown',function(e){if(e.key==='Enter')enterRoom($('code').value);});
+$('code').addEventListener('input',function(){var v=$('code').value.replace(/[^0-9]/g,'').slice(0,6);if(v!==$('code').value)$('code').value=v;});
+$('tOpen').onclick=function(){show(true);if(!SE.isTeacher())$('pin').focus();};
+
+/* ================= 교사 ================= */
+var uid='',sid='',meta=null,players={},teams={},inited=false,pending=false;
+function tnote(s,ok){$('tNote').className=ok?'msg ok':'msg';$('tNote').textContent=s||'';}
+function teacher(){var ok=SE.isTeacher();$('tEnter').hidden=ok;$('tMain').hidden=!ok;if(!ok||inited)return;inited=true;drawGames();
+if(SEN.mode==='local'){$('netNote').hidden=false;$('netNote').textContent='연습 모드입니다 — Firebase 설정(firebase-config.js)이 아직 없어서 이 컴퓨터의 탭끼리만 연결됩니다. "시험용 학생 탭 열기"로 흐름을 미리 볼 수 있습니다.';}
+SEN.onStatus(function(){if(SEN.err)tnote(SEN.err);else if($('tNote').textContent.indexOf('서버와')===0)tnote('');});
+SEN.ready(function(err){if(err){tnote(err);return;}uid=SEN.uid;sweep();var s=SE.troom();if(s)attach(s);else draw();});}
+function pinTry(){if(SE.teacherIn($('pin').value)){$('pin').value='';$('tMsg').textContent='';teacher();}else{$('tMsg').textContent='비밀번호가 맞지 않습니다.';}}
 $('pinGo').onclick=pinTry;$('pin').addEventListener('keydown',function(e){if(e.key==='Enter')pinTry();});
-$('tOut').onclick=function(){SE.teacherOut();$('openBox').hidden=true;drawT();};
-$('selAll').onclick=function(){sel=(1<<G.length)-1;save();drawT();};
-$('selNone').onclick=function(){sel=0;save();drawT();};
-var curCode='',curUrl='';
-$('openGo').onclick=function(){if(!count()){$('openBox').hidden=false;$('codeOut').textContent='';$('openNames').textContent='열 게임을 하나 이상 골라 주세요.';$('linkOut').textContent='';curCode='';return;}
-curCode=SE.encode(sel);curUrl=base()+'#c='+curCode;$('openBox').hidden=false;$('codeOut').textContent=curCode;var names=[];G.forEach(function(q,i){if(sel&(1<<i))names.push(q[1]);});$('openNames').textContent='열린 게임: '+names.join(', ');$('linkOut').textContent=curUrl;$('copyMsg').textContent='';$('openBox').scrollIntoView({block:'nearest'});};
-$('bigGo').onclick=function(){if(!curCode)return;$('bigCode').textContent=curCode;$('bigUrl').textContent=base();$('bigc').style.display='flex';};
+$('pinBack').onclick=function(){show(false);};
+$('tStu').onclick=function(){show(false);};
+$('tOut').onclick=function(){SE.teacherOut();location.reload();};
+/* 하루 지난 내 방 지우기 */
+function sweep(){SEN.ref('teachers/'+uid+'/rooms').once('value').then(function(q){var r=q.val()||{},cur=SE.troom();for(var k in r){if(k!==cur&&SEN.now()-r[k]>DAY){SEN.ref('sessions/'+k).remove();SEN.ref('teachers/'+uid+'/rooms/'+k).remove();}}},function(){});}
+function attach(s){SEN.ref('sessions/'+s+'/meta').once('value').then(function(q){var m=q.val();
+if(!m||m.state==='ended'){SE.setTroom(null);draw();return;}
+if(m.teacher!==uid){SE.setTroom(null);draw();tnote('방 '+s+'은(는) 다른 기기에서 만든 방이라 여기서는 관리할 수 없어요. 방을 만든 기기(브라우저)에서 열어 주세요.');return;}
+if(SEN.now()-(m.createdAt||0)>DAY){SEN.ref('sessions/'+s).remove();SEN.ref('teachers/'+uid+'/rooms/'+s).remove();SE.setTroom(null);draw();tnote('하루가 지난 방은 닫았어요. 새 방을 만들어 주세요.');return;}
+watch(s);},function(e){tnote(SEN.why(e));draw();});}
+function watch(s){sid=s;SE.setTroom(s);var b=SEN.ref('sessions/'+s),bad=function(e){tnote(SEN.why(e));};
+b.child('meta').on('value',function(q){meta=q.val();if(!meta){unwatch();return;}draw();},bad);
+b.child('players').on('value',function(q){players=q.val()||{};draw();},bad);
+b.child('teams').on('value',function(q){teams=q.val()||{};draw();},bad);}
+function unwatch(){if(sid){var b=SEN.ref('sessions/'+sid);b.child('meta').off();b.child('players').off();b.child('teams').off();}sid='';meta=null;players={};teams={};SE.setTroom(null);draw();}
+var making=false;
+function create(n,tries){tries=tries||0;if(tries>8){making=false;tnote('방 번호를 만들지 못했어요. 다시 눌러 주세요.');return;}
+var s=String(100000+Math.floor(Math.random()*900000)),m=SEN.ref('sessions/'+s+'/meta');
+m.once('value').then(function(q){if(q.exists()){create(n,tries+1);return;}
+return m.set({teacher:uid,createdAt:SEN.TS,state:'lobby',teamCount:n}).then(function(){var t={};for(var i=1;i<=n;i++)t[i]={start:SE.PLACES[(i-1)%SE.PLACES.length][0]};return SEN.ref('sessions/'+s+'/teams').set(t);})
+.then(function(){SEN.ref('teachers/'+uid+'/rooms/'+s).set(SEN.TS);making=false;tnote('');watch(s);});})
+.catch(function(e){if(/permission/i.test(String(e&&(e.code||e.message)))&&tries<3){create(n,tries+1);}else{making=false;tnote(SEN.why(e));}});}
+$('mkRoom').onclick=function(){if(making||!uid)return;making=true;tnote('방을 만드는 중…',true);create(parseInt($('tCnt').value,10)||5);};
+/* 사람 목록 */
+function people(){var a=[];for(var k in players){var p=players[k];if(p&&p.name)a.push({id:k,name:String(p.name),animal:p.animal||0,team:p.team||0,place:p.place||'',on:!!p.online});}a.sort(function(x,y){return x.name<y.name?-1:x.name>y.name?1:0;});return a;}
+function draw(){if(!inited)return;var has=!!(sid&&meta);$('noRoom').hidden=has||!uid;$('roomBox').hidden=!has;$('teamBox').hidden=!has;if(!has)return;
+var ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&$('teamGrid').contains(ae)){pending=true;return;}pending=false;
+var playing=meta.state==='playing',n=meta.teamCount||5,P=people(),g=$('teamGrid'),i;
+$('roomNo').textContent=sid;$('roomState').textContent=playing?'게임 중':'대기 중';$('roomState').className=playing?'play':'';
+var on=P.filter(function(p){return p.on;}).length;$('pplCnt').textContent='들어온 학생 '+P.length+'명'+(on<P.length?' (끊김 '+(P.length-on)+'명)':'');
+$('startGo').textContent=playing?'대기실로 다시 모으기':'게임 시작';$('startGo').className=playing?'btn big':'btn gold big';
+$('teamHelp').textContent=playing?'게임 중입니다. 팀을 옮기면 그 학생은 새 팀의 공간으로 바로 옮겨집니다. 같은 장소라도 팀마다 따로 만든 공간이라 다른 팀과 만나지 않습니다.':'학생 이름 옆에서 팀을 바꿀 수 있습니다. "게임 시작"을 누르면 팀마다 정해 둔 출발 장소로 이동합니다(팀이 없는 학생은 자동으로 나눕니다).';
+g.textContent='';
+for(i=1;i<=n;i++)g.appendChild(teamCard(i,P,n,playing));
+var none=P.filter(function(p){return !p.team||p.team>n;});if(none.length||!playing)g.appendChild(teamCard(0,P,n,playing));}
+function teamCard(t,P,n,playing){var T=SE.TEAMS[t],box=el('div','team'),mem=P.filter(function(p){return t?p.team===t:(!p.team||p.team>n);}),h=el('h3');
+var hn=el('span'),sw=el('i','sw');sw.style.background=t?T.h:'#9aa1b5';sw.setAttribute('aria-hidden','true');hn.appendChild(sw);hn.appendChild(document.createTextNode(t?T.n:'팀 없음'));h.appendChild(hn);h.appendChild(el('span','',mem.length+'명'));box.appendChild(h);
+if(t){var sub=el('div','sub'),lb=el('label','','출발'),sel=el('select'),cur=SE.startOf(t,teams);lb.htmlFor='st'+t;sel.id='st'+t;
+SE.PLACES.forEach(function(q){var o=el('option','',q[1]);o.value=q[0];if(q[0]===cur)o.selected=true;sel.appendChild(o);});
+sel.disabled=playing;sel.onchange=function(){SEN.ref('sessions/'+sid+'/teams/'+t+'/start').set(sel.value).catch(function(e){tnote(SEN.why(e));});sel.blur();};
+sub.appendChild(lb);sub.appendChild(sel);box.appendChild(sub);
+if(playing){var w={},keys=[];mem.forEach(function(p){if(!p.on)return;var k=p.place||'lobby';if(!w[k]){w[k]=0;keys.push(k);}w[k]++;});
+box.appendChild(el('div','where',keys.length?'지금: '+keys.map(function(k){return SE.placeName(k)+' '+w[k]+'명';}).join(' · '):'지금: 접속한 학생 없음'));}}
+if(!mem.length){box.appendChild(el('div','none',t?'아직 아무도 없어요':'모두 팀을 골랐어요'));return box;}
+var ul=el('ul');mem.forEach(function(p){var li=el('li',p.on?'':'off'),nm=el('span','nm',p.name),sel=el('select'),x=el('button','','내보내기');
+var dot=el('span','dot');dot.setAttribute('aria-hidden','true');if(p.on)dot.style.background=t?T.h:'#9aa1b5';li.appendChild(dot);nm.appendChild(el('small','',(KN[p.animal]||'')+(p.on?'':' · 끊김')));li.appendChild(nm);
+sel.setAttribute('aria-label',p.name+' 팀 옮기기');for(var k=0;k<=n;k++){var o=el('option','',k?SE.TEAMS[k].n:'팀 없음');o.value=k;if(k===(p.team>n?0:p.team))o.selected=true;sel.appendChild(o);}
+sel.onchange=function(){var v=parseInt(sel.value,10)||0;sel.blur();SEN.ref('sessions/'+sid+'/players/'+p.id+'/team').set(v).catch(function(e){tnote(SEN.why(e));});};
+x.type='button';x.setAttribute('aria-label',p.name+' 내보내기');x.onclick=function(){if(!confirm(p.name+' 학생을 방에서 내보낼까요? (다시 들어올 수 있습니다)'))return;var u={};u['players/'+p.id]=null;u['spaces/lobby/players/'+p.id]=null;SEN.ref('sessions/'+sid).update(u).catch(function(e){tnote(SEN.why(e));});};
+li.appendChild(sel);li.appendChild(x);ul.appendChild(li);});box.appendChild(ul);return box;}
+document.addEventListener('focusout',function(){if(pending)setTimeout(draw,0);});
+/* 팀 없는 학생을 사람이 적은 팀부터 채우기 */
+function autoFill(u,onlyOn){var n=meta.teamCount||5,cnt=[],P=people(),i,k=0;for(i=0;i<=n;i++)cnt[i]=0;P.forEach(function(p){if(p.team>=1&&p.team<=n)cnt[p.team]++;});
+var none=P.filter(function(p){return (!p.team||p.team>n)&&(!onlyOn||p.on);});for(i=none.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),q=none[i];none[i]=none[j];none[j]=q;}
+none.forEach(function(p){var b=1;for(i=2;i<=n;i++)if(cnt[i]<cnt[b])b=i;cnt[b]++;u['players/'+p.id+'/team']=b;k++;});return k;}
+$('autoGo').onclick=function(){if(!meta)return;var u={},k=autoFill(u,false);if(!k){tnote('팀이 없는 학생이 없어요.',true);return;}SEN.ref('sessions/'+sid).update(u).then(function(){tnote(k+'명을 팀에 넣었어요.',true);},function(e){tnote(SEN.why(e));});};
+$('startGo').onclick=function(){if(!meta)return;var u={};
+if(meta.state==='playing'){if(!confirm('모든 학생을 대기실로 다시 모을까요?'))return;u['meta/state']='lobby';}
+else{if(!people().length&&!confirm('아직 들어온 학생이 없어요. 그래도 시작할까요?'))return;autoFill(u,false);for(var i=1;i<=(meta.teamCount||5);i++)u['teams/'+i+'/start']=SE.startOf(i,teams);u['meta/state']='playing';u['meta/startedAt']=SEN.TS;}
+SEN.ref('sessions/'+sid).update(u).then(function(){tnote('');},function(e){tnote(SEN.why(e));});};
+$('closeGo').onclick=function(){if(!sid||!confirm('방 '+sid+'을(를) 닫을까요? 학생들은 모두 첫 화면으로 돌아갑니다.'))return;var s=sid;SEN.ref('sessions/'+s).remove().then(function(){SEN.ref('teachers/'+uid+'/rooms/'+s).remove();if(sid===s)unwatch();tnote('방을 닫았어요.',true);},function(e){tnote(SEN.why(e));});};
+$('bigGo').onclick=function(){if(!sid)return;$('bigCode').textContent=sid;$('bigUrl').textContent=base();$('bigc').style.display='flex';};
 $('bigc').onclick=function(){$('bigc').style.display='none';};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')$('bigc').style.display='none';});
-$('copyGo').onclick=function(){if(!curUrl)return;var done=function(){$('copyMsg').textContent='복사했습니다';},fail=function(){$('copyMsg').textContent='위 주소를 길게 눌러 복사하세요';};
-try{navigator.clipboard.writeText(curUrl).then(done,fail);}catch(e){fail();}};
+$('copyGo').onclick=function(){if(!sid)return;var url=base()+'#r='+sid,done=function(){$('copyMsg').textContent='복사했습니다: '+url;},fail=function(){$('copyMsg').textContent='이 주소를 길게 눌러 복사하세요: '+url;};
+try{navigator.clipboard.writeText(url).then(done,fail);}catch(e){fail();}};
+$('testGo').onclick=function(){if(sid)window.open(base()+'#test&r='+sid,'_blank');};
+function drawGames(){var box=$('tGames'),groups=[];SE.GAMES.forEach(function(q){if(q[0]!=='lobby'&&groups.indexOf(q[3])<0)groups.push(q[3]);});
+groups.forEach(function(gn){box.appendChild(el('h2','',gn));var g=el('div','grid');box.appendChild(g);SE.GAMES.forEach(function(q){if(q[3]!==gn||q[0]==='lobby')return;var a=el('a','card');a.href='play/'+q[0]+'/#try';a.appendChild(el('b','',q[1]));a.appendChild(el('span','',q[2]));g.appendChild(a);});});}
 $('npinGo').onclick=function(){var p=$('npin').value.trim();if(p.length<4){$('npinOut').textContent='네 글자 이상으로 정해 주세요.';return;}$('npinOut').textContent="window.SE_CONFIG={salt:'"+window.SE_CONFIG.salt+"',pinHash:'"+SE.pinHash(p)+"'};";};
-$('tabS').onclick=function(){tab(false);};$('tabT').onclick=function(){tab(true);};
-/* ---------- 처음 들어올 때 ---------- */
-var h=location.hash||'',m=h.match(/c=([A-Za-z0-9]+)/);
-if(m){var ok=enter(m[1],true);try{history.replaceState(null,'',base());}catch(e){}tab(false);if(!ok){$('sMsg').textContent='주소에 든 코드는 오늘 쓸 수 없는 코드예요. 새 코드를 넣어 주세요.';}}
-else if(h==='#closed'){try{history.replaceState(null,'',base());}catch(e){}tab(SE.isTeacher());if(!SE.isTeacher()){$('sMsg').className='msg';$('sMsg').textContent=SE.mask()?'':'아직 열리지 않은 게임이에요. 오픈 코드를 넣어 주세요.';if(SE.mask()){var n=el('p','msg','그 게임은 오늘 열리지 않았어요.');$('sList').insertBefore(n,$('sGrid'));}}}
-else tab(SE.isTeacher()&&!SE.mask());
+
+/* ================= 처음 들어올 때 ================= */
+var h=String(location.hash||''),m=h.match(/r=([0-9]{6})/);
+if(h)try{history.replaceState(null,'',base());}catch(e){}
+if(m){show(false);$('code').value=m[1];enterRoom(m[1]);}
+else if(SE.isTeacher())show(true);
+else{show(false);if(h==='#closed')smsg('방 번호를 먼저 넣어 주세요.');else if(h==='#ended'){smsg('방이 닫혔어요. 새 방 번호를 넣어 주세요.');}else if(SE.room())enterRoom(SE.room(),true);}
 })();
 </script>
 </body>

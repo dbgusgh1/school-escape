@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessions": {
+      "$sid": {
+        ".read": "auth != null",
+        ".write": "auth != null && data.child('meta/teacher').val() === auth.uid",
+        "meta": {
+          ".write": "auth != null && !data.exists() && newData.child('teacher').val() === auth.uid",
+          ".validate": "$sid.matches(/^[0-9]{6}$/) && newData.hasChildren(['teacher', 'createdAt', 'state', 'teamCount'])"
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('sessions/' + $sid + '/meta/teacher').exists()",
+            ".validate": "newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 6",
+            "team": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+            "animal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4" }
+          }
+        },
+        "spaces": {
+          "$space": {
+            "players": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && root.child('sessions/' + $sid + '/players/' + $uid + '/name').exists()"
+              }
+            },
+            "state": {
+              ".write": "auth != null && root.child('sessions/' + $sid + '/players/' + auth.uid + '/name').exists()"
+            }
+          }
+        }
+      }
+    },
+    "teachers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
