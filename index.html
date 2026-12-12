@@ -1,29 +1,146 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>학교 탈출 — 체험판 모음</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학교 탈출 게임 저장소</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="gate.js"></script>
 <style>
-:root{--ink:#2f2745;--paper:#fbf3e2;--gold:#f2b632;--violet:#6b55b5}
-*{box-sizing:border-box}body{margin:0;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#efe4cc;color:var(--ink)}
-main{max-width:980px;margin:0 auto;padding:28px 16px 60px}
-h1{font-weight:400;font-size:clamp(34px,7vw,56px);margin:0 0 4px}h1 b{font-weight:400;color:var(--violet)}
-p.sub{margin:0 0 22px;font-size:17px}
-h2{font-weight:400;font-size:22px;margin:28px 0 10px;border-bottom:3px solid var(--ink);padding-bottom:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-a.c{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 5px 0 var(--ink)}
-a.c:hover,a.c:focus-visible{background:#fff6d8;transform:translateY(-2px)}a.c b{display:block;font-weight:400;font-size:21px}a.c span{font-size:14px;color:#5d5578}
-footer{margin-top:32px;font-size:14px;color:#5d5578}
-</style></head><body><main>
-<h1>학교 <b>탈출</b></h1>
-<p class="sub">체육 선생님의 마지막 수행평가 — 지금까지 만든 체험판 모음입니다. 모두 혼자 해 보는 체험판입니다.</p>
-<h2>이어서 하기</h2>
-<div class="grid"><a class="c" href="play/story/"><b>이어하기</b><span>과학실 → 복도 → 피구 → 체육관 → 복도</span></a>
-<a class="c" href="play/characters/"><b>캐릭터 시안</b><span>동물 5종 · 옷 12가지</span></a></div>
-<h2>방 탈출</h2>
-<div class="grid"><a class="c" href="play/science/"><b>과학실</b><span>근육과 뼈</span></a><a class="c" href="play/gym/"><b>체육관</b><span>경기 규칙</span></a><a class="c" href="play/library/"><b>도서관</b><span>체육의 역사</span></a><a class="c" href="play/cafeteria/"><b>급식실</b><span>영양</span></a><a class="c" href="play/corridor/"><b>복도</b><span>좀비 · 4층에서 1층까지</span></a></div>
-<h2>스포츠 게임</h2>
-<div class="grid"><a class="c" href="play/dodgeball/"><b>피구</b><span>10 대 10 스포츠피구</span></a><a class="c" href="play/tennis/"><b>테니스</b><span>복식 2 대 2</span></a><a class="c" href="play/curling/"><b>컬링</b><span>스톤 4개씩</span></a><a class="c" href="play/soccer/"><b>축구</b><span>6 대 6</span></a><a class="c" href="play/volleyball/"><b>배구</b><span>5 대 5 · 7점</span></a><a class="c" href="play/bobsled/"><b>봅슬레이</b><span>컴퓨터와 대결</span></a></div>
-<h2>보스전</h2>
-<div class="grid"><a class="c" href="play/boss/"><b>보스전</b><span>체육 선생님 · 다섯 부위</span></a><a class="c" href="play/penalty/"><b>승부차기</b><span>보스의 배 공략용</span></a></div>
-<footer>자세한 내용은 README.md 를 보세요.</footer>
-</main></body></html>
+:root{--ink:#2f2745;--paper:#fbf3e2;--gold:#f2b632;--violet:#6b55b5;--mint:#8be0a8;--red:#d0453a;--mute:#5d5578}
+*{box-sizing:border-box}
+body{margin:0;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#efe4cc;color:var(--ink);font-size:17px;line-height:1.45}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 70px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-weight:400;font-size:clamp(30px,6.5vw,50px);margin:0;line-height:1.1}h1 b{font-weight:400;color:var(--violet)}
+h1 small{display:block;font-size:16px;color:var(--mute);margin-top:6px}
+h2{font-weight:400;font-size:22px;margin:26px 0 10px;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.tabs{display:flex;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper)}
+.tabs button{font:inherit;font-size:18px;border:0;background:none;color:var(--ink);padding:9px 20px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{font:inherit;font-size:18px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:9px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.gold{background:var(--gold)}.btn.big{font-size:22px;padding:12px 26px}.btn.sm{font-size:15px;padding:6px 12px;box-shadow:0 3px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:20px;box-shadow:0 6px 0 var(--ink);max-width:520px}
+.panel label{display:block;font-size:20px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input.code{font:inherit;font-size:34px;letter-spacing:6px;text-transform:uppercase;text-align:center;width:250px;max-width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 6px;background:#fff;color:var(--ink)}
+input.pin{letter-spacing:6px;width:200px}
+.msg{min-height:26px;margin:10px 0 0;color:var(--red)}.msg.ok{color:#22805a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 5px 0 var(--ink);display:flex;flex-direction:column;gap:8px}
+.card b{font-weight:400;font-size:21px;display:block}.card span{font-size:14px;color:var(--mute)}
+.card.on{background:#e9f8ee}
+a.card{text-decoration:none;color:var(--ink)}a.card:hover{background:#fff6d8}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;white-space:nowrap}.foot .btn{white-space:nowrap}.chk input{width:22px;height:22px;accent-color:var(--violet)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 6px}
+#openBox{margin-top:16px;max-width:none}
+#codeOut{font-size:clamp(46px,12vw,84px);letter-spacing:10px;color:var(--violet);line-height:1.1;word-break:break-all}
+#linkOut{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;display:block;margin:8px 0}
+.note{font-size:15px;color:var(--mute);margin:8px 0 0}
+details{margin-top:26px}summary{cursor:pointer;font-size:18px}
+#bigc{position:fixed;inset:0;background:var(--ink);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50;cursor:pointer}
+#bigc p{margin:0;font-size:clamp(20px,3.6vw,40px)}#bigc strong{font-weight:400;font-size:clamp(90px,24vw,300px);letter-spacing:.08em;color:var(--gold);line-height:1.05}
+#bigc em{font-style:normal;font-size:clamp(15px,2.2vw,26px);opacity:.85;word-break:break-all;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>학교 <b>탈출</b><small>게임 저장소</small></h1>
+<div class="tabs" role="group" aria-label="모드 고르기"><button id="tabS" type="button" aria-pressed="true">학생</button><button id="tabT" type="button" aria-pressed="false">교사</button></div>
+</header>
+
+<section id="stu">
+<div id="sEnter" class="panel">
+<label for="code">선생님이 알려 준 오픈 코드를 넣으세요</label>
+<div class="row"><input id="code" class="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"><button id="codeGo" class="btn gold big" type="button">입장</button></div>
+<p id="sMsg" class="msg" role="status"></p>
+</div>
+<div id="sList" hidden>
+<h2>오늘 열린 게임</h2>
+<div id="sGrid" class="grid"></div>
+<p class="row" style="margin-top:18px"><button id="sLeave" class="btn sm" type="button">코드 다시 넣기</button></p>
+</div>
+</section>
+
+<section id="tea" hidden>
+<div id="tEnter" class="panel">
+<label for="pin">교사 비밀번호</label>
+<div class="row"><input id="pin" class="code pin" type="password" maxlength="20" autocomplete="off" inputmode="numeric"><button id="pinGo" class="btn gold big" type="button">들어가기</button></div>
+<p id="tMsg" class="msg" role="status"></p>
+</div>
+<div id="tMain" hidden>
+<div class="bar"><button id="openGo" class="btn gold big" type="button">게임 오픈</button><button id="selAll" class="btn sm" type="button">전체 선택</button><button id="selNone" class="btn sm" type="button">전체 해제</button><span id="selCnt" class="note" style="margin:0"></span><button id="tOut" class="btn sm" type="button" style="margin-left:auto">교사 모드 나가기</button></div>
+<p class="note">학생에게 열 게임에 표시한 뒤 "게임 오픈"을 누르세요. "해 보기"는 선생님만 바로 해 볼 수 있습니다.</p>
+<div id="openBox" class="panel" hidden>
+<div class="note" style="margin:0">학생에게 알려 줄 오픈 코드 (오늘 자정까지)</div>
+<div id="codeOut" aria-live="polite"></div>
+<div id="openNames"></div>
+<span id="linkOut"></span>
+<div class="row"><button id="bigGo" class="btn gold" type="button">크게 보여 주기</button><button id="copyGo" class="btn" type="button">학생용 주소 복사</button><span id="copyMsg" class="msg ok" style="margin:0;min-height:0"></span></div>
+<p class="note">학생은 이 저장소 주소로 들어와 코드를 넣거나, 위 주소를 열면 바로 들어옵니다. 열린 게임만 보이고, 다른 게임 주소를 직접 열어도 저장소로 돌아옵니다.</p>
+</div>
+<div id="tGroups"></div>
+<details><summary>비밀번호 바꾸기</summary>
+<div class="panel" style="margin-top:10px;max-width:640px">
+<label for="npin">새 비밀번호</label>
+<div class="row"><input id="npin" class="code pin" type="text" maxlength="20" autocomplete="off"><button id="npinGo" class="btn" type="button">바꿀 줄 만들기</button></div>
+<p class="note">아래 줄을 <b style="font-weight:400;color:var(--ink)">config.js</b> 의 마지막 줄과 바꿔서 깃허브에 올리면 새 비밀번호가 적용됩니다.</p>
+<span id="npinOut" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;display:block;min-height:34px"></span>
+</div></details>
+</div>
+</section>
+</main>
+<div id="bigc" role="dialog" aria-label="오픈 코드 크게 보기"><p>학교 탈출 게임 저장소 · 오픈 코드</p><strong id="bigCode"></strong><em id="bigUrl"></em><p style="font-size:16px;opacity:.7;margin-top:18px">화면을 누르면 닫힙니다</p></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);},G=SE.GAMES,sel=0;
+try{sel=parseInt(localStorage.getItem('se_sel')||'0',10)||0;}catch(e){}
+function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+function base(){return location.href.split('#')[0];}
+function tab(t){$('stu').hidden=t;$('tea').hidden=!t;$('tabS').setAttribute('aria-pressed',String(!t));$('tabT').setAttribute('aria-pressed',String(t));if(t)drawT();else drawS();}
+/* ---------- 학생 ---------- */
+function drawS(){var m=SE.mask();$('sEnter').hidden=!!m;$('sList').hidden=!m;if(!m)return;var g=$('sGrid');g.textContent='';
+G.forEach(function(q,i){if(!(m&(1<<i)))return;var a=el('a','card');a.href='play/'+q[0]+'/';a.appendChild(el('b','',q[1]));a.appendChild(el('span','',q[2]));g.appendChild(a);});}
+function enter(code,quiet){var m=SE.enter(code);if(m){$('sMsg').textContent='';drawS();return true;}if(!quiet){$('sMsg').className='msg';$('sMsg').textContent='코드가 맞지 않아요. 오늘 받은 코드인지 확인해 보세요.';}return false;}
+$('codeGo').onclick=function(){enter($('code').value);};
+$('code').addEventListener('keydown',function(e){if(e.key==='Enter')enter($('code').value);});
+$('sLeave').onclick=function(){SE.leave();$('code').value='';drawS();$('code').focus();};
+/* ---------- 교사 ---------- */
+function count(){var n=0;for(var i=0;i<G.length;i++)if(sel&(1<<i))n++;$('selCnt').textContent=n+'개 선택';return n;}
+function save(){try{localStorage.setItem('se_sel',String(sel));}catch(e){}count();}
+function drawT(){var ok=SE.isTeacher();$('tEnter').hidden=ok;$('tMain').hidden=!ok;if(!ok)return;var box=$('tGroups');box.textContent='';var groups=[];
+G.forEach(function(q){if(groups.indexOf(q[3])<0)groups.push(q[3]);});
+groups.forEach(function(gn){box.appendChild(el('h2','',gn));var g=el('div','grid');box.appendChild(g);
+G.forEach(function(q,i){if(q[3]!==gn)return;var c=el('div','card'+(sel&(1<<i)?' on':''));c.appendChild(el('b','',q[1]));c.appendChild(el('span','',q[2]));var f=el('div','foot'),lb=el('label','chk'),cb=el('input');cb.type='checkbox';cb.checked=!!(sel&(1<<i));
+cb.onchange=function(){if(cb.checked)sel|=(1<<i);else sel&=~(1<<i);c.className='card'+(cb.checked?' on':'');save();};lb.appendChild(cb);lb.appendChild(document.createTextNode('학생에게 열기'));
+var a=el('a','btn sm','해 보기');a.href='play/'+q[0]+'/';f.appendChild(lb);f.appendChild(a);c.appendChild(f);g.appendChild(c);});});count();}
+function pinTry(){if(SE.teacherIn($('pin').value)){$('pin').value='';$('tMsg').textContent='';drawT();}else{$('tMsg').textContent='비밀번호가 맞지 않습니다.';}}
+$('pinGo').onclick=pinTry;$('pin').addEventListener('keydown',function(e){if(e.key==='Enter')pinTry();});
+$('tOut').onclick=function(){SE.teacherOut();$('openBox').hidden=true;drawT();};
+$('selAll').onclick=function(){sel=(1<<G.length)-1;save();drawT();};
+$('selNone').onclick=function(){sel=0;save();drawT();};
+var curCode='',curUrl='';
+$('openGo').onclick=function(){if(!count()){$('openBox').hidden=false;$('codeOut').textContent='';$('openNames').textContent='열 게임을 하나 이상 골라 주세요.';$('linkOut').textContent='';curCode='';return;}
+curCode=SE.encode(sel);curUrl=base()+'#c='+curCode;$('openBox').hidden=false;$('codeOut').textContent=curCode;var names=[];G.forEach(function(q,i){if(sel&(1<<i))names.push(q[1]);});$('openNames').textContent='열린 게임: '+names.join(', ');$('linkOut').textContent=curUrl;$('copyMsg').textContent='';$('openBox').scrollIntoView({block:'nearest'});};
+$('bigGo').onclick=function(){if(!curCode)return;$('bigCode').textContent=curCode;$('bigUrl').textContent=base();$('bigc').style.display='flex';};
+$('bigc').onclick=function(){$('bigc').style.display='none';};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('bigc').style.display='none';});
+$('copyGo').onclick=function(){if(!curUrl)return;var done=function(){$('copyMsg').textContent='복사했습니다';},fail=function(){$('copyMsg').textContent='위 주소를 길게 눌러 복사하세요';};
+try{navigator.clipboard.writeText(curUrl).then(done,fail);}catch(e){fail();}};
+$('npinGo').onclick=function(){var p=$('npin').value.trim();if(p.length<4){$('npinOut').textContent='네 글자 이상으로 정해 주세요.';return;}$('npinOut').textContent="window.SE_CONFIG={salt:'"+window.SE_CONFIG.salt+"',pinHash:'"+SE.pinHash(p)+"'};";};
+$('tabS').onclick=function(){tab(false);};$('tabT').onclick=function(){tab(true);};
+/* ---------- 처음 들어올 때 ---------- */
+var h=location.hash||'',m=h.match(/c=([A-Za-z0-9]+)/);
+if(m){var ok=enter(m[1],true);try{history.replaceState(null,'',base());}catch(e){}tab(false);if(!ok){$('sMsg').textContent='주소에 든 코드는 오늘 쓸 수 없는 코드예요. 새 코드를 넣어 주세요.';}}
+else if(h==='#closed'){try{history.replaceState(null,'',base());}catch(e){}tab(SE.isTeacher());if(!SE.isTeacher()){$('sMsg').className='msg';$('sMsg').textContent=SE.mask()?'':'아직 열리지 않은 게임이에요. 오픈 코드를 넣어 주세요.';if(SE.mask()){var n=el('p','msg','그 게임은 오늘 열리지 않았어요.');$('sList').insertBefore(n,$('sGrid'));}}}
+else tab(SE.isTeacher()&&!SE.mask());
+})();
+</script>
+</body>
+</html>
