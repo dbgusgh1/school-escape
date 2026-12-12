@@ -244,6 +244,7 @@ if(t){var sub=el('div','sub'),lb=el('label','','출발'),sel=el('select'),cur=SE
 SE.PLACES.forEach(function(q){var o=el('option','',q[1]);o.value=q[0];if(q[0]===cur)o.selected=true;sel.appendChild(o);});
 sel.disabled=playing;sel.onchange=function(){SEN.ref('sessions/'+sid+'/teams/'+t+'/start').set(sel.value).catch(function(e){tnote(SEN.why(e));});sel.blur();};
 sub.appendChild(lb);sub.appendChild(sel);box.appendChild(sub);
+var tm=teams[t]||{},cl=tm.cleared||{},cn=[];for(var cp in cl)if(cl[cp])cn.push(SE.placeName(cp));if(cn.length)box.appendChild(el('div','where','열쇠 조각 '+(tm.keys||cn.length)+'개 · 깬 방: '+cn.join(', ')));
 if(playing){var w={},keys=[];mem.forEach(function(p){if(!p.on)return;var k=p.place||'lobby';if(!w[k]){w[k]=0;keys.push(k);}w[k]++;});
 box.appendChild(el('div','where',keys.length?'지금: '+keys.map(function(k){return SE.placeName(k)+' '+w[k]+'명';}).join(' · '):'지금: 접속한 학생 없음'));}}
 if(!mem.length){box.appendChild(el('div','none',t?'아직 아무도 없어요':'모두 팀을 골랐어요'));return box;}

@@ -11,7 +11,8 @@ net.js               실시간 연결 부품 — Firebase(익명 로그인) 또�
 space.js             팀별 공간 나누기 — 방 화면들이 함께 씀
 firebase-rules.json  Firebase Realtime Database 보안 규칙 (콘솔에 붙여 넣기)
 play/lobby/          대기실 (30명이 모여 팀 고르기)
-play/<게임>/          게임 15개 (지금은 혼자 하는 체험판)
+play/science/         과학실 — 팀이 함께 푸는 협동판 (교사 "해 보기"는 혼자 하는 체험판)
+play/<게임>/          나머지 게임 (지금은 혼자 하는 체험판)
 ```
 
 ## 수업에서 쓰는 순서

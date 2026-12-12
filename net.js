@@ -61,8 +61,11 @@ if(L.ev==='child_removed')for(k in o){if(L.dead)return;if(!(k in n))L.cb(snap(k,
 function apply(ops){var rel=listeners.filter(function(L){return L.init&&ops.some(function(o){return related(L.ps,o[0]);});}),old=rel.map(function(L){return JSON.stringify(getAt(L.ps));});
 ops.forEach(function(o){tree=setAt(tree,o[0],copy(o[1]));});
 rel.forEach(function(L,i){var nv=getAt(L.ps),ns=JSON.stringify(nv);if(ns===old[i])return;try{fire(L,JSON.parse(old[i]),nv);}catch(e){setTimeout(function(){throw e;},0);}});}
-/* 저장소(localStorage)의 최신 내용에 이번 변경만 덧붙여 저장 — 여러 탭이 동시에 써도 서로의 변경을 잃지 않게 */
-function write(ops){apply(ops);try{var t=JSON.parse(localStorage.getItem(KEY)||'{}')||{};ops.forEach(function(o){t=setAt(t,o[0],o[1]);});localStorage.setItem(KEY,JSON.stringify(t));}catch(e){}if(ch)try{ch.postMessage({ops:ops});}catch(e){}return Promise.resolve();}
+/* 저장소(localStorage)의 최신 내용에 이번 변경만 덧붙여 저장.
+   여러 탭이 같은 순간에 쓰면 서로의 변경을 덮어쓸 수 있어서, 탭끼리 차례를 지키는 잠금(Web Locks)을 걸고 저장한다. */
+var LK=(typeof navigator!=='undefined'&&navigator.locks&&navigator.locks.request)?navigator.locks:null;
+function persist(ops,now){var f=function(){try{var t=JSON.parse(localStorage.getItem(KEY)||'{}')||{};ops.forEach(function(o){t=setAt(t,o[0],o[1]);});localStorage.setItem(KEY,JSON.stringify(t));}catch(e){}};if(LK&&!now){try{LK.request(KEY,f);return;}catch(e){}}f();}
+function write(ops,now){apply(ops);persist(ops,now);if(ch)try{ch.postMessage({ops:ops});}catch(e){}return Promise.resolve();}
 function Ref(ps){this.ps=ps;this.key=ps.length?ps[ps.length-1]:null;}
 Ref.prototype={
 child:function(p){return new Ref(this.ps.concat(parts(p)));},
@@ -79,12 +82,14 @@ remove:function(){disc.push([ps,null]);return Promise.resolve();},
 update:function(o){for(var k in o)disc.push([ps.concat(parts(k)),clean(o[k])]);return Promise.resolve();},
 cancel:function(){var p=ps.join('/');disc=disc.filter(function(d){var q=d[0].join('/');return !(q===p||q.indexOf(p+'/')===0);});return Promise.resolve();}};}};
 db={ref:function(p){return new Ref(parts(p));}};
-start=function(){try{ch=new BroadcastChannel(KEY);ch.onmessage=function(ev){var q=ev.data||{};if(q.ops)apply(q.ops);};}catch(e){}
-try{tree=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){tree={};}
+start=function(){var loaded=false,early=[];try{ch=new BroadcastChannel(KEY);ch.onmessage=function(ev){var q=ev.data||{};if(!q.ops)return;if(loaded)apply(q.ops);else early.push(q.ops);};}catch(e){}
+function begin(){try{tree=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){tree={};}loaded=true;early.forEach(function(o){apply(o);});early=[];
 var id=null;try{if(TAB){id='tab-'+TAB;}else{id=localStorage.getItem('se_luid');if(!id){id='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('se_luid',id);}}}catch(e){id='u'+Math.random().toString(36).slice(2,10);}
 N.uid=id;
-window.addEventListener('pagehide',function(){if(disc.length){var d=disc;disc=[];write(d);}});
-setTimeout(function(){connected=true;done(null);setConn(true);},0);};
+window.addEventListener('pagehide',function(){if(disc.length){var d=disc;disc=[];write(d,true);}});
+setTimeout(function(){connected=true;done(null);setConn(true);},0);}
+/* 다른 탭들이 저장을 끝낸 뒤의 내용을 읽고 시작 */
+if(LK){try{LK.request(KEY,function(){}).then(begin,begin);}catch(e){begin();}}else begin();};
 }
 window.SEN=N;
 })();

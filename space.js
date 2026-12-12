@@ -8,20 +8,22 @@
    다음 단계(협동판)에서 쓸 것: window.SE_SPACE
      .key  공간 열쇠(예: T1_science)   .ref  그 공간의 데이터 위치(.child('state') 에 쪽지·자물쇠 상태를 두면 됨)
      .team .uid .sid .place            .here {uid:{...}} 지금 같은 공간에 있는 사람
-     .names() 같은 공간 팀원 이름       .onChange(cb) 사람·팀이 바뀔 때마다 cb() */
+     .names() 같은 공간 팀원 이름       .onChange(cb) 사람·팀이 바뀔 때마다 cb()
+     .roster() 방 전체 명단 {uid:{name,animal,team,…}}
+   과학실 협동판(play/science)이 이 값을 써서 팀원 캐릭터·쪽지·자물쇠를 함께 씀. */
 (function(){
 if(!window.SE||!window.SEN||window.SE_BLOCKED||!SE.page)return;
 if(SE.isTeacher()&&/try/.test(String(location.hash||'')))return; /* 교사의 "해 보기"는 혼자 하는 체험판 그대로 */
 var sid=SE.room();if(!sid)return;
 var place=SE.page,uid='',base=null,team=0,roster={},gone=false,chip=null,open=false,cbs=[];
-var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,onChange:function(cb){cbs.push(cb);}};window.SE_SPACE=S;
+var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);}};window.SE_SPACE=S;
 function go(u,wait){if(gone)return;if(wait){setTimeout(function(){go(u);},wait);return;}gone=true;location.replace(u);}
 function names(){var a=[];for(var k in S.here){var r=roster[k];if(r&&r.name)a.push(String(r.name)+(k===uid?'(나)':''));}return a.sort();}
 function draw(){cbs.forEach(function(cb){try{cb();}catch(e){}});if(!chip)return;
 if(!team){chip.textContent=SEN.err||'연결하는 중…';chip.style.background='#8d93a8';chip.style.color='#fff';return;}
 var T=SE.TEAMS[team]||{n:team+'팀',h:'#8d93a8'},n=names();chip.style.background=T.h;chip.style.color=team===5?'#2f2745':'#fff';
 chip.textContent=T.n+' · '+SE.placeName(place)+' · 함께 '+Math.max(1,n.length)+'명'+(open&&n.length?'\n'+n.join(', '):'');}
-function present(){if(!S.ref)return;var me=base.child('players/'+uid),sp=S.ref.child('players/'+uid);me.child('online').onDisconnect().set(false);sp.onDisconnect().remove();me.update({online:true,place:place});sp.set({at:SEN.TS});}
+function present(){if(!S.ref)return;var me=base.child('players/'+uid),sp=S.ref.child('players/'+uid);me.child('online').onDisconnect().set(false);sp.onDisconnect().remove();me.update({online:true,place:place});sp.update({at:SEN.TS});}
 function enter(t){var moved=!!team;if(S.ref){var old=S.ref.child('players/'+uid);S.ref.child('players').off();old.onDisconnect().cancel();old.remove();}
 team=t;S.team=t;S.key='T'+t+'_'+place;S.ref=base.child('spaces/'+S.key);S.here={};
 S.ref.child('players').on('value',function(s){S.here=s.val()||{};draw();});present();
