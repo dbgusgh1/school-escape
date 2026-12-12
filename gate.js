@@ -26,12 +26,12 @@ enter:function(code){var m=decode(code);if(!m)return 0;put('se_pass',{m:m,d:toda
 leave:function(){put('se_pass',null);},
 mask:function(){var p=get('se_pass');return p&&p.d===today()&&p.s===pSig(p.m,today())?p.m:0;},
 index:function(id){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===id)return i;return -1;},
-allowed:function(id){var i=SE.index(id);if(i<0)return false;return SE.isTeacher()||!!(SE.mask()&(1<<i));}};
+allowed:function(id){var i=SE.index(id);if(i<0)return false;if(id==='lobby'&&SE.mask())return true;return SE.isTeacher()||!!(SE.mask()&(1<<i));}};
 window.SE=SE;
 /* 게임 페이지에서만: 열리지 않은 게임이면 저장소로 돌려보냄 */
 var parts=location.pathname.split('/').filter(Boolean),last=parts[parts.length-1]||'',at=/\.html?$/i.test(last)?parts.length-2:parts.length-1;
 if(at>=1&&parts[at-1]==='play'){var id=parts[at];
 if(!SE.allowed(id)){try{var st=document.createElement('style');st.textContent='html{display:none!important}';document.documentElement.appendChild(st);}catch(e){}window.SE_BLOCKED=true;location.replace('../../index.html#closed');return;}
-window.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.href='../../index.html';a.textContent='목록';a.setAttribute('aria-label','게임 목록으로 돌아가기');
+window.addEventListener('DOMContentLoaded',function(){var T=SE.isTeacher();if(!T&&id==='lobby')return;var a=document.createElement('a');a.href=T?'../../index.html':'../lobby/';a.textContent=T?'목록':'대기실';a.setAttribute('aria-label',T?'게임 목록으로 돌아가기':'대기실로 돌아가기');
 a.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.72);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(a);});}
 })();
