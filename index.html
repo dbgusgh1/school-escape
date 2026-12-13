@@ -131,6 +131,8 @@ a.card:hover{background:#2d3668}
 <div id="noRoom" hidden>
 <p class="note" style="margin:6px 0 0">방 하나가 수업 한 번입니다. 방을 만들면 방 번호가 나오고, 학생은 그 번호로 들어옵니다. 반마다 새 방을 만들면 반끼리 섞이지 않습니다.</p>
 <div class="row"><label for="tCnt">팀 수</label><select id="tCnt"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
+<div class="row"><label for="kNeed">필요한 열쇠</label><select id="kNeed"></select></div>
+<p class="note" style="margin:0">방 하나를 탈출하면 열쇠 조각 1개. 이만큼 모은 팀은 교문이 열려 보스전에 도전합니다. 수업 시간이 짧으면 적게 고르세요(만든 뒤에도 바꿀 수 있습니다).</p>
 <button id="mkRoom" class="btn gold big" type="button">방 만들기</button>
 </div>
 
@@ -142,6 +144,7 @@ a.card:hover{background:#2d3668}
 <button id="copyGo" class="btn" type="button">학생용 주소 복사</button>
 <a id="lobbyGo" class="btn" href="play/lobby/#teacher" target="_blank" rel="noopener">대기실 보기</a>
 <button id="testGo" class="btn" type="button">시험용 학생 탭 열기</button>
+<div class="row" style="margin:2px 0"><label for="kNow">필요한 열쇠</label><select id="kNow" aria-label="교문을 여는 데 필요한 열쇠 조각 수"></select></div>
 <button id="closeGo" class="btn red" type="button">방 닫기</button>
 <p id="copyMsg" class="msg ok" style="min-height:0;margin:0;font-size:14px;word-break:break-all"></p>
 <p class="note" style="margin:0;font-size:14px">학생은 첫 화면에 방 번호를 넣으면 바로 대기실로 들어옵니다. "시험용 학생 탭"은 이 컴퓨터에서 학생 여러 명을 흉내 낼 때 씁니다.</p>
@@ -222,16 +225,20 @@ var making=false;
 function create(n,tries){tries=tries||0;if(tries>8){making=false;tnote('방 번호를 만들지 못했어요. 다시 눌러 주세요.');return;}
 var s=String(100000+Math.floor(Math.random()*900000)),m=SEN.ref('sessions/'+s+'/meta');
 m.once('value').then(function(q){if(q.exists()){create(n,tries+1);return;}
-return m.set({teacher:uid,createdAt:SEN.TS,state:'lobby',teamCount:n}).then(function(){var t={};for(var i=1;i<=n;i++)t[i]={start:SE.PLACES[(i-1)%SE.PLACES.length][0]};return SEN.ref('sessions/'+s+'/teams').set(t);})
+return m.set({teacher:uid,createdAt:SEN.TS,state:'lobby',teamCount:n,keysNeed:SE.keysNeed({keysNeed:$('kNeed').value})}).then(function(){var t={};for(var i=1;i<=n;i++)t[i]={start:SE.PLACES[(i-1)%SE.PLACES.length][0]};return SEN.ref('sessions/'+s+'/teams').set(t);})
 .then(function(){SEN.ref('teachers/'+uid+'/rooms/'+s).set(SEN.TS);making=false;tnote('');watch(s);});})
 .catch(function(e){if(/permission/i.test(String(e&&(e.code||e.message)))&&tries<3){create(n,tries+1);}else{making=false;tnote(SEN.why(e));}});}
+/* 필요한 열쇠 조각 수: 방 만들 때 고르고, 만든 뒤에도 바꿀 수 있음(meta/keysNeed) */
+(function(){['kNeed','kNow'].forEach(function(id){var e=$(id);for(var i=1;i<=SE.keysMax();i++){var o=el('option','',i+'개');o.value=i;if(i===SE.keysNeed(null))o.selected=true;e.appendChild(o);}});
+$('kNow').onchange=function(){if(!sid)return;var v=SE.keysNeed({keysNeed:$('kNow').value});$('kNow').blur();SEN.ref('sessions/'+sid+'/meta/keysNeed').set(v).catch(function(e){tnote(SEN.why(e));});};})();
+var bossAt={};
 $('mkRoom').onclick=function(){if(making||!uid)return;making=true;tnote('방을 만드는 중…',true);create(parseInt($('tCnt').value,10)||5);};
 /* 사람 목록 */
 function people(){var a=[];for(var k in players){var p=players[k];if(p&&p.name)a.push({id:k,name:String(p.name),animal:p.animal||0,team:p.team||0,place:p.place||'',on:!!p.online});}a.sort(function(x,y){return x.name<y.name?-1:x.name>y.name?1:0;});return a;}
 function draw(){if(!inited)return;var has=!!(sid&&meta);$('noRoom').hidden=has||!uid;$('roomBox').hidden=!has;$('teamBox').hidden=!has;if(!has)return;
 var ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&$('teamGrid').contains(ae)){pending=true;return;}pending=false;
 var playing=meta.state==='playing',n=meta.teamCount||5,P=people(),g=$('teamGrid'),i;
-$('roomNo').textContent=sid;$('roomState').textContent=playing?'게임 중':'대기 중';$('roomState').className=playing?'play':'';
+if(document.activeElement!==$('kNow'))$('kNow').value=SE.keysNeed(meta);$('roomNo').textContent=sid;$('roomState').textContent=playing?'게임 중':'대기 중';$('roomState').className=playing?'play':'';
 var on=P.filter(function(p){return p.on;}).length;$('pplCnt').textContent='들어온 학생 '+P.length+'명'+(on<P.length?' (끊김 '+(P.length-on)+'명)':'');
 $('startGo').textContent=playing?'대기실로 다시 모으기':'게임 시작';$('startGo').className=playing?'btn big':'btn gold big';
 $('teamHelp').textContent=playing?'게임 중입니다. 팀을 옮기면 그 학생은 새 팀의 공간으로 바로 옮겨집니다. 같은 장소라도 팀마다 따로 만든 공간이라 다른 팀과 만나지 않습니다.':'학생 이름 옆에서 팀을 바꿀 수 있습니다. "게임 시작"을 누르면 팀마다 정해 둔 출발 장소로 이동합니다(팀이 없는 학생은 자동으로 나눕니다).';
@@ -244,7 +251,11 @@ if(t){var sub=el('div','sub'),lb=el('label','','출발'),sel=el('select'),cur=SE
 SE.PLACES.forEach(function(q){var o=el('option','',q[1]);o.value=q[0];if(q[0]===cur)o.selected=true;sel.appendChild(o);});
 sel.disabled=playing;sel.onchange=function(){SEN.ref('sessions/'+sid+'/teams/'+t+'/start').set(sel.value).catch(function(e){tnote(SEN.why(e));});sel.blur();};
 sub.appendChild(lb);sub.appendChild(sel);box.appendChild(sub);
-var tm=teams[t]||{},cl=tm.cleared||{},cn=[];for(var cp in cl)if(cl[cp])cn.push(SE.placeName(cp));if(cn.length)box.appendChild(el('div','where','열쇠 조각 '+(tm.keys||cn.length)+'개 · 깬 방: '+cn.join(', ')));
+var tm=teams[t]||{},cl=tm.cleared||{},cn=[],need=SE.keysNeed(meta);for(var cp in cl)if(cl[cp]&&SE.isRoom(cp))cn.push(SE.placeName(cp));
+if(cn.length||cl.boss)box.appendChild(el('div','where','열쇠 조각 '+cn.length+'/'+need+'개'+(cn.length?' · 깬 방: '+cn.join(', '):'')+(cl.boss?'':cn.length>=need?' · 교문 열림(보스전 도전 가능)':'')));
+if(cl.boss){var bk=sid+'/'+t,ba=bossAt[bk],bt='';if(ba===undefined){bossAt[bk]=0;SEN.ref('sessions/'+sid+'/spaces/T'+t+'_boss/state/doneAt').once('value').then(function(q){bossAt[bk]=q.val()||0;draw();});}
+else if(ba&&meta.startedAt&&ba>meta.startedAt){var bs=Math.floor((ba-meta.startedAt)/1000),rk=1;for(var ot in bossAt)if(ot.indexOf(sid+'/')===0&&bossAt[ot]&&bossAt[ot]<ba)rk++;bt=' · '+Math.floor(bs/60)+'분 '+(bs%60)+'초 ('+rk+'등)';}
+var we=el('div','where','학교 탈출 성공!'+bt);we.style.color='#ffd84a';box.appendChild(we);}
 if(playing){var w={},keys=[];mem.forEach(function(p){if(!p.on)return;var k=p.place||'lobby';if(!w[k]){w[k]=0;keys.push(k);}w[k]++;});
 box.appendChild(el('div','where',keys.length?'지금: '+keys.map(function(k){return SE.placeName(k)+' '+w[k]+'명';}).join(' · '):'지금: 접속한 학생 없음'));}}
 if(!mem.length){box.appendChild(el('div','none',t?'아직 아무도 없어요':'모두 팀을 골랐어요'));return box;}

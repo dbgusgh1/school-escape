@@ -12,7 +12,7 @@
      .roster() 방 전체 명단 {uid:{name,animal,team,…}}
    과학실 협동판(play/science)이 이 값을 써서 팀원 캐릭터·쪽지·자물쇠를 함께 씀.
    6단계(복도 연결)에서 더한 것
-     .clear()       이 방을 깼다고 기록: teams/{팀}/cleared/{장소}=true, teams/{팀}/keys=깬 방 수
+     .clear()       이 방을 깼다고 기록: teams/{팀}/cleared/{장소}=true, teams/{팀}/keys=깬 방 수(보스전 cleared/boss 는 열쇠로 세지 않음)
      .toCorridor()  복도로 나감(복도는 이 방 문 앞에서 시작)
      .selfClear     true 면 "우리 팀이 이 방을 탈출했어요" 안내를 이 파일이 띄우지 않음(방이 스스로 처리)
      이미 깬 방에 들어오면 바로 복도로 돌려보냄. 내가 방 안에 있는 동안 팀 친구가 먼저 깨면 안내 뒤 복도로. */
@@ -27,7 +27,7 @@ function from(p){try{sessionStorage.setItem('se_from',p);}catch(e){}}
 S.selfClear=false;
 S.toCorridor=function(){from(place);go('../corridor/');};
 S.clear=function(){S.selfClear=true;if(!team||!base)return Promise.resolve();var tb=base.child('teams/'+team);
-return tb.child('cleared/'+place).set(true).then(function(){return tb.child('cleared').once('value');}).then(function(q){var c=q.val()||{},k=0;for(var pl in c)if(c[pl])k++;return tb.child('keys').set(k);});};
+return tb.child('cleared/'+place).set(true).then(function(){return tb.child('cleared').once('value');}).then(function(q){var c=q.val()||{},k=0;for(var pl in c)if(c[pl]&&SE.isRoom(pl))k++;return tb.child('keys').set(k);});};
 /* 팀 친구가 먼저 이 방을 깼을 때 */
 function teamCleared(){if(gone||document.getElementById('seCleared'))return;var o=document.createElement('div');o.id='seCleared';o.setAttribute('role','dialog');
 o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(42,35,64,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Jua,sans-serif';

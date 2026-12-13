@@ -40,7 +40,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="fx"></div>
 <div id="top">
 <div><span id="room">체육관</span><span id="hud"><span><span class="gem" id="g0"></span><span class="gem" id="g1"></span><span class="gem" id="g2"></span><span class="gem" id="g3"></span></span><span><span class="lk" id="l0">🔒</span><span class="lk" id="l1">🔒</span><span class="lk" id="l2">🔒</span><span class="lk" id="l3">🔒</span><span class="lk" id="l4">🔒</span></span><span id="ht">0:00</span><span id="hs">살펴본 곳 0/26</span></span></div>
-<div><button class="btn gold" id="nb">모둠 수첩</button><button class="btn" id="vw">시점: 위</button><button class="btn" id="snd">소리 켬</button><button class="btn" id="fs">전체 화면</button></div>
+<div><button class="btn gold" id="nb">팀 수첩</button><button class="btn" id="vw">시점: 위</button><button class="btn" id="snd">소리 켬</button><button class="btn" id="fs">전체 화면</button></div>
 </div>
 <style>
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(42,35,64,.25),rgba(42,35,64,.7));text-align:center;padding:20px}
@@ -417,6 +417,26 @@ var NAMES=['토끼','고양이','곰','여우','병아리'];
 function $(id){return document.getElementById(id);}
 function tag(o,text,col){var t=ctex(256,80,function(g){g.fillStyle=col;rr(g,6,8,244,62,31);g.fill();g.strokeStyle='#2f2745';g.lineWidth=6;g.stroke();g.fillStyle=col==='#f2b632'?'#2f2745':'#fff';g.font='38px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,41);});
 var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(1.2,0.375,1);sp.position.y=2.2;sp.renderOrder=5;o.g.add(sp);}
+/* ================= 협동판 (space.js 가 팀 공간에 넣어 준 경우에만) — 과학실과 같은 방식 =================
+   SP.ref = sessions/{방}/spaces/T{팀}_gym
+     players/{uid}: {x,z}                내 위치 (움직일 때만 초당 3번쯤)
+     state: { seed, startedAt, notes/{0~3}: 주운 사람 uid, seen/{물건 번호}: true,
+              locks/{0~4}: 푼 사람 uid, lockT/{0~4}: 그 자물쇠 차례가 된 서버 시각(힌트 기준), ping, doneAt } */
+var SP=(window.SE_SPACE&&window.SE_SPACE.ref)?window.SE_SPACE:null,CO=!!SP,myId=CO?SP.uid:'',ST={},MATES={},lastPing=0,lockUI=false,lastSend=0,sentX=99,sentZ=99,key0=CO?SP.key:'';
+function RND(){if(!CO||typeof window.__seed!=='number')return Math.random();var a=(window.__seed=(window.__seed+0x6D2B79F5)|0),q=Math.imul(a^(a>>>15),1|a);q=(q+Math.imul(q^(q>>>7),61|q))^q;return ((q^(q>>>14))>>>0)/4294967296;}
+var seed0=window.__seed;
+function nameOf(id){if(id===myId)return '나';var r=(SP.roster()||{})[id];return r&&r.name?String(r.name):'친구';}
+function hereN(){var n=0;for(var k in (SP.here||{}))n++;return Math.max(1,n);}
+function coErr(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');}
+if(CO){SP.selfClear=true;TC.y='#f2b632';if(typeof HOOD!=='undefined')HOOD.y='#d99a1c';npcs.forEach(function(n){scene.remove(n.g);});npcs.length=0;
+var me0=(SP.roster()||{})[myId]||{},tcol=(SE.TEAMS[SP.team]||{c:'b'}).c;scene.remove(player.g);
+player=makeChar(tcol,Math.round((0+Math.random()*5-2.5)*10)/10,Math.round((5-0.4+Math.random()*1.6)*10)/10,me0.animal||0,0);player.face=Math.PI;player.sh.visible=false;all=[player];}
+/* 같은 공간의 팀원 캐릭터 */
+function mates(){if(!CO)return;if(SP.key!==key0){location.reload();return;}var here=SP.here||{},ro=SP.roster()||{},id;
+for(id in here){if(id===myId)continue;var r=ro[id],h=here[id]||{};if(!r||!r.name||typeof h.x!=='number'||typeof h.z!=='number')continue;var m=MATES[id];
+if(!m){m=MATES[id]=makeChar((SE.TEAMS[r.team]||{c:'b'}).c,h.x,h.z,r.animal||0,0);m.sh.visible=false;tag(m,String(r.name),(SE.TEAMS[r.team]||{h:'#4c6fd0'}).h);}
+if(Math.hypot(m.pos.x-h.x,m.pos.z-h.z)>9)m.pos.set(h.x,0,h.z);m.target.set(h.x,0,h.z);}
+for(id in MATES){if(!here[id]){scene.remove(MATES[id].g);delete MATES[id];}}}
 tag(player,'나','#f2b632');npcs.forEach(function(n){tag(n,NAMES[n.kind],'#4c6fd0');});tag(teacher,'체육 선생님','#ef6a5e');teacher.g.children[teacher.g.children.length-1].position.y=2.7;
 var AC=null,muted=false;
 function tone(f,t0,d,type,v){if(!AC||muted)return;try{var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(v||0.12,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+0.03);}catch(e){}}
@@ -430,11 +450,11 @@ if(n==='look'){tone(520,0,0.07,'sine',0.05);tone(620,0.12,0.07,'sine',0.05);}
 if(n==='nope')tone(330,0,0.12,'triangle',0.06);
 if(n==='step')tone(1200,0,0.03,'sine',0.03);}
 var ov=$('ov'),card=$('card'),cardOpen=false,toastT=0,phase='title',curLock=null;
-function showCard(kind,title,text,btns,stars){curLock=null;ov.className='';$('inrow').style.display='none';$('hintbox').style.display='none';$('err').textContent='';card.className=kind;$('ct').textContent=title;$('cb').textContent=text;var b=$('btns');b.textContent='';
+function showCard(kind,title,text,btns,stars){curLock=null;lockUI=false;ov.className='';$('inrow').style.display='none';$('hintbox').style.display='none';$('err').textContent='';card.className=kind;$('ct').textContent=title;$('cb').textContent=text;var b=$('btns');b.textContent='';
 $('stars').style.display=stars?'block':'none';if(stars)$('stars').textContent='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
 btns.forEach(function(q){var e=document.createElement('button');e.className='btn'+(q[2]?' gold':'');e.appendChild(document.createTextNode(q[0]));e.onclick=function(){sfx('click');hideCard();if(q[1])q[1]();};b.appendChild(e);});
 ov.style.display='flex';cardOpen=true;}
-function hideCard(){ov.style.display='none';cardOpen=false;curLock=null;try{$('ans').blur();}catch(e){}}
+function hideCard(){ov.style.display='none';cardOpen=false;curLock=null;lockUI=false;try{$('ans').blur();}catch(e){}}
 function toast(s){var e=$('toast');e.textContent=s;e.style.opacity=1;toastT=2.8;}
 function banner(s,ms){var e=$('banner');e.textContent=s;e.style.display='none';void e.offsetWidth;e.style.display='block';setTimeout(function(){e.style.display='none';},ms||1600);}
 function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','#8f74dc','#ffffff'];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cs[i%cs.length];e.style.animationDuration=(2.2+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*0.9)+'s';f.appendChild(e);}setTimeout(function(){f.textContent='';},6000);}
@@ -448,7 +468,7 @@ var CLUES=[
 {topic:'축구 규칙',text:'축구에서는 골키퍼를 뺀 선수가 손이나 팔로 공을 건드리면 핸드볼 반칙입니다. 골키퍼도 자기 팀 벌칙 구역 안에서만 손을 쓸 수 있습니다.'},
 {topic:'배구 규칙',text:'배구는 한 팀 6명이 경기합니다. 공을 3번 안에 상대 코트로 넘겨야 하고, 한 사람이 두 번 연속으로 칠 수 없습니다.'},
 {topic:'배드민턴 규칙',text:'배드민턴은 21점을 먼저 얻으면 한 게임을 이깁니다. 셔틀콕이 선 위에 떨어지면 코트 안에 떨어진 것으로 봅니다.'}];
-(function(){function pick(z){var a=OBJ.filter(function(o){return o.zone===z&&!o.clue&&o.id!=='body';});return a[Math.floor(Math.random()*a.length)];}var ord=[0,1,2,0].sort(function(){return Math.random()-0.5;});CLUES.forEach(function(c,k){var o=pick(ord[k]);o.clue=c;c.at=o;});})();
+(function(){function pick(z){var a=OBJ.filter(function(o){return o.zone===z&&!o.clue&&o.id!=='body';});return a[Math.floor(RND()*a.length)];}var ord=[0,1,2,0];for(var oi=3;oi>0;oi--){var oj=Math.floor(RND()*(oi+1)),ox=ord[oi];ord[oi]=ord[oj];ord[oj]=ox;}CLUES.forEach(function(c,k){var o=pick(ord[k]);o.clue=c;c.at=o;});})();
 var DOOR={id:'door',name:'나가는 문',v:new THREE.Vector3(-15,1.3,-12.85),stand:[-15,-11.3]};
 DOOR.gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.24),new THREE.MeshLambertMaterial({color:'#f2c14e',emissive:'#8a6a10'}));DOOR.gem.position.set(-15,3.3,-12.5);DOOR.gem.visible=false;scene.add(DOOR.gem);
 DOOR.halo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloT,color:'#ffe08a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));DOOR.halo.position.copy(DOOR.gem.position);DOOR.halo.visible=false;scene.add(DOOR.halo);
@@ -460,14 +480,14 @@ function hud(){for(var i=0;i<4;i++)$('g'+i).className='gem'+(i<found?' on':'');f
 var s=Math.floor(clock);$('ht').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;$('hs').textContent='살펴본 곳 '+seen+'/'+OBJ.length;}
 function see(o){if(!o.seen){o.seen=true;seen++;}}
 function mark(o,who){var c=o.clue;if(c.found)return;c.found=true;found++;see(o);lastFind=gt;hud();sfx('clue');
-if(who)toast(who+'가 '+o.name+'에서 쪽지를 찾았어요!');
+if(who)toast(who+(CO?'(이)':'')+'가 '+o.name+'에서 쪽지를 찾았어요!');
 if(found===4){DOOR.gem.visible=true;DOOR.halo.visible=true;setTimeout(function(){toast('쪽지 4장을 모두 모았어요. 문으로 가세요!');$('note').textContent='문을 눌러 자물쇠를 풀어 보세요';},2900);}}
 function sendHelpers(){if(helping)return;helping=true;var rest=CLUES.filter(function(c){return !c.found;}),dec=OBJ.filter(function(o){return !o.clue&&!o.seen;});
 rest.forEach(function(c,i){var n=npcs[i%npcs.length],d=dec[Math.floor(Math.random()*dec.length)];n.queue=(n.queue||[]).concat(d?[d,c.at]:[c.at]);});
 npcs.forEach(function(n){if(n.queue&&n.queue.length&&!n.job)nextJob(n);});}
 function nextJob(n){n.job=n.queue.shift()||null;if(n.job)goTo(n,n.job.stand[0]+0.6,n.job.stand[1]+0.4);}
-function notebook(back){var s=CLUES.filter(function(c){return c.found;}).map(function(c){return '['+c.topic+' 쪽지]\n'+c.text;}).join('\n\n');
-showCard('clue','모둠 수첩',s||'아직 찾은 쪽지가 없습니다.',[[typeof back==='function'?'문제로 돌아가기':'닫기',typeof back==='function'?back:null,1]]);}
+function notebook(back){var s=CLUES.filter(function(c){return c.found;}).map(function(c){return '['+c.topic+' 쪽지]\n'+(CO&&c.owner!==myId?nameOf(c.owner)+'(이)가 가지고 있어요. 내용은 친구에게 말로 물어보세요.':c.text);}).join('\n\n');
+showCard('clue','팀 수첩',s||'아직 찾은 쪽지가 없습니다.',[[typeof back==='function'?'문제로 돌아가기':'닫기',typeof back==='function'?back:null,1]]);}
 function look(name,msg,busy){var e=$('look');e.style.display='flex';e.className=busy?'busy':'';$('lookn').textContent=name;$('lookm').textContent=msg;lookT=busy?99:2.4;}
 function trigger(o){if(done)return;
 if(o.id==='door'){if(found<4){showCard('info','잠긴 문','자물쇠가 다섯 개 달려 있습니다. 강당과 용구 창고, 화장실에 숨겨진 쪽지 4장을 모두 모아야 문제를 읽을 수 있습니다. (지금 '+found+'/4)',[['알겠어요']]);return;}askLock();return;}
@@ -475,44 +495,61 @@ looking=true;sfx('look');look(o.name,'살펴보는 중…',true);
 setTimeout(function(){looking=false;
 if(o.clue&&o.clue.found){look(o.name,'쪽지를 찾았던 곳이에요. 더는 없어요.');return;}
 if(o.clue){$('look').style.display='none';
-if(mine>=2){showCard('info','쪽지가 보이는데…','여기에 쪽지가 있습니다! 하지만 나는 이미 2장을 열었습니다. 한 사람은 2장까지만 열 수 있어서, 이 쪽지는 모둠 친구가 열어야 합니다.',[['친구를 불러오기',sendHelpers,1]]);return;}
-mine++;mark(o);showCard('clue',o.name+'에서 쪽지 발견!','['+o.clue.topic+']\n'+o.clue.text,[['수첩에 적기',function(){if(mine>=2&&found<4)toast('나는 2장을 다 열었어요. 쪽지가 있는 곳을 찾으면 친구를 부르세요');},1]]);return;}
-see(o);hud();sfx('nope');look(o.name,o.msg+' 단서가 아니에요.');},900);}
-var MA=100+Math.floor(Math.random()*900),MB=11+Math.floor(Math.random()*89),MS=String(MA*MB);
+if(mine>=(CO&&hereN()<=1?4:2)){showCard('info','쪽지가 보이는데…','여기에 쪽지가 있습니다! 하지만 나는 이미 2장을 열었습니다. 한 사람은 2장까지만 열 수 있어서, 이 쪽지는 팀 친구가 열어야 합니다.',CO?[['팀 친구에게 알리기',function(){SP.ref.child('state/ping').set({i:OBJ.indexOf(o),by:myId,at:SEN.TS}).catch(coErr);toast('팀 친구들에게 알렸어요');},1]]:[['친구를 불러오기',sendHelpers,1]]);return;}
+if(CO){var ck=CLUES.indexOf(o.clue),cu={};if(ST.notes&&ST.notes[ck]){look(o.name,'방금 친구가 먼저 열었어요.');return;}cu['notes/'+ck]=myId;if(found>=3)cu['lockT/0']=SEN.TS;SP.ref.child('state').update(cu).catch(coErr);}else{mine++;mark(o);}showCard('clue',o.name+'에서 쪽지 발견!','['+o.clue.topic+']\n'+o.clue.text,[['수첩에 적기',function(){if(mine>=2&&found<4)toast('나는 2장을 다 열었어요. 쪽지가 있는 곳을 찾으면 친구를 부르세요');},1]]);return;}
+see(o);hud();if(CO)SP.ref.child('state/seen/'+OBJ.indexOf(o)).set(true).catch(coErr);sfx('nope');look(o.name,o.msg+' 단서가 아니에요.');},900);}
+var MA=100+Math.floor(RND()*900),MB=11+Math.floor(RND()*89),MS=String(MA*MB);
 var GK=[['올림픽 깃발에 그려진 동그라미는 모두 몇 개일까요?',['5','다섯','다섯개','5개'],['올림픽을 다른 말로 "오륜"이라고도 합니다.','"오"는 숫자를 뜻합니다.','한 손의 손가락 수와 같습니다.']],
 ['1분은 몇 초일까요?',['60','60초','육십','육십초'],['시계의 초침이 한 바퀴 도는 시간입니다.','50보다 크고 70보다 작습니다.','6에 0을 하나 붙여 보세요.']],
 ['무지개는 보통 몇 가지 색이라고 말할까요?',['7','7가지','일곱','일곱가지','7개'],['빨주노초파남보를 세어 보세요.','일주일의 날 수와 같습니다.','6보다 1 큽니다.']],
 ['한글을 만든 조선의 왕은 누구일까요?',['세종대왕','세종'],['만 원짜리 지폐에 그려진 분입니다.','이름이 "세"로 시작합니다.','"세종○왕"의 빈칸을 채워 보세요.']]];
-var gk=GK[Math.floor(Math.random()*GK.length)];
+var gk=GK[Math.floor(RND()*GK.length)];
 var LOCKS=[
-{kind:'체육',who:'me',q:'농구에서 공을 들고 세 걸음 이상 걸으면 무슨 반칙일까요?',ans:['트래블링','트레블링','트래블링반칙','트레블링반칙','워킹'],hints:['모둠 수첩에서 [농구 규칙 쪽지]를 다시 읽어 보세요.','쪽지의 첫 번째 반칙 이름입니다.','네 글자이고 "트"로 시작해 "링"으로 끝납니다.']},
+{kind:'체육',who:'me',q:'농구에서 공을 들고 세 걸음 이상 걸으면 무슨 반칙일까요?',ans:['트래블링','트레블링','트래블링반칙','트레블링반칙','워킹'],hints:['팀 수첩에서 [농구 규칙 쪽지]를 다시 읽어 보세요.','쪽지의 첫 번째 반칙 이름입니다.','네 글자이고 "트"로 시작해 "링"으로 끝납니다.']},
 {kind:'수학',who:'me',q:MA+' × '+MB+' 의 값은 얼마일까요?',ans:[MS],hints:['답은 '+MS.length+'자리 수입니다. 종이에 세로셈으로 풀어 보세요.','앞의 두 자리는 '+MS.slice(0,2)+'입니다.','끝자리만 빼고 알려 드립니다: '+MS.slice(0,-1)+'□ 끝자리는 '+(MA%10)+' × '+(MB%10)+'의 일의 자리입니다.']},
 {kind:'상식',who:'me',q:gk[0],ans:gk[1],hints:gk[2]},
-{kind:'체육',who:'friend',q:'배구에서 한 팀은 공을 몇 번 안에 상대 코트로 넘겨야 할까요?'},
-{kind:'체육',who:'model',q:'골키퍼가 아닌 선수가 손으로 건드리면 반칙이 되는 공을 공 보관대에서 직접 눌러 보세요.',hints:['모둠 수첩에서 [축구 규칙 쪽지]를 다시 읽어 보세요.','보관대 위 칸을 살펴보세요.','흰 바탕에 검은 점이 있는 공입니다.']}];
+{kind:'체육',who:'friend',q:'배구에서 한 팀은 공을 몇 번 안에 상대 코트로 넘겨야 할까요?',ans:['3','3번','세번','3회','3번안','세번안','3번이내'],hints:['[배구 규칙] 쪽지를 가진 친구에게 말로 물어보세요.','한 자리 수입니다.','2보다 크고 4보다 작습니다.']},
+{kind:'체육',who:'model',q:'골키퍼가 아닌 선수가 손으로 건드리면 반칙이 되는 공을 공 보관대에서 직접 눌러 보세요.',hints:['팀 수첩에서 [축구 규칙 쪽지]를 다시 읽어 보세요.','보관대 위 칸을 살펴보세요.','흰 바탕에 검은 점이 있는 공입니다.']}];
 var NTH=['첫째','둘째','셋째','넷째','다섯째'];
 function normAns(s){return String(s).replace(/[\s,.]/g,'').toLowerCase();}
-function nHints(L){return L.hints&&L.t0!==undefined?Math.min(L.hints.length,Math.floor((gt-L.t0)/60)):0;}
+LOCKS.forEach(function(L,i){L.i=i;});
+/* 힌트 기준 시간(초): 협동판은 서버 시각이라 늦게 온 팀원도 같은 힌트를 봄 */
+function lsec(L){if(CO){var a=(ST.lockT||{})[L.i];return a?Math.max(0,(SEN.now()-a)/1000):0;}return L.t0!==undefined?gt-L.t0:0;}
+function nHints(L){return L.hints?Math.min(L.hints.length,Math.floor(lsec(L)/60)):0;}
 function drawHints(){var L=curLock;if(!L||!L.hints)return;var n=nHints(L),hb=$('hints');
 if(L.shown!==n){if(n>0&&L.shown!==-1)sfx('clue');L.shown=n;hb.textContent='';for(var i=0;i<n;i++){var d=document.createElement('div');d.textContent='힌트 '+(i+1)+'. '+L.hints[i];hb.appendChild(d);}}
-$('hintT').textContent=n>=L.hints.length?'힌트를 모두 열었습니다.':'다음 힌트까지 '+(60-Math.floor((gt-L.t0)%60))+'초';}
+$('hintT').textContent=n>=L.hints.length?'힌트를 모두 열었습니다.':'다음 힌트까지 '+(60-Math.floor(lsec(L)%60))+'초';}
 function unlockNext(msg){locks++;hud();sfx('unlock');toast(msg);if(locks<5)setTimeout(askLock,1300);}
-function askLock(){var L=LOCKS[locks],title=NTH[locks]+' 자물쇠 · '+L.kind;if(L.t0===undefined)L.t0=gt;
-if(L.who==='me'){showCard('lock',title+' · 내 차례',L.q,[['모둠 수첩 보기',function(){notebook(askLock);}],['나중에 풀기']]);
-curLock=L;L.shown=-1;ov.className='top';$('inrow').style.display='flex';$('hintbox').style.display='block';$('ans').value='';$('ans').inputMode=L.kind==='수학'?'numeric':'text';drawHints();try{$('ans').focus();}catch(e){}}
+function askLock(){if(locks>=5)return;var L=LOCKS[locks],title=NTH[locks]+' 자물쇠 · '+L.kind;if(L.t0===undefined)L.t0=gt;
+if(CO&&!(ST.lockT&&ST.lockT[locks]))SP.ref.child('state/lockT/'+locks).set(SEN.TS).catch(coErr);
+if(CO&&L.who==='friend'&&ST.notes&&ST.notes[2]===myId&&hereN()>1){showCard('lock',title+' · 친구 차례',L.q+'\n\n[배구 규칙] 쪽지를 가진 사람은 이 문제의 답을 쓸 수 없어요. 쪽지 내용을 팀 친구에게 말로 알려 주세요!',[['팀 수첩 보기',function(){notebook(askLock);},1],['닫기']]);lockUI=true;return;}
+if(L.who==='me'||(CO&&L.who==='friend')){showCard('lock',title+(CO?(L.who==='friend'?' · 쪽지 없는 사람 차례':' · 누구나'):' · 내 차례'),L.q,[['팀 수첩 보기',function(){notebook(askLock);}],['나중에 풀기']]);
+curLock=L;L.shown=-1;ov.className='top';$('inrow').style.display='flex';$('hintbox').style.display='block';$('ans').value='';$('ans').inputMode=L.kind==='수학'?'numeric':'text';drawHints();try{$('ans').focus();}catch(e){}lockUI=true;}
 else if(L.who==='friend'){var n=npcs[0];showCard('lock',title+' · '+NAMES[n.kind]+' 차례',L.q+'\n\n이 문제는 '+NAMES[n.kind]+'만 답을 쓸 수 있습니다. 실제 게임에서는 친구에게 수첩 내용을 말로 알려 줘야 합니다.',[['"3번 안이야!" 하고 알려 주기',function(){unlockNext(NAMES[n.kind]+'가 3번이라고 썼어요. 정답!');},1]]);}
-else showCard('lock',title+' · 모둠 전체',L.q,[['용구 창고의 공 보관대로 가기',function(){focus=true;L.shown=nHints(L);$('look').style.display='none';goTo(player,BX,BZ+2.2);npcs.forEach(function(n,i){n.job=null;n.queue=[];n.hold=true;goTo(n,BX-1.6+i*1.4,BZ+3.6);});$('note').textContent='공 보관대에서 알맞은 공을 누르세요';},1]]);}
+else showCard('lock',title+' · 팀 전체',L.q,[['용구 창고의 공 보관대로 가기',function(){focus=true;L.shown=Math.max(0,nHints(L)-1);$('look').style.display='none';goTo(player,BX,BZ+2.2);npcs.forEach(function(n,i){n.job=null;n.queue=[];n.hold=true;goTo(n,BX-1.6+i*1.4,BZ+3.6);});$('note').textContent='공 보관대에서 알맞은 공을 누르세요';},1]]);if(L.who!=='me')lockUI=true;}
 function submit(){var L=curLock;if(!L)return;var v=normAns($('ans').value);if(!v){$('err').textContent='답을 먼저 써 주세요.';return;}
-if(L.ans.some(function(a){return normAns(a)===v;})){var m=NTH[locks]+' 자물쇠가 열렸어요!';hideCard();unlockNext(m);}
+if(L.ans.some(function(a){return normAns(a)===v;})){if(CO){var lu={};lu['locks/'+locks]=myId;lu['lockT/'+(locks+1)]=SEN.TS;SP.ref.child('state').update(lu).catch(coErr);return;}var m=NTH[locks]+' 자물쇠가 열렸어요!';hideCard();unlockNext(m);}
 else{wrong++;sfx('wrong');card.className='lock';void card.offsetWidth;card.className='lock bad';$('err').textContent='틀렸습니다. 다시 생각해 보세요.';$('ans').value='';}}
 $('ok').onclick=submit;$('ans').onkeydown=function(e){if(e.key==='Enter')submit();};$('ans').oninput=function(){$('err').textContent='';};
 function flash(key,col){BM[key].forEach(function(m){flashes.push({m:m,c:m.material.color.clone(),t:0.7});m.material.color.set(col);});}
-function pickPart(pt){if(pt.name==='축구공'){focus=false;locks=5;done=true;hud();sfx('unlock');BM.sc.forEach(function(m){m.material.color.set('#ffd34d');m.material.emissive=new THREE.Color('#7a5a00');});
+function finish(){if(done)return;focus=false;locks=5;done=true;hud();sfx('unlock');BM.sc.forEach(function(m){m.material.color.set('#ffd34d');m.material.emissive=new THREE.Color('#7a5a00');});
 $('note').style.display='none';
 setTimeout(function(){doorOpen=true;DOOR.gem.visible=false;DOOR.halo.visible=false;phase='done';banner('탈출 성공!',2400);confetti(90);sfx('win');
 all.forEach(function(o,i){o.hold=true;o.job=null;o.queue=[];goTo(o,-15+((i%2)?0.55:-0.55),-11.0+i*0.55);});},700);
-setTimeout(function(){var s=Math.floor(clock),st=wrong===0?3:wrong<=2?2:1;showCard('win','체육관 탈출!','걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 틀린 횟수 '+wrong+'번 · 살펴본 곳 '+seen+'곳\n\n'+(RS?'우리 팀이 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요.':'두 번째 열쇠 조각을 얻었습니다. 실제 게임에서는 이제 복도로 나가 다음 방을 찾습니다.'),RS?[['복도로 나가기',function(){RS.toCorridor();},1]]:[['확인',null,1]],st);},3600);
-var RS=(window.SE_SPACE&&SE_SPACE.ref)?SE_SPACE:null;if(RS)RS.clear().catch(function(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');});}
+setTimeout(function(){var s=Math.floor(clock),st=wrong===0?3:wrong<=2?2:1;showCard('win',CO?'탈출 성공! 열쇠 조각 획득':'체육관 탈출!','걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 틀린 횟수 '+wrong+'번 · 살펴본 곳 '+seen+'곳\n\n'+(CO?'우리 팀이 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요. 복도에는 좀비가 있으니 조심!':'두 번째 열쇠 조각을 얻었습니다. 실제 게임에서는 이제 복도로 나가 다음 방을 찾습니다.'),CO?[['복도로 나가기',function(){SP.toCorridor();},1]]:[['확인',null,1]],st);},3600);
+if(CO)SP.clear().catch(coErr);}
+/* 팀이 함께 쓰는 상태를 내 화면에 반영 (누가 주웠는지, 어떤 자물쇠가 풀렸는지) */
+function applyState(){if(!CO||!started)return;if(typeof ST.seed==='number'&&ST.seed!==seed0){location.reload();return;}
+var N=ST.notes||{},S2=ST.seen||{},K=ST.locks||{},i,m=0;
+for(i=0;i<4;i++){var u=N[i];if(u){CLUES[i].owner=u;if(u===myId)m++;if(!CLUES[i].found)mark(CLUES[i].at,u===myId?'':nameOf(u));}}
+mine=m;for(i in S2){var o=OBJ[i];if(S2[i]&&o&&!o.seen)see(o);}
+var n=0;while(n<5&&K[n])n++;
+if(n>locks&&!done){var by=K[n-1],had=lockUI||focus;locks=n;if(lockUI)hideCard();
+if(n>=5){finish();}else{sfx('unlock');toast(by===myId?NTH[n-1]+' 자물쇠가 열렸어요!':nameOf(by)+'(이)가 '+NTH[n-1]+' 자물쇠를 풀었어요!');if(had)setTimeout(function(){if(!cardOpen&&!done&&!looking)askLock();},1300);}}
+hud();
+var P=ST.ping;if(P&&P.at&&P.at!==lastPing){lastPing=P.at;var o2=OBJ[P.i];if(P.by!==myId&&o2&&o2.clue&&!o2.clue.found){toast(nameOf(P.by)+'(이)가 '+o2.name+'에서 쪽지를 발견했어요. 가서 열어 주세요!');spark.position.copy(o2.v);spark.visible=true;sparkL=6;sfx('clue');}}}
+if(CO){SP.ref.child('state').on('value',function(q){ST=q.val()||{};applyState();},coErr);SP.onChange(mates);mates();}
+function pickPart(pt){if(pt.name==='축구공'){if(CO){var pu={};pu['locks/4']=myId;pu.doneAt=SEN.TS;SP.ref.child('state').update(pu).catch(coErr);}else finish();}
 else{wrong++;sfx('wrong');flash(pt.key,'#6f6494');toast('그건 '+pt.name+'이에요. 다시 찾아보세요');}}
 function scr(v){var q=v.clone().project(cam);return [(q.x+1)/2*window.innerWidth,(1-q.y)/2*window.innerHeight,q.z];}
 function nearest(list,e,r){var best=null,bd=r;list.forEach(function(it){var s=scr(it.v);if(s[2]>1)return;var d=Math.hypot(s[0]-e.clientX,s[1]-e.clientY);if(d<bd){bd=d;best=it;}});return best;}
@@ -522,7 +559,7 @@ $('nb').onclick=function(){sfx('click');var L=curLock;notebook(L?askLock:null);}
 $('snd').onclick=function(){muted=!muted;$('snd').textContent=muted?'소리 끔':'소리 켬';sfx('click');};
 $('fs').onclick=function(){try{var d=document,el=d.documentElement;if(d.fullscreenElement){d.exitFullscreen();}else{var p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(function(){toast('이 화면에서는 전체 화면을 쓸 수 없어요');});else if(!el.requestFullscreen)toast('이 화면에서는 전체 화면을 쓸 수 없어요');}}catch(e){toast('이 화면에서는 전체 화면을 쓸 수 없어요');}};
 $('go').onclick=function(){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}sfx('unlock');$('title').style.display='none';phase='intro';
-say(['오호, 피구를 이기고 여기까지 들어왔군. 제법인데?','하지만 체육관은 내 구역이다. 문은 이미 잠갔다!','이번 수행평가 주제는 경기 규칙이다. 쪽지 4장을 구석구석 숨겨 두었다.','강당, 용구 창고, 화장실까지 다 뒤져야 할 거다. 쪽지를 다 모아서 자물쇠 5개를 풀어라. 규칙을 모르면 못 나간다. 하하하!'],function(){phase='play';started=true;goTo(teacher,8.5,-8);$('top').style.display='flex';$('note').style.display='block';$('note').textContent='강당, 용구 창고, 화장실의 물건을 눌러서 살펴보세요. 쪽지 4장이 숨어 있습니다';banner('체육관',1500);hud();});};
+say(['오호, 피구를 이기고 여기까지 들어왔군. 제법인데?','하지만 체육관은 내 구역이다. 문은 이미 잠갔다!','이번 수행평가 주제는 경기 규칙이다. 쪽지 4장을 구석구석 숨겨 두었다.','강당, 용구 창고, 화장실까지 다 뒤져야 할 거다. 쪽지를 다 모아서 자물쇠 5개를 풀어라. 규칙을 모르면 못 나간다. 하하하!'],function(){phase='play';started=true;if(CO){if(!ST.startedAt)SP.ref.child('state/startedAt').set(SEN.TS).catch(coErr);applyState();}goTo(teacher,8.5,-8);$('top').style.display='flex';$('note').style.display='block';$('note').textContent='강당, 용구 창고, 화장실의 물건을 눌러서 살펴보세요. 쪽지 4장이 숨어 있습니다';banner('체육관',1500);hud();});};
 var ray=new THREE.Raycaster(),mp=new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown',function(e){if(cardOpen||!started||looking)return;
 if(focus){var pt=nearest(PARTS,e,48);if(pt){pickPart(pt);return;}}
@@ -554,7 +591,7 @@ function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
 if(started&&!done){gt+=dt;hintTick+=dt;if(hintTick>0.25){hintTick=0;if(curLock)drawHints();
 if(focus){var ML=LOCKS[4],mn=nHints(ML);if(mn!==ML.shown){ML.shown=mn;if(mn>0){toast('힌트 '+mn+'. '+ML.hints[mn-1]);sfx('clue');if(mn>=3)flash('sc','#ffd34d');}}}
 if(found<4&&gt-lastFind>60&&sparkL<=0){var rest=CLUES.filter(function(c){return !c.found;}),c0=rest[Math.floor(Math.random()*rest.length)];spark.position.copy(c0.at.v);spark.visible=true;sparkL=4;arrT=1.2;arrTo=c0.at;lastFind=gt-30;toast('어디선가 무언가 반짝였어요');sfx('clue');}}
-clock+=dt;if(Math.floor(clock)!==Math.floor(clock-dt))hud();}
+if(CO&&ST.startedAt){var c1=Math.max(0,(SEN.now()-ST.startedAt)/1000);if(Math.floor(c1)!==Math.floor(clock)){clock=c1;hud();}else clock=c1;}else{clock+=dt;if(Math.floor(clock)!==Math.floor(clock-dt))hud();}}
 if(arrT>0){arrT-=dt;var ap=player.pos,ax=arrTo.v.x,az=arrTo.v.z,a1=area(ap.x),a2=area(ax);if(a1!==a2){var dq=a1?DR[a1][0]:DR[a2][0];ax=dq[0];az=dq[1];}var afx=Math.sin(player.face),afz=Math.cos(player.face),fp=mode===2&&!focus;arrow.position.set(ap.x+(fp?afx*2.4:0),(fp?1.5:3.0)+Math.sin(t*14)*0.08,ap.z+(fp?afz*2.4:0));arrow.rotation.y=Math.atan2(ax-ap.x,az-ap.z);arrow.visible=true;if(arrT<=0)arrow.visible=false;}
 if(sparkL>0){sparkL-=dt;var ss=1.6+Math.sin(t*12)*0.7;spark.scale.set(ss,ss,1);if(sparkL<=0)spark.visible=false;}
 if(lookT>0&&lookT<90){lookT-=dt;if(lookT<=0)$('look').style.display='none';}
@@ -567,6 +604,8 @@ if(doorOpen)doorP.rotation.y+=(-1.95-doorP.rotation.y)*Math.min(1,dt*3);
 npcs.forEach(function(o){var moving=walk(o,dt,t,3.0);if(!moving){if(o.job){o.jt=(o.jt||0)+dt;if(o.jt>1.0){o.jt=0;if(o.job.clue&&!o.job.clue.found)mark(o.job,NAMES[o.kind]);else see(o.job);nextJob(o);o.wait=1.5;hud();}}
 else if(!o.hold&&started){o.wait-=dt;if(o.wait<0){o.wait=1.5+Math.random()*3;goTo(o,(Math.random()*2-1)*17,-8+Math.random()*19);}}}});
 walk(teacher,dt,t,2.4);(function(){var u=teacher.model.userData,sw=Math.sin((teacher.wp||0)*0.55)*(teacher.amp||0);u.legs[0].rotation.x=sw*0.55;u.legs[1].rotation.x=-sw*0.55;u.armsP[0].rotation.x=-sw*0.45;u.armsP[1].rotation.x=sw*0.45;teacher.model.rotation.z=0;})();
+if(CO){for(var mk in MATES)step(MATES[mk],dt,t,3.6);
+if(started&&now-lastSend>320&&(Math.abs(player.pos.x-sentX)>0.15||Math.abs(player.pos.z-sentZ)>0.15)){lastSend=now;sentX=player.pos.x;sentZ=player.pos.z;SP.ref.child('players/'+myId).update({x:Math.round(sentX*10)/10,z:Math.round(sentZ*10)/10});}}
 if(!walk(player,dt,t,4.8)&&pend){var q=pend;pend=null;trigger(q);}
 var p=player.pos,fx=Math.sin(player.face),fz=Math.cos(player.face),tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.16)*22,tall?26:17,(tall?36:27)+Math.cos(t*0.16)*3);tl.set(0,1.2,-2);}
@@ -580,8 +619,14 @@ player.g.visible=!(phase==='play'&&mode===2&&!focus);
 var k=Math.min(1,dt*(mode===2&&phase==='play'?10:3.5));cp.lerp(tp,k);cl.lerp(tl,k);cam.position.copy(cp);cam.lookAt(cl);
 renderer.render(scene,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
+/* 점검용: 주소 끝 #dbg → window.__room (과학실의 __sci 와 같은 쓰임) */
+if(/dbg/.test(String(location.hash||'')))window.__room=window.__sci={info:function(){return {co:CO,started:started,found:found,mine:mine,locks:locks,done:done,seen:seen,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,mates:Object.keys(MATES).map(function(k){return nameOf(k)+'@'+MATES[k].target.x+','+MATES[k].target.z;}).sort(),clueAt:CLUES.map(function(c){return OBJ.indexOf(c.at);}),q:LOCKS.map(function(L){return L.q;}),ans:LOCKS.map(function(L){return L.ans?L.ans[0]:'';}),hints:$('hints').textContent,lock:lockUI,inrow:$('inrow').style.display,parts:PARTS.map(function(p){return p.name;})};},look:function(i){trigger(i==='door'?DOOR:OBJ[i]);},part:function(n){pickPart(typeof n==='number'?PARTS[n]:PARTS.filter(function(p){return p.name===n;})[0]);},walk:function(x,z){player.target.set(x,0,z);}};
 }
-var booted=false;function go(){if(booted)return;booted=true;document.body.style.visibility='visible';boot();}
+/* 협동판이면 팀 공간에 연결되고 '시드'(팀원 모두 같은 쪽지 자리·같은 문제를 만드는 숫자)를 받은 뒤에 시작 */
+function coReady(cb){var S=window.SE_SPACE;if(!S){cb();return;}(function wait(){if(!S.ref){setTimeout(wait,150);return;}var r=S.ref.child('state/seed');
+r.once('value').then(function(q){var v=q.val();if(typeof v==='number'){window.__seed=v;cb();return;}v=Math.floor(Math.random()*1e9);r.set(v);
+setTimeout(function(){r.once('value').then(function(q2){window.__seed=typeof q2.val()==='number'?q2.val():v;cb();},function(){window.__seed=v;cb();});},500);},function(){cb();});})();}
+var booted=false;function go(){if(booted)return;booted=true;coReady(function(){document.body.style.visibility='visible';boot();});}
 try{var txt=document.documentElement.textContent;Promise.all([document.fonts.load('400 40px Jua',txt),document.fonts.load('400 16px Jua','0123456789 ×·:/!?')]).then(go,go);}catch(e){go();}
 setTimeout(go,7000);
 </script>

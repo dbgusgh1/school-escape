@@ -17,8 +17,9 @@ var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],
 /* 방 문 앞 스포츠 게임 (6단계): 방 → 그 문 앞에서 이겨야 하는 게임. 바꾸려면 오른쪽 이름만 GAMES 에 있는 것으로 고치면 됨.
    비치 배구는 문 앞 게임으로 쓰지 않음(사용자 결정). */
 var DOORS={science:'volleyball',gym:'dodgeball',library:'curling',cafeteria:'tennis'};
-/* 교문(보스전)을 여는 데 필요한 열쇠 조각 수 */
-var KEYS_NEED=8;
+/* 교문(보스전)을 여는 데 필요한 열쇠 조각 수: 교사가 방을 만들 때 고름(sessions/{방}/meta/keysNeed, 1~방 개수).
+   KEYS_NEED 는 그 값이 없을 때 쓰는 기본값. 방이 10개로 늘면 원래 규칙(10개 중 8개)에 맞춰 올리면 됨. */
+var KEYS_NEED=3;
 var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
@@ -33,6 +34,8 @@ var TAB=sget('se_tab')||'';
 if(!TAB&&/(^|[#&])test($|&)/.test(String(location.hash||''))){TAB=Math.random().toString(36).slice(2,8);sput('se_tab',TAB);}
 function okSid(s){return /^[0-9]{6}$/.test(String(s||''));}
 var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,
+keysMax:function(){return PLACES.length;},
+keysNeed:function(meta){var n=parseInt(meta&&meta.keysNeed,10);if(!(n>=1))n=KEYS_NEED;return Math.max(1,Math.min(PLACES.length,n));},
 doorGame:function(place){var g=DOORS[place];return g&&SE.index(g)>=0?g:'';},
 isRoom:function(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===id)return true;return false;},
 pinHash:pinHash,
