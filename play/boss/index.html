@@ -117,7 +117,17 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 #mgc{height:min(72%,133vw);aspect-ratio:9/13;max-width:96%;background:#fbf3e2;border:4px solid var(--ink);border-radius:18px;touch-action:none}
 </style><div id="tech"></div><div id="gauge"><i id="gz"></i><i id="gr"></i><b id="gf"></b><span id="gl"></span></div><div id="joy"><div id="knob"></div></div>
 <div id="pad"><div class="prow"><button class="btn sb lobc" id="lob" data-k="Z">로브</button></div><div class="prow"><button class="btn xs" id="dsh" data-k="C">대시</button><button class="btn sb drpc" id="drp" data-k="X">드롭</button><button class="btn gold big" id="thr" data-k="V">드라이브</button></div></div>
-<div id="title"><h1>최종 <b>보스</b></h1><p>교문을 막아선 체육 선생님 · 가슴을 누르고 다섯 부위를 쓰러뜨리면 탈출!</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button><button class="btn" id="backc" style="display:none;font-size:16px;padding:8px 18px;margin-top:2px">복도로 돌아가기</button></div>
+<div id="title"><h1>최종 <b>보스</b></h1><p>교문을 막아선 체육 선생님 · 가슴을 누르고 다섯 부위를 쓰러뜨리면 탈출!</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button><button class="btn" id="waitQ" style="display:none;font-size:16px;padding:8px 18px;margin-top:2px;background:#7ef0ff">🧠 기다리는 동안 퀴즈 5개 → 🎮 미니게임</button><button class="btn" id="backc" style="display:none;font-size:16px;padding:8px 18px;margin-top:2px">복도로 돌아가기</button></div>
+<style>
+#wq{position:fixed;inset:0;z-index:70;background:rgba(15,18,40,.72);display:none;align-items:center;justify-content:center;padding:14px}
+#wq .box{width:min(420px,94vw);background:#fbf3e2;color:#2f2745;border:4px solid #2f2745;border-radius:20px;padding:16px 16px 14px;text-align:center;box-shadow:0 5px 0 #2f2745}
+#wq h3{margin:0 0 4px;font-size:20px;font-weight:400}#wq .pr{font-size:14px;color:#6a5f80;margin-bottom:8px}
+#wq .dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}#wq .dots i{width:18px;height:18px;border-radius:50%;background:#ddd3bf;border:2px solid #2f2745}#wq .dots i.on{background:#3ec46d}
+#wq .q{font-size:18px;line-height:1.45;margin:6px 0 12px;word-break:keep-all}#wq .ops{display:grid;gap:8px}
+#wq .ops button{font:17px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:10px;background:#fff;color:#2f2745;cursor:pointer}
+#wq .ops button.ok{background:#bff3c9}#wq .ops button.no{background:#ffc9c9}#wq .msg{min-height:22px;margin-top:8px;font-size:15px}
+#wq .row{display:flex;gap:8px;justify-content:center;margin-top:10px}#wq .row button{font:16px Jua,sans-serif;border:3px solid #2f2745;border-radius:999px;padding:8px 16px;cursor:pointer;background:#fff;color:#2f2745}#wq .row .gold{background:#ffd84a}
+</style><div id="wq" role="dialog" aria-modal="true" aria-label="기다리는 동안 퀴즈"><div class="box"><h3>🧠 기다리는 동안 퀴즈</h3><div class="pr">5문제를 맞히면 미니게임을 할 수 있어요 · 친구가 보스전을 시작하면 바로 돌아와요</div><div class="dots" id="wqD"></div><div class="q" id="wqQ"></div><div class="ops" id="wqO"></div><div class="msg" id="wqM" aria-live="polite"></div><div class="row" id="wqR"></div></div></div>
 <style>
 /* 13차: 가슴 칩·데미지 숫자·자동 터치 정지·놀림 말풍선 */
 .chip.chest{font-size:20px;padding:12px 22px;background:#ffe08a;border-color:#c0392b;animation:pulse .6s infinite alternate;min-width:120px}
@@ -135,6 +145,7 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 <div id="ban" role="alertdialog" aria-live="assertive"><h2>⛔ 1분 동안 정지!</h2><p>자동 터치 프로그램(오토클릭)이 의심돼요.</p><div id="bant">60초</div><p id="banw"></p><button class="btn gold" id="banok" type="button" style="display:none">다시 도전하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../../talk.js"></script>
+<script src="../../quiz.js"></script>
 <script>
 function boot(){
 var wrap=document.getElementById('c');
@@ -367,10 +378,10 @@ function isTest(){return CO&&SP.o('boss');}
 /* 우리 팀에서 지금 접속 중인 학생 */
 function mateIds(){var ro=SP.roster()||{},a=[];for(var k in ro){var r=ro[k];if(r&&r.name&&r.team===SP.team&&(r.online||k===myId))a.push(k);}if(a.indexOf(myId)<0)a.push(myId);return a.sort();}
 function coParty(){if(!CO)return;if(SP.key!==key0){location.reload();return;}var ids=mateIds(),here=SP.here||{},ro=SP.roster()||{},e=$('party'),n=0,id;e.textContent='';
-ids.forEach(function(k){var inb=k===myId||!!here[k];if(inb)n++;var d=document.createElement('div'),sp=document.createElement('span');d.className=inb?'':'wait';d.appendChild(document.createTextNode(k===myId?nameOf2(k)+' (나)':nameOf2(k)));sp.textContent=inb?'교문 앞 도착':'오는 중…';d.appendChild(sp);e.appendChild(d);});
+ids.forEach(function(k){var inb=k===myId||!!here[k];if(inb)n++;var d=document.createElement('div'),sp=document.createElement('span');d.className=inb?'':'wait';d.appendChild(document.createTextNode(k===myId?nameOf2(k)+' (나)':nameOf2(k)));sp.textContent=inb?((here[k]&&here[k].mini)?'미니게임 중 🎮':'교문 앞 도착'):'오는 중…';d.appendChild(sp);e.appendChild(d);});
 allIn=n>=ids.length||SP.o('boss');
 $('go').textContent=ST.go?'보스전 시작! 눌러서 도전':(SP.o('boss')&&n<ids.length)?'보스전 시작 (테스트 모드 · 혼자 가능)':allIn?'보스전 시작 (팀 '+ids.length+'명 모두 도착)':'팀 친구를 기다리는 중… ('+n+'/'+ids.length+')';
-$('backc').style.display=ST.go?'none':'inline-block';
+$('backc').style.display=ST.go?'none':'inline-block';$('waitQ').style.display=(ST.go||!window.SE_QZ||!(SE.MINI&&SE.MINI.length))?'none':'inline-block';if(ST.go&&$('wq').style.display==='flex')wqClose();
 for(id in here){if(id===myId||MC[id]||!ro[id]||!ro[id].name)continue;var used={},q,si=0;for(q in MC)used[MC[q].slot]=1;while(used[si])si++;var sl=SLOT[si%SLOT.length],T=SE.TEAMS[ro[id].team]||{c:'b',h:'#4c6fd0'};
 MC[id]=mkT(ro[id].animal||0,sl[0],sl[1],String(ro[id].name),T.c,T.h);MC[id].slot=si;if(phase==='lobby'){sfx('join');toast(String(ro[id].name)+'(이)가 교문 앞에 도착했어요');}}
 for(id in MC){if(!here[id]){scene.remove(MC[id].g);var ti=team.indexOf(MC[id]);if(ti>=0)team.splice(ti,1);delete MC[id];}}}
@@ -379,6 +390,22 @@ function coOK(){if(ST.go){begun=true;return true;}if(!allIn){sfx('click');toast(
 if(CO){TC.y='#f2b632';HOOD.y='#d99a1c';
 (function(){var me0=(SP.roster()||{})[myId]||{},T=SE.TEAMS[SP.team]||{c:'b'},o=team.pop();scene.remove(o.g);mkT(me0.animal||0,0,2.6,'나',T.c);})();
 $('backc').onclick=function(){location.replace('../corridor/');};
+/* 기다리는 동안 퀴즈 5개 맞히기 → 무작위 미니게임(SE.MINI). 틀리면 정답을 보여 주고 다른 문제. 미니게임 중에도 교문 앞 자리는 mini.js 가 지킴 */
+var WQ={n:0,used:{},cur:null,lock:false};
+function wqDots(){var d=$('wqD');d.textContent='';for(var i=0;i<5;i++){var e=document.createElement('i');if(i<WQ.n)e.className='on';d.appendChild(e);}}
+function wqNext(){var B=window.SE_QZ||[],a=[],i;for(i=0;i<B.length;i++)if(!WQ.used[i])a.push(i);if(!a.length){WQ.used={};a=B.map(function(q,k){return k;});}
+var k=a[Math.floor(Math.random()*a.length)],q=B[k];WQ.used[k]=1;WQ.cur=q;WQ.lock=false;$('wqQ').textContent=q[0];$('wqM').textContent='';$('wqR').textContent='';
+var ops=q.slice(1).filter(function(x){return x!==undefined&&x!=='';}).map(function(x){return x;});for(i=ops.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ops[i];ops[i]=ops[j];ops[j]=t;}
+var o=$('wqO');o.textContent='';ops.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=function(){wqPick(b,x);};o.appendChild(b);});wqDots();}
+function wqPick(b,x){if(WQ.lock)return;WQ.lock=true;var ok=x===WQ.cur[1];[].forEach.call($('wqO').children,function(e){if(e.textContent===WQ.cur[1])e.className='ok';});
+if(ok){WQ.n++;sfx('win');$('wqM').textContent='정답! ('+WQ.n+'/5)';}else{b.className='no';sfx('err');$('wqM').textContent='아쉬워요! 정답은 「'+WQ.cur[1]+'」';}
+wqDots();if(WQ.n>=5){wqDone();return;}setTimeout(function(){if($('wq').style.display==='flex')wqNext();},ok?700:1500);}
+function wqBtn(t,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.onclick=fn;$('wqR').appendChild(b);return b;}
+function wqDone(){$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉';$('wqO').textContent='';$('wqR').textContent='';
+wqBtn('🎮 미니게임 하러 가기','gold',function(){if(ST.go){wqClose();return;}var g=SE.pickMini();try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;location.replace('../'+g+'/');}).focus();wqBtn('여기서 기다릴래요','',wqClose);}
+function wqOpen(){$('wq').style.display='flex';if(WQ.n>=5)wqDone();else{wqNext();wqBtn('닫기','',wqClose);}}
+function wqClose(){$('wq').style.display='none';}
+$('waitQ').onclick=wqOpen;
 document.querySelector('#title p').textContent='교문을 막아선 체육 선생님 · 팀 친구가 모두 모이면 시작!';
 sset('se_door',null);}
 

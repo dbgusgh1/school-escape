@@ -17,7 +17,14 @@ var GAMES=[
 ['archery','양궁','선생님과 3발 승부','스포츠'],['sprint','100m 달리기','왼발·오른발 번갈아 · 체력 조절','스포츠'],['freethrow','농구 슛 챌린지','스와이프 슛 · 50초 16점','스포츠'],['hurdles','400m 장애물 달리기','장애물 40개 · 점프·2단 점프·숙이기','스포츠'],
 ['music','음악실 탈출','음악 상식','방 탈출'],
 ['fitness','체력 단련실','좀비에게 잡히면 오는 곳 · 흔들기 + 체육퀴즈 10개','방 탈출'],
-['dodge-survival','공 피하기 서바이벌','60초 버티기 · 목숨 3개','스포츠']];
+['dodge-survival','공 피하기 서바이벌','80초 버티기 · 난이도 하·중·상','스포츠'],
+['snow-zone','3인칭 눈싸움','눈 벽 미로 · 체육샘 모두 쓰러뜨리기','스포츠'],
+['climbing','암벽 클라이밍','왼손·오른손 번갈아 · 난이도 하·중·상','스포츠'],
+['hellfire-seesaw','지옥불 시소','체육샘을 지옥불에 빠뜨리기','미니게임'],
+['snowball-fight','눈싸움 대작전','우리 반 3명 vs 체육 선생님들','미니게임'],
+['ball-collect','공을 피하고 넣기','80초 안에 바구니에 골인','미니게임'],
+['tag-teacher','술래 선생님 피하기','80초 동안 안 잡히기','미니게임'],
+['bean-shop','후끈후끈 팥붕 가게','붕어빵 굽고 팔기','미니게임']];
 /* 팀이 출발할 수 있는 방 (방탈출 방이 늘어나면 여기에 추가) */
 var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],['cafeteria','급식실'],['music','음악실']];
 /* 방 문 앞 스포츠 게임 (6단계): 방 → 그 문 앞에서 이겨야 하는 게임. 바꾸려면 오른쪽 이름만 GAMES 에 있는 것으로 고치면 됨.
@@ -29,7 +36,9 @@ var KEYS_NEED=3;
 /* 문 앞 게임 고르기(2026-12-15 사용자 결정): 방 문을 고르면 아래 11개 가운데 무작위 2개가 나오고 학생이 하나를 골라 도전.
    우리 팀이 이미 이겨서 문을 연 게임(spaces/T{팀}_corridor/state/played)은 다시 나오지 않음. 팀원은 같은 문에서 같은 두 게임을 봄.
    비치 배구는 넣지 않음(사용자 결정). 위의 DOORS 는 더 이상 쓰지 않음(예전 기록용). */
-var DOOR_POOL=['volleyball','dodgeball','curling','tennis','soccer','bobsled','penalty','archery','sprint','freethrow','hurdles','dodge-survival'];
+var DOOR_POOL=['volleyball','dodgeball','curling','tennis','soccer','bobsled','penalty','archery','sprint','freethrow','hurdles','dodge-survival','snow-zone','climbing'];
+/* 미니게임: 복도 아케이드 벽·보스전 대기 퀴즈에서 무작위로 하나 (문 앞·보스전 부위 게임에는 안 나옴) */
+var MINI=['hellfire-seesaw','snowball-fight','ball-collect','tag-teacher','bean-shop'];
 var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
@@ -43,7 +52,9 @@ function tSig(day){return h32(C.salt+'|teacher|'+C.pinHash+'|'+day);}
 var TAB=sget('se_tab')||'';
 if(!TAB&&/(^|[#&])test($|&)/.test(String(location.hash||''))){TAB=Math.random().toString(36).slice(2,8);sput('se_tab',TAB);}
 function okSid(s){return /^[0-9]{6}$/.test(String(s||''));}
-var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,DOOR_POOL:DOOR_POOL,
+var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,DOOR_POOL:DOOR_POOL,MINI:MINI,
+pickMini:function(){var last='';try{last=sessionStorage.getItem('se_mlast')||'';}catch(e){}var a=MINI.filter(function(g){return g!==last;});var g=a[Math.floor(Math.random()*a.length)];try{sessionStorage.setItem('se_mlast',g);}catch(e){}return g;},
+
 isDoorGame:function(g){return DOOR_POOL.indexOf(g)>=0;},
 /* 그 문에서 고를 두 게임: 팀·방 번호·장소·이미 한 게임으로 정해지는 순서(팀원 모두 같음) */
 doorChoices:function(team,place,played,sid){played=played||{};var a=DOOR_POOL.filter(function(g){return !played[g];});if(a.length<2)a=DOOR_POOL.slice();var keys=Object.keys(played).filter(function(k){return played[k];}).sort().join(',');
