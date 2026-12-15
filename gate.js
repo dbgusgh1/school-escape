@@ -65,6 +65,10 @@ setTroom:function(sid){put('se_troom',sid?{sid:String(sid)}:null);},
 index:function(id){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===id)return i;return -1;},
 placeName:function(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===id)return PLACES[i][1];var k=SE.index(id);return k<0?id:GAMES[k][1];},
 startOf:function(team,teams){var s=teams&&teams[team]&&teams[team].start;if(s&&SE.index(s)>=0)return s;return PLACES[((team||1)-1)%PLACES.length][0];},
+/* 받침에 맞는 조사: SE.josa('피구','을','를') → '를' */
+josa:function(w,a,b){var c=String(w||'').charCodeAt(String(w||'').length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;return b;},
+/* 이 방에 들어오기 직전에 우리 팀이 이긴 문 앞 게임 이름(없으면 ''). 팀의 첫 방이거나 체험판이면 '' */
+viaName:function(){var S=window.SE_SPACE,g=(S&&S.viaG)||'';if(!g&&S){try{var l=JSON.parse(sessionStorage.getItem('se_via')||'null');if(l&&l.place===SE.page&&l.sid===S.sid)g=l.game;}catch(e){}}var k=g?SE.index(g):-1;return k<0?'':GAMES[k][1];},
 allowed:function(id){if(SE.index(id)<0)return false;return SE.isTeacher()||!!SE.room();}};
 window.SE=SE;
 /* 게임 화면에서만: 방 번호 없이 들어오면 첫 화면으로 돌려보냄 */

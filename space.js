@@ -48,6 +48,7 @@ function present(){if(!S.ref)return;var me=base.child('players/'+uid),sp=S.ref.c
 function enter(t){var moved=!!team;if(S.ref){var old=S.ref.child('players/'+uid);S.ref.child('players').off();old.onDisconnect().cancel();old.remove();}
 team=t;S.team=t;S.key='T'+t+'_'+place;S.ref=base.child('spaces/'+S.key);S.here={};
 S.ref.child('players').on('value',function(s){S.here=s.val()||{};draw();});present();watchClear();
+S.viaG='';if(isRoom)base.child('spaces/T'+t+'_corridor/state/via/'+place).once('value').then(function(q){S.viaG=q.val()||'';}).catch(function(){});
 if(moved)say('선생님이 '+(SE.TEAMS[t]?SE.TEAMS[t].n:t+'팀')+'으로 옮겼어요');}
 function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9998;background:#2f2745;color:#fff;border:2px solid #f2b632;border-radius:999px;padding:9px 16px;font:16px Jua,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3200);}
 function mount(){chip=document.createElement('button');chip.type='button';chip.id='seSpace';chip.setAttribute('aria-label','우리 팀 공간 정보');

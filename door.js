@@ -16,14 +16,14 @@ var sid=SE.room();if(!sid||!d||!d.place||!SE.isRoom(d.place)||d.game!==SE.page||
 var place=d.place,pname=SE.placeName(place),uid='',base=null,team=0,gone=false,won=false,open=false,chip=null,opRef=null,opCb=null;
 function go(u){if(gone)return;gone=true;location.replace(u);}
 function sset(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}}
-function enter(){sset('se_door',null);go('../'+place+'/');}
+function enter(){sset('se_door',null);if(won)sset('se_via',JSON.stringify({sid:sid,place:place,game:SE.page}));go('../'+place+'/');}
 function back(){sset('se_door',null);sset('se_from',place);go('../corridor/');}
 function draw(){if(!chip)return;if(open||won){chip.textContent=pname+' 문이 열렸어요! 들어가기 ▶';chip.style.background='#4cb87a';chip.style.color='#fff';}
 else{chip.textContent=pname+' 문 앞 게임 · 복도로 ◀';chip.style.background='#fbf3e2';chip.style.color='#2f2745';}}
 function mount(){chip=document.createElement('button');chip.type='button';chip.id='seDoor';chip.setAttribute('aria-label','문 앞 게임 안내');
 chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;visibility:visible;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;max-width:72vw;cursor:pointer';
 chip.onclick=function(){if(open||won)enter();else back();};document.body.appendChild(chip);draw();}
-function save(){if(!won||!team||!base)return;var u={};u['open/'+place]=uid;u['played/'+SE.page]=uid;base.child('spaces/T'+team+'_corridor/state').update(u).catch(function(){});}
+function save(){if(!won||!team||!base)return;var u={};u['open/'+place]=uid;u['played/'+SE.page]=uid;u['via/'+place]=SE.page;base.child('spaces/T'+team+'_corridor/state').update(u).catch(function(){});}
 function watch(){if(opRef)opRef.off('value',opCb);opRef=base.child('spaces/T'+team+'_corridor/state/open/'+place);opCb=opRef.on('value',function(s){open=!!s.val();draw();});}
 var D={place:place,name:pname,
 won:function(){won=true;save();draw();},
