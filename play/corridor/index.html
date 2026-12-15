@@ -226,7 +226,14 @@ var glow=new THREE.Mesh(new THREE.PlaneGeometry(5.2,4),new THREE.MeshBasicMateri
 var x={g:g,at:front(a,b,d,2.4),type:'mini',floor:f,name:'미니게임 아케이드',bulbs:bulbs,glow:glow};FEAT.push(x);ARC.push(x);return x;}
 mkArcade(4,3,6,'S');mkArcade(3,3,0,'N');mkArcade(2,4,0,'S');mkArcade(1,-4,0,'N');
 function arcadeTick(t){var cols=[0xff3fa4,0xffd84a,0x22d3ff,0x7dff6a],st=Math.floor(t*6);ARC.forEach(function(x){if(x.floor!==floorN)return;x.bulbs.forEach(function(m){m.material.color.setHex(cols[(m.k+st)%4]);});x.glow.material.opacity=0.14+0.08*Math.sin(t*3);});}
-function goMini(){var g=SE.pickMini?SE.pickMini():'';if(!g){toast('미니게임이 아직 없어요');return;}var sid=SE.room();try{sessionStorage.setItem('se_mini',JSON.stringify({from:'corridor',sid:sid||''}));}catch(e){}toast('🎮 '+((SE.GAMES[SE.index(g)]||[])[1]||'미니게임')+'!');leave('../'+g+'/');}
+/* 팀 부스터: 미니게임을 이긴 팀원이 state/boost 를 남김 → 그 뒤 sec 초 동안 팀 모두 이동 속도 ×2 */
+var BOOST=null,bstEl=null;
+function boostLeft(){if(!BOOST||!BOOST.at||typeof BOOST.at!=='number')return 0;var n=(window.SEN&&SEN.now)?SEN.now():Date.now();return Math.max(0,(BOOST.at+(BOOST.sec||30)*1000-n)/1000);}
+function boostDraw(){var l=boostLeft();if(!bstEl){if(!l)return;bstEl=document.createElement('div');bstEl.setAttribute('role','status');bstEl.style.cssText='position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:30;background:#ffd84a;color:#2f2745;border:3px solid #2f2745;border-radius:999px;padding:4px 14px;font:16px Jua,sans-serif;box-shadow:0 3px 0 #2f2745;pointer-events:none';document.body.appendChild(bstEl);}
+bstEl.style.display=l>0?'block':'none';if(l>0)bstEl.textContent='⚡ 부스터 ×2 · '+Math.ceil(l)+'초';}
+/* 아케이드는 한 사람당 2번까지(이 기기에 방 번호별로 기록) */
+var ARC_MAX=2;function arcKey(){return 'se_arc_'+(SE.room()||'try');}function arcUsed(){try{return +localStorage.getItem(arcKey())||0;}catch(e){return 0;}}function arcAdd(){try{localStorage.setItem(arcKey(),String(arcUsed()+1));}catch(e){}}
+function goMini(){if(arcUsed()>=ARC_MAX){toast('미니게임 아케이드는 한 사람당 '+ARC_MAX+'번까지예요');return;}var g=SE.pickMini?SE.pickMini():'';if(!g){toast('미니게임이 아직 없어요');return;}arcAdd();var sid=SE.room();try{sessionStorage.setItem('se_mini',JSON.stringify({from:'corridor',sid:sid||''}));}catch(e){}toast('🎮 '+((SE.GAMES[SE.index(g)]||[])[1]||'미니게임')+'!');leave('../'+g+'/');}
 function fig(g,x,y,s,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=14*s;g.lineCap='round';g.lineJoin='round';g.beginPath();g.arc(x,y-70*s,22*s,0,7);g.fill();
 g.beginPath();g.moveTo(x,y-44*s);g.lineTo(x-6*s,y+20*s);g.lineTo(x-40*s,y+70*s);g.moveTo(x-6*s,y+20*s);g.lineTo(x+34*s,y+62*s);g.moveTo(x-2*s,y-24*s);g.lineTo(x+44*s,y-40*s);g.moveTo(x-2*s,y-24*s);g.lineTo(x-44*s,y-4*s);g.stroke();}
 function sportT(title,col,draw){return ctex(384,512,function(g,w,h){g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(w/2,270,150,0,7);g.fill();draw(g,w,h);
@@ -470,13 +477,14 @@ SEN.ref('sessions/'+SPC.sid+'/meta/keysNeed').on('value',function(q){var was=NEE
 /* 교문 앞(보스전)에서 기다리는 팀 친구 */
 SEN.ref('sessions/'+SPC.sid+'/spaces/T'+SPC.team+'_boss/players').on('value',function(q){var o=q.val()||{},nw=false,k;for(k in o)if(!BOSSW[k]&&k!==myId)nw=true;BOSSW=o;if(nw)gateCall();});
 SPC.ref.child('state/played').on('value',function(q){PLAYED=q.val()||{};});
+SPC.ref.child('state/boost').on('value',function(q){var b=q.val();if(b&&b.at&&(!BOOST||b.at!==BOOST.at)){BOOST=b;if(boostLeft()>0){sfx('key');toast('⚡ '+(b.by===myId?'내가':nameOf(b.by)+'(이)가')+' 미니게임에서 이겼어요! 우리 팀 이동 속도 ×2 ('+Math.ceil(boostLeft())+'초)');}}else BOOST=b;});
 SPC.ref.child('state/open').on('value',function(q){var o=q.val()||{},k;for(k in o)if(o[k]&&!OPEN[k]&&!firstOpen&&phase==='play'&&o[k]!==myId){sfx('key');toast(nameOf(o[k])+'(이)가 '+SE.placeName(k)+' 문을 열었어요!');}OPEN=o;firstOpen=false;});
 SPC.onChange(mates);mates();}
 function act(x){if(!x||cardOpen||jailed||phase!=='play')return;sfx('click');
 if(CO&&x.type==='room'){coRoom(x);return;}if(CO&&x.type==='gate'){coGate();return;}
 if(x.type==='room'){if(x.done){toast(x.name+'의 열쇠는 이미 얻었어요');return;}
 showCard('info',x.name,'여기서 방탈출이 시작됩니다. 쪽지를 찾고 문제를 풀면 이 방의 스포츠 게임이 열립니다.\n\n체험판에서는 방 안을 건너뛰고 바로 열쇠 조각을 받습니다. 방 안에 있는 동안은 좀비가 들어오지 못합니다.',[['열쇠 받고 복도로 나가기',function(){x.done=true;keys++;x.sign.material.map=doneT;x.sign.material.needsUpdate=true;sfx('key');toast(x.name+' 열쇠 조각을 얻었어요! ('+keys+'/10)');safeT=3;hud();},1],['아직 안 들어가기']]);}
-else if(x.type==='mini'){showCard('info','🎮 미니게임 아케이드','무작위로 미니게임 한 판을 해요!\n끝나면 왼쪽 위 「복도로 ◀」 버튼으로 이 자리에 돌아와요.\n(열쇠·문과는 상관없는 쉬는 시간 게임이에요)',[['미니게임 하기',goMini,1],['나중에']]);}
+else if(x.type==='mini'){var left=ARC_MAX-arcUsed();if(left<=0)showCard('info','🎮 미니게임 아케이드','아케이드는 한 사람당 '+ARC_MAX+'번까지예요. 이제 다 썼어요!\n열쇠를 모아 교문으로 가요. 교문 앞에서 친구를 기다리는 동안 퀴즈 5개를 맞히면 미니게임을 또 할 수 있어요.',[['알겠어요',null,1]]);else showCard('info','🎮 미니게임 아케이드','무작위로 미니게임 한 판을 해요! (남은 기회 '+left+'/'+ARC_MAX+'번)\n이기면 ⚡ 우리 팀 모두 복도 이동 속도 ×2 부스터 30초!\n끝나면 왼쪽 위 「복도로 ◀」 버튼으로 이 자리에 돌아와요.',[['미니게임 하기',goMini,1],['나중에']]);}
 else if(x.type==='stair'&&x.multi){var bs=[];if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);if(bs.length===1){bs[0][1]();return;}bs.push(['그만두기']);showCard('info','큰 계단','지금 '+floorN+'층이에요. 어느 층으로 갈까요?',bs);}
 else if(x.type==='stair'){if(!stairOn(x)){toast('이 계단은 공사 중이라 막혀 있어요. 다른 계단을 찾아보세요');return;}goFloor(x.top===floorN?floorN-1:floorN+1);}
 else if(x.type==='elev'){if(floorN===1){toast('여기가 1층이에요');return;}if(elevCD>0){toast('엘리베이터가 쉬는 중이에요. '+Math.ceil(elevCD)+'초 뒤에 다시 탈 수 있어요');return;}elevCD=30;sfx('ding');toast('엘리베이터는 한 층만 내려갑니다');goFloor(floorN-1);}
@@ -570,7 +578,7 @@ var tr=jx,fw=-jz;if(keysDown.ArrowLeft||keysDown.a)tr=-1;if(keysDown.ArrowRight|
 if(Math.abs(tr)>0.22)yaw-=tr*2.3*dt;
 var fxv=Math.sin(yaw),fzv=Math.cos(yaw);
 if(Math.abs(fw)>0.2){var sp=fw>0?1.1:-0.8,nx=p.x+fxv*sp,nz=p.z+fzv*sp;if(walk(nx,nz))player.target.set(nx,0,nz);else if(walk(nx,p.z))player.target.set(nx,0,p.z);else if(walk(p.x,nz))player.target.set(p.x,0,nz);else player.target.copy(p);}else player.target.copy(p);
-step(player,dt,t,(fw>0?7.6:4.6)*(speedT>0?1.45:1));
+step(player,dt,t,(fw>0?7.6:4.6)*(speedT>0?1.45:1)*(boostLeft()>0?2:1));boostDraw();
 if(!trail.length||trail[trail.length-1].distanceTo(p)>0.45){trail.push(p.clone());if(trail.length>40)trail.shift();}
 if(trail.length>4)buddy.target.copy(trail[trail.length-5]);step(buddy,dt,t,7.8);
 if(CO){for(var mk in MATES){var mm=MATES[mk];mm.g.visible=mm.fl===floorN;if(mm.g.visible)step(mm,dt,t,7.6);}
