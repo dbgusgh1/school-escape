@@ -40,7 +40,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="fx"></div>
 <div id="top">
 <div><span id="room">4층</span><span id="hud"><span id="hk">열쇠 1/10</span><span id="hz">잡힌 횟수 0</span><span id="ht">0:00</span></span></div>
-<div><button class="btn" id="snd">소리 켬</button></div>
+<div><button class="btn" id="hintBtn">❓ 뭘 하지?</button> <button class="btn" id="snd">소리 켬</button></div>
 </div>
 <style>
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(rgba(42,35,64,.25),rgba(42,35,64,.7));text-align:center;padding:20px}
@@ -54,7 +54,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 </style>
 <div id="banner"></div>
 <div id="note"></div>
-<div id="toast"></div>
+<div id="toast"></div><style>#hint{position:absolute;left:50%;top:168px;transform:translateX(-50%);width:min(520px,92vw);background:rgba(251,243,226,.97);color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;display:none;z-index:40;box-shadow:0 4px 0 var(--ink);white-space:pre-line}#hint b{display:block;color:#c0392b;font-size:16px;font-weight:400;margin-bottom:2px}#hint small{display:block;opacity:.6;margin-top:4px}</style><div id="hint"></div>
 <style>
 #dlg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,94vw);display:none;gap:12px;align-items:flex-end}
 #face{flex:none;width:86px;height:86px;border-radius:50%;background:#cfa074;border:4px solid var(--ink);position:relative;box-shadow:0 4px 0 var(--ink)}
@@ -372,6 +372,23 @@ function banner(s,ms){var e=$('banner');e.textContent=s;e.style.display='none';v
 function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','#8f74dc','#ffffff'];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cs[i%cs.length];e.style.animationDuration=(2.2+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*0.9)+'s';f.appendChild(e);}setTimeout(function(){f.textContent='';},6000);}
 var floorN=4,keys=1,caught=0,clock=0,started=false,done=false,safeT=0,elevCD=0,jailed=false,reps=0,near=null,dist={},pcell='',trail=[],beatT=0,speedT=0,freezeT=0,rushT=0,darkT=0,evT=45,whistles=0,ITEMS=[];
 var doneT=signT('완료','#4cb87a','#fff');
+/* 길 안내: 복도에서 한동안 진행이 없으면(30초) 할 일을 알려 줌. ❓ 버튼으로 언제든 볼 수 있음 */
+var hintT=0,hintSig='',hintN=0,hintHide=null;
+function hintPick(){if(ESC)return ['다음 할 일','이미 탈출했어요!'];
+var up='계단이나 엘리베이터를 타고 ';
+if(keys>=NEEDK)return ['열쇠를 다 모았어요! 🔑',floorN>1?up+floorN+'층에서 1층까지 내려가서 교문으로 가세요.'+(CO?'\n팀 친구들이 모두 교문에 모여야 보스전이 시작돼요.':''):'1층 교문으로 가세요.'+(CO?'\n팀 친구들이 모두 교문에 모여야 보스전이 시작돼요.':'')];
+var rs=FEAT.filter(function(x){return x.type==='room'&&x.id&&!x.done;});
+if(!rs.length)return ['다음 할 일','지금 들어갈 수 있는 방이 없어요. 선생님께 물어보세요.'];
+rs.sort(function(a,b){var oa=CO&&OPEN[a.id]?0:1,ob=CO&&OPEN[b.id]?0:1;if(oa!==ob)return oa-ob;return Math.abs(a.floor-floorN)-Math.abs(b.floor-floorN);});
+var x=rs[0],op=CO&&OPEN[x.id];
+var where=x.floor===floorN?'지금 있는 '+floorN+'층에서 「'+x.name+'」 문을 찾아보세요.':up+x.floor+'층까지 '+(x.floor<floorN?'내려가서':'올라가서')+' 「'+x.name+'」 문을 찾아보세요.';
+var what=!CO?' 문 앞에서 누르면 들어갈 수 있어요.':op?'\n문이 이미 열려 있어요. 들어가서 쪽지를 찾으세요!':'\n문 앞에서 게임을 이기면 문이 열려요.';
+var more=rs.length>1?'\n다른 방: '+rs.slice(1,3).map(function(q){return q.floor+'층 '+q.name;}).join(', '):'';
+return ['열쇠 조각 '+keys+'/'+NEEDK+' · '+(NEEDK-keys)+'개 더 모아야 해요',where+what+more];}
+function showHint(auto){var h=hintPick(),e=$('hint');e.innerHTML='';var b=document.createElement('b');b.textContent='💡 '+h[0];e.appendChild(b);e.appendChild(document.createTextNode(h[1]));var sm=document.createElement('small');sm.textContent=auto?'한동안 진행이 없어서 알려 드려요 · 눌러서 닫기':'눌러서 닫기';e.appendChild(sm);e.style.display='block';hintT=0;clearTimeout(hintHide);hintHide=setTimeout(function(){e.style.display='none';},9000);if(auto)sfx('click');}
+function hintTick(dt){var sig=floorN+'|'+keys+'|'+Object.keys(OPEN).length;if(sig!==hintSig){hintSig=sig;hintT=0;$('hint').style.display='none';return;}hintT+=dt;if(hintT>=(hintN?45:30)){hintN++;showHint(true);}}
+$('hint').onclick=function(){$('hint').style.display='none';};
+$('hintBtn').onclick=function(){if(phase!=='play'||jailed){toast('지금은 볼 수 없어요');return;}showHint(false);};
 function hud(){$('room').textContent=floorN+'층';$('hk').textContent='열쇠 '+keys+'/'+NEEDK;$('hz').textContent='잡힌 횟수 '+caught;var s=Math.floor(clock);$('ht').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
 function stairOn(s){return true;}
 function bfs(){dist={};var pc=[cellOf(player.pos.x),cellOf(player.pos.z)];if(!isC(pc[0],pc[1]))return;var q=[pc];dist[ck(pc[0],pc[1])]=0;
@@ -500,7 +517,7 @@ var cp=new THREE.Vector3(0,40,50),cl=new THREE.Vector3(0,0,0),tp=new THREE.Vecto
 cam.position.copy(cp);
 function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;var p=player.pos,run=phase==='play'&&!cardOpen&&!jailed;
 if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
-if(run){clock+=dt;if(elevCD>0)elevCD-=dt;if(safeT>0)safeT-=dt;if(speedT>0)speedT-=dt;if(freezeT>0)freezeT-=dt;if(rushT>0)rushT-=dt;
+if(run){clock+=dt;hintTick(dt);if(elevCD>0)elevCD-=dt;if(safeT>0)safeT-=dt;if(speedT>0)speedT-=dt;if(freezeT>0)freezeT-=dt;if(rushT>0)rushT-=dt;
 if(darkT>0){darkT-=dt;if(darkT<=0){dark(false);toast('불이 다시 들어왔어요');}}
 evT-=dt;if(evT<=0){evT=55+Math.random()*35;if(Math.random()<0.5){rushT=10;banner('종이 울렸다!',1600);tone(880,0,0.5,'sine',0.12);tone(660,0.5,0.7,'sine',0.12);toast('종소리를 들은 좀비들이 10초 동안 몰려옵니다');}else{darkT=10;dark(true);banner('정전!',1600);sfx('caught');toast('10초 동안 불이 꺼집니다. 지도를 보세요');}}
 ITEMS.forEach(function(it){if(it.floor!==floorN||it.taken)return;it.g.rotation.y=t*2;it.g.position.y=1.1+Math.sin(t*3+it.g.position.x)*0.12;
