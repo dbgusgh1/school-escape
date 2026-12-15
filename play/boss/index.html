@@ -335,8 +335,8 @@ function coErr(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');}
 function mateIds(){var ro=SP.roster()||{},a=[];for(var k in ro){var r=ro[k];if(r&&r.name&&r.team===SP.team&&(r.online||k===myId))a.push(k);}if(a.indexOf(myId)<0)a.push(myId);return a.sort();}
 function coParty(){if(!CO)return;if(SP.key!==key0){location.reload();return;}var ids=mateIds(),here=SP.here||{},ro=SP.roster()||{},e=$('party'),n=0,id;e.textContent='';
 ids.forEach(function(k){var inb=k===myId||!!here[k];if(inb)n++;var d=document.createElement('div'),sp=document.createElement('span');d.className=inb?'':'wait';d.appendChild(document.createTextNode(k===myId?nameOf2(k)+' (나)':nameOf2(k)));sp.textContent=inb?'교문 앞 도착':'오는 중…';d.appendChild(sp);e.appendChild(d);});
-allIn=n>=ids.length||!!SP.test;
-$('go').textContent=ST.go?'보스전 시작! 눌러서 도전':(SP.test&&n<ids.length)?'보스전 시작 (테스트 모드 · 혼자 가능)':allIn?'보스전 시작 (팀 '+ids.length+'명 모두 도착)':'팀 친구를 기다리는 중… ('+n+'/'+ids.length+')';
+allIn=n>=ids.length||SP.o('boss');
+$('go').textContent=ST.go?'보스전 시작! 눌러서 도전':(SP.o('boss')&&n<ids.length)?'보스전 시작 (테스트 모드 · 혼자 가능)':allIn?'보스전 시작 (팀 '+ids.length+'명 모두 도착)':'팀 친구를 기다리는 중… ('+n+'/'+ids.length+')';
 $('backc').style.display=ST.go?'none':'inline-block';
 for(id in here){if(id===myId||MC[id]||!ro[id]||!ro[id].name)continue;var used={},q,si=0;for(q in MC)used[MC[q].slot]=1;while(used[si])si++;var sl=SLOT[si%SLOT.length],T=SE.TEAMS[ro[id].team]||{c:'b',h:'#4c6fd0'};
 MC[id]=mkT(ro[id].animal||0,sl[0],sl[1],String(ro[id].name),T.c,T.h);MC[id].slot=si;if(phase==='lobby'){sfx('join');toast(String(ro[id].name)+'(이)가 교문 앞에 도착했어요');}}
@@ -365,7 +365,7 @@ function breakPart(P){if(CO){if(!P.dead){var u={};u['dead/'+P.k]=myId;u['by/'+my
 /* (2026-12-15) 팀원 모두가 각자 한 부위 이상 격파해야 보스를 깸.
    state/by/{uid}=true: 한 부위라도 격파한 사람. 아직 격파 못 한 친구(접속 중)가 있으면 이미 격파한 사람은 미니게임을 열 수 없음.
    다섯 부위를 다 격파했는데 격파 못 한 친구가 남으면(팀이 6명일 때 등) 선생님이 그 수만큼 부위를 회복함(state/rev 번호가 바뀜). */
-function notYet(){if(!CO||SP.test)return [];var by=ST.by||{};return mateIds().filter(function(id){return !by[id];});}
+function notYet(){if(!CO||SP.o('boss'))return [];var by=ST.by||{};return mateIds().filter(function(id){return !by[id];});}
 function needOK(){return true;}
 function bossCheck(){if(!CO||over||phase!=='play')return;var alive=PARTS.filter(function(P){return !P.dead;}).length;if(alive)return;var ny=notYet();if(!ny.length){setTimeout(victory,1400);return;}
 var ids=mateIds();if(ids[0]!==myId)return;var u={},k=Math.min(ny.length,PARTS.length);for(var i=0;i<k;i++)u['dead/'+PARTS[i].k]=null;u.rev=(ST.rev||0)+1;SP.ref.child('state').update(u).catch(coErr);}
