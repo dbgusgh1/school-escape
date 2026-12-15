@@ -14,6 +14,7 @@ play/lobby/          대기실 (30명이 모여 팀 고르기)
 play/science, gym, library, cafeteria/   방탈출 방 — 팀이 함께 푸는 협동판 (교사 "해 보기"는 혼자 하는 체험판)
 play/boss/           보스전 — 팀이 모두 모이면 시작, 다섯 부위를 함께 격파하면 학교 탈출
 play/corridor/        복도 — 팀이 함께 다니는 협동판. 문을 골라 문 앞 스포츠 게임을 이기면 다음 방으로
+play/archery, sprint, freethrow, hurdles/   새 스포츠 게임(양궁·100m 달리기·농구 슛 챌린지·400m 장애물 달리기) — 모두 피구와 같은 3D
 door.js              문 앞 스포츠 게임 공통 — 이기면 우리 팀의 그 방 문이 열림
 play/<게임>/          나머지 게임 (혼자 하는 체험판. 스포츠 게임은 복도에서 문을 골라 오면 문 앞 게임이 됨)
 ```
@@ -68,3 +69,5 @@ play/<게임>/          나머지 게임 (혼자 하는 체험판. 스포츠 게
 
 - `play/<이름>/index.html` 의 `<head>` 바로 아래에 `<script src="../../config.js"></script><script src="../../gate.js"></script>` 를 넣고, `gate.js` 의 `GAMES` **맨 끝에** 한 줄을 추가합니다(기존 순서 유지).
 - 팀이 함께 들어가는 방이면 그 뒤에 `<script src="../../firebase-config.js"></script><script src="../../net.js"></script><script src="../../space.js"></script>` 도 넣습니다. 출발 장소로 쓰려면 `gate.js` 의 `PLACES` 에도 추가합니다.
+play/music/        음악실 방탈출(협동판, 9차)
+night.css          학생 화면 "밤 운동장" 색(gate.js 가 모든 화면에 붙임, 9차)

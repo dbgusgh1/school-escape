@@ -1,0 +1,77 @@
+/* 학생 화면 "밤 운동장" 색 (2026-12-15 사용자 결정: 교사 화면과 같은 색으로)
+   gate.js 가 모든 화면에 이 파일을 붙이고 <html> 에 class="night" 를 넣음.
+   각 화면의 원래 스타일보다 늦게 적용되도록 !important 를 씀(색·배경·테두리·그림자만 바꿈, 크기·배치는 그대로).
+   교사 화면(index.html 의 body.tmode)은 원래 밤 운동장 색이라 건드리지 않음. */
+html.night{--nbg:#171c36;--ncard:#222a52;--nsub:#2d3668;--nbtn:#343f7a;--nline:#3d4a8c;--ntxt:#f2f4ff;--nmute:#b9c0e6;--ngold:#ffd84a;--ndark:#12172b;--nred:#ff9d94;--nmint:#7fe0a8}
+html.night,html.night body{background:#171c36 !important}
+/* 본문 글자색은 각 화면 그대로 두고, 아래에서 바탕을 바꾼 요소에만 밝은 글자색을 줌(바탕만 바뀌고 글자가 묻히는 일이 없게) */
+
+/* 버튼: 알약 모양, 테두리 없음 */
+html.night body:not(.tmode) .btn{background:var(--nbtn)!important;color:var(--ntxt)!important;border:0!important;border-radius:999px!important;box-shadow:0 4px 0 rgba(5,8,25,.55)!important}
+html.night body:not(.tmode) .btn.gold{background:var(--ngold)!important;color:var(--ndark)!important}
+html.night body:not(.tmode) .btn:active{box-shadow:0 1px 0 rgba(5,8,25,.55)!important}
+html.night #btns .btn b{background:var(--nbg)!important;color:var(--ngold)!important}
+
+/* 학생 첫 화면(방 번호 넣기) */
+html.night #stu h1{color:var(--ntxt)}
+html.night #stu h1 b{color:var(--ngold)}
+html.night #stu .panel{background:var(--ncard)!important;border:0!important;border-radius:28px!important;box-shadow:0 10px 28px rgba(5,8,25,.35)!important;color:var(--ntxt)}
+html.night #stu input.code{background:var(--nbg)!important;color:var(--ntxt)!important;border:2px solid var(--nline)!important;border-radius:18px!important}
+html.night #stu .note{color:var(--nmute)}
+html.night #stu .msg{color:var(--nred)}
+html.night #stu .msg.ok{color:var(--nmint)}
+html.night #tOpen{color:#5d6694!important}
+
+/* 안내·결과 카드 */
+html.night #ov{background:rgba(10,13,30,.6)!important}
+html.night #card{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;border-radius:28px!important;box-shadow:0 14px 34px rgba(5,8,25,.55)!important}
+html.night #ct{background:var(--nsub)!important;color:var(--ntxt)!important;border-bottom:0!important}
+html.night #card.clue #ct{background:var(--ngold)!important;color:var(--ndark)!important}
+html.night #card.lock #ct{background:var(--nred)!important;color:var(--ndark)!important}
+html.night #card.win #ct{background:var(--nmint)!important;color:var(--ndark)!important}
+html.night #cb{color:var(--ntxt)!important}
+html.night #card.clue #cb{background:repeating-linear-gradient(transparent 0 27.9px,rgba(185,192,230,.16) 27.9px 28.9px)!important}
+html.night #stars{color:var(--ngold)!important;-webkit-text-stroke:0!important}
+html.night #hintbox{background:var(--nsub)!important;border-color:var(--ngold)!important;color:var(--ntxt)!important}
+html.night #hintT{color:var(--nmute)!important}
+html.night #ans{background:var(--nbg)!important;color:var(--ntxt)!important;border:2px solid var(--nline)!important}
+html.night #err{color:var(--nred)!important}
+
+/* 위쪽 막대(장소 이름·점수) */
+html.night #room{background:var(--nline)!important;color:var(--ntxt)!important;border:0!important;box-shadow:none!important}
+html.night #hud{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;box-shadow:none!important}
+
+/* 체육 선생님 대화창 */
+html.night #say{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;box-shadow:0 10px 28px rgba(5,8,25,.45)!important}
+html.night #next{color:var(--ngold)!important}
+
+/* 살펴보기 말풍선·알림·아래 안내 */
+html.night #look{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;box-shadow:0 10px 28px rgba(5,8,25,.45)!important}
+html.night #lookt b{color:var(--ngold)!important}
+html.night #toast{background:var(--ndark)!important;color:var(--ntxt)!important}
+html.night #note{background:rgba(18,23,43,.9)!important;color:var(--ntxt)!important}
+
+/* 게임 제목 화면(뒤의 3D 장면이 비치도록 반투명) */
+html.night #title{background:radial-gradient(ellipse at 50% 35%,rgba(45,54,104,.55),rgba(18,23,43,.85))!important}
+html.night #title h1 b{color:var(--ngold)!important}
+html.night #title p{background:var(--ncard)!important;color:var(--nmute)!important}
+
+/* 위쪽 막대의 쪽지(◆)·자물쇠 표시: 어두운 바탕에서도 보이게 */
+html.night .gem{border-color:var(--nmute)!important;background:var(--nsub)!important}
+html.night .gem.on{background:var(--ngold)!important;border-color:var(--ngold)!important}
+
+/* 대기실: 이름·캐릭터 고르기 */
+html.night #join{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;border-radius:28px!important;box-shadow:0 10px 28px rgba(5,8,25,.45)!important}
+html.night #nm{background:var(--nbg)!important;color:var(--ntxt)!important;border:2px solid var(--nline)!important;border-radius:18px!important}
+html.night #kinds button{background:var(--nbtn)!important;color:var(--ntxt)!important;border:0!important;border-radius:999px!important}
+html.night #kinds button[aria-pressed=true]{background:var(--ngold)!important;color:var(--ndark)!important}
+html.night #reroom{color:var(--nmute)!important}
+
+/* 문 앞 게임·보스전 대기 화면의 친구 명단 */
+html.night #party div{background:var(--nsub)!important;color:var(--ntxt)!important;border:0!important;box-shadow:none!important}
+html.night #party div span{color:var(--nmint)!important}
+html.night #party div.wait span{color:var(--nmute)!important}
+
+/* 게임 화면 위쪽 말풍선(기술 이름·바람)·교사 대기실 패널·참가 상자 */
+html.night #tech,html.night #wind{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;box-shadow:0 6px 16px rgba(5,8,25,.45)!important}
+html.night #tp,html.night #jbox{background:var(--ncard)!important;color:var(--ntxt)!important;border:0!important;box-shadow:0 10px 28px rgba(5,8,25,.45)!important}

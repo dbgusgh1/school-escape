@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../config.js"></script><script src="../../gate.js"></script>
+<script src="../../config.js"></script><script src="../../gate.js"></script><script src="../../firebase-config.js"></script><script src="../../net.js"></script><script src="../../door.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>승부차기 체험판</title>
@@ -405,8 +405,8 @@ function nextTurn(){var d=decided();if(d){finish(d);return;}st='swap';stT=0;ts=1
 if(us.length===5&&them.length===5)banner('서든데스!',1400);}
 var swapTo='kick';
 function finish(d){over=true;st='end';turn('');note('');var gU=sum(us),gT=sum(them);
-if(d>0){sfx('win');confetti(140);cheer=4;banner('승부차기 승리!',2200);setTimeout(function(){showCard('win','배 격파!','승부차기 '+gU+' : '+gT+' 로 이겼습니다.\n선생님이 배를 움켜쥐고 주저앉았습니다.',[['다시 하기',function(){location.reload();}],['확인',null,1]],gU-gT>=2?3:us.length<=5?2:1);},2400);}
-else{sfx('lose');banner('패배…',2000);setTimeout(function(){showCard('lock','승부차기 패배','승부차기 '+gU+' : '+gT+' 로 졌습니다.\n"하하하! 다시 도전해 봐라!"',[['다시 도전',function(){location.reload();},1]]);},2200);}}
+if(d>0){if(window.SE_DOOR)SE_DOOR.won();sfx('win');confetti(140);cheer=4;banner('승부차기 승리!',2200);setTimeout(function(){showCard('win',window.SE_DOOR?'승부차기 승리!':'배 격파!','승부차기 '+gU+' : '+gT+' 로 이겼습니다.\n선생님이 배를 움켜쥐고 주저앉았습니다.'+(window.SE_DOOR?'\n\n방 문이 열렸습니다!':''),window.SE_DOOR?SE_DOOR.winBtns():[['다시 하기',function(){location.reload();}],['확인',null,1]],gU-gT>=2?3:us.length<=5?2:1);},2400);}
+else{sfx('lose');banner('패배…',2000);setTimeout(function(){showCard('lock','승부차기 패배','승부차기 '+gU+' : '+gT+' 로 졌습니다.\n"하하하! 다시 도전해 봐라!"'+(window.SE_DOOR?'\n문은 아직 잠겨 있습니다.':''),window.SE_DOOR?SE_DOOR.loseBtns():[['다시 도전',function(){location.reload();},1]]);},2200);}}
 /* ---------- 입력 ---------- */
 var cv=renderer.domElement,rc=new THREE.Raycaster();cv.style.touchAction='none';
 function gp3(e){var lx=ROT?e.clientY:e.clientX,ly=ROT?window.innerWidth-e.clientX:e.clientY;if(e.pointerType==='touch')ly-=48;rc.setFromCamera({x:lx/VW()*2-1,y:-(ly/VH()*2-1)},cam);var o=rc.ray.origin,d=rc.ray.direction;if(d.z>-0.01)return null;var k=(GZ-o.z)/d.z;return [o.x+d.x*k,o.y+d.y*k];}

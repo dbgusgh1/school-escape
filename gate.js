@@ -3,6 +3,8 @@
    - 학생: 방 번호(여섯 자리 숫자)로 들어옴. 방 번호가 맞는지는 net.js 가 서버에서 확인.
    - 시험용 탭: 주소 끝에 #test 를 붙여 열면 그 탭은 "따로 떨어진 학생 한 명"이 됨(한 컴퓨터로 여러 학생 시험). */
 (function(){
+/* 학생 화면 "밤 운동장" 색(2026-12-15): 모든 화면에 night.css 를 붙임(gate.js 와 같은 폴더). 교사 화면은 원래 같은 색 */
+try{var cs=document.currentScript,gsrc=(cs&&cs.src)||'',lk=document.createElement('link');lk.rel='stylesheet';lk.href=gsrc.replace(/gate\.js(\?.*)?$/,'')+'night.css';(document.head||document.documentElement).appendChild(lk);document.documentElement.classList.add('night');}catch(e){}
 var C=window.SE_CONFIG||{salt:'',pinHash:''};
 /* 새 게임은 맨 끝에만 추가 (기존 순서 유지) */
 var GAMES=[
@@ -11,15 +13,21 @@ var GAMES=[
 ['penalty','승부차기','체육 선생님과 다섯 번씩','보스'],['boss','보스전','체육 선생님 · 다섯 부위','보스'],
 ['story','이어하기','과학실 → 복도 → 피구 → 체육관','모음'],['characters','캐릭터 시안','동물 5종 · 옷 12가지','모음'],
 ['lobby','대기실','모두 함께 모이는 곳','함께 하기'],
-['beach-volleyball','비치 배구','2 대 2 · 7점','스포츠']];
+['beach-volleyball','비치 배구','2 대 2 · 7점','스포츠'],
+['archery','양궁','선생님과 3발 승부','스포츠'],['sprint','100m 달리기','왼발·오른발 번갈아 · 체력 조절','스포츠'],['freethrow','농구 슛 챌린지','스와이프 슛 · 50초 16점','스포츠'],['hurdles','400m 장애물 달리기','장애물 40개 · 점프·2단 점프·숙이기','스포츠'],
+['music','음악실 탈출','음악 상식','방 탈출']];
 /* 팀이 출발할 수 있는 방 (방탈출 방이 늘어나면 여기에 추가) */
-var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],['cafeteria','급식실']];
+var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],['cafeteria','급식실'],['music','음악실']];
 /* 방 문 앞 스포츠 게임 (6단계): 방 → 그 문 앞에서 이겨야 하는 게임. 바꾸려면 오른쪽 이름만 GAMES 에 있는 것으로 고치면 됨.
    비치 배구는 문 앞 게임으로 쓰지 않음(사용자 결정). */
 var DOORS={science:'volleyball',gym:'dodgeball',library:'curling',cafeteria:'tennis'};
 /* 교문(보스전)을 여는 데 필요한 열쇠 조각 수: 교사가 방을 만들 때 고름(sessions/{방}/meta/keysNeed, 1~방 개수).
    KEYS_NEED 는 그 값이 없을 때 쓰는 기본값. 방이 10개로 늘면 원래 규칙(10개 중 8개)에 맞춰 올리면 됨. */
 var KEYS_NEED=3;
+/* 문 앞 게임 고르기(2026-12-15 사용자 결정): 방 문을 고르면 아래 11개 가운데 무작위 2개가 나오고 학생이 하나를 골라 도전.
+   우리 팀이 이미 이겨서 문을 연 게임(spaces/T{팀}_corridor/state/played)은 다시 나오지 않음. 팀원은 같은 문에서 같은 두 게임을 봄.
+   비치 배구는 넣지 않음(사용자 결정). 위의 DOORS 는 더 이상 쓰지 않음(예전 기록용). */
+var DOOR_POOL=['volleyball','dodgeball','curling','tennis','soccer','bobsled','penalty','archery','sprint','freethrow','hurdles'];
 var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
@@ -33,7 +41,11 @@ function tSig(day){return h32(C.salt+'|teacher|'+C.pinHash+'|'+day);}
 var TAB=sget('se_tab')||'';
 if(!TAB&&/(^|[#&])test($|&)/.test(String(location.hash||''))){TAB=Math.random().toString(36).slice(2,8);sput('se_tab',TAB);}
 function okSid(s){return /^[0-9]{6}$/.test(String(s||''));}
-var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,
+var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,DOOR_POOL:DOOR_POOL,
+isDoorGame:function(g){return DOOR_POOL.indexOf(g)>=0;},
+/* 그 문에서 고를 두 게임: 팀·방 번호·장소·이미 한 게임으로 정해지는 순서(팀원 모두 같음) */
+doorChoices:function(team,place,played,sid){played=played||{};var a=DOOR_POOL.filter(function(g){return !played[g];});if(a.length<2)a=DOOR_POOL.slice();var keys=Object.keys(played).filter(function(k){return played[k];}).sort().join(',');
+var seed=h32(String(sid)+'|'+team+'|'+place+'|'+keys),b=a.slice();for(var i=b.length-1;i>0;i--){seed=Math.imul(seed^(seed>>>15),2246822519)>>>0;var j=seed%(i+1),x=b[i];b[i]=b[j];b[j]=x;}return b.slice(0,2);},
 keysMax:function(){return PLACES.length;},
 keysNeed:function(meta){var n=parseInt(meta&&meta.keysNeed,10);if(!(n>=1))n=KEYS_NEED;return Math.max(1,Math.min(PLACES.length,n));},
 doorGame:function(place){var g=DOORS[place];return g&&SE.index(g)>=0?g:'';},
