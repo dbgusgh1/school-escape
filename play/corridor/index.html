@@ -414,7 +414,7 @@ var by=OPEN[x.id];
 if(by){showCard('win',x.name+' 문이 열려 있어요',(by?(by===myId?'내가':nameOf(by)+'(이)가')+' 문 앞 게임을 이겨서 문을 열었습니다.\n\n':'')+'안으로 들어가 방탈출을 시작하세요. 방 안에는 좀비가 들어오지 못합니다.',[[x.name+' 들어가기',function(){leave('../'+x.id+'/');},1],['아직 안 들어가기']]);return;}
 /* 문 앞 게임 두 개 중 고르기(우리 팀이 이미 한 게임은 빠짐) */
 var ch=SE.doorChoices(SPC.team,x.id,PLAYED,SPC.sid);
-showCard('lock',x.name+' 문 앞 게임 고르기','문이 잠겨 있습니다. 두 게임 가운데 하나를 골라 이기면 문이 열립니다.\n\n팀에서 한 명만 이겨도 팀 모두 들어갈 수 있어요. 우리 팀이 이미 한 게임은 다시 나오지 않아요. 게임을 하는 동안에는 좀비에게 잡히지 않습니다.',ch.map(function(g,i){var G=SE.GAMES[SE.index(g)];return [G[1]+' 도전 · '+G[2],function(){sset('se_door',JSON.stringify({place:x.id,game:g}));leave('../'+g+'/');},1];}).concat((CO&&SPC.o('door'))?[['(테스트) 게임 없이 바로 열기',function(){SPC.ref.child('state/open/'+x.id).set(myId).catch(function(){});toast('(테스트 모드) '+x.name+' 문을 열었어요');}]]:[]).concat([['아직 안 하기']]));}
+showCard('lock',x.name+' 문 앞 게임 고르기','문이 잠겨 있습니다. 두 게임 가운데 하나를 골라 이기면 문이 열립니다.\n\n팀에서 한 명만 이겨도 팀 모두 들어갈 수 있어요. 우리 팀이 이미 한 게임은 다시 나오지 않아요. 게임을 하는 동안에는 좀비에게 잡히지 않습니다.',ch.map(function(g,i){var G=SE.GAMES[SE.index(g)];return [G[1]+' 도전 · '+G[2],function(){sset('se_boss',null);sset('se_door',JSON.stringify({place:x.id,game:g}));leave('../'+g+'/');},1];}).concat((CO&&SPC.o('door'))?[['(테스트) 게임 없이 바로 열기',function(){SPC.ref.child('state/open/'+x.id).set(myId).catch(function(){});toast('(테스트 모드) '+x.name+' 문을 열었어요');}]]:[]).concat([['아직 안 하기']]));}
 /* 교문: 열쇠가 모자라면 잠김 / 다 모았으면 보스전(T{팀}_boss)으로 / 이미 이겼으면 안내 */
 setInterval(function(){if(CO&&SPC.o('inv')&&!jailed)safeT=Math.max(safeT,2);},400); function coGate(){if(ESC){showCard('win','학교 탈출 성공!','우리 팀은 이미 체육 선생님을 이기고 교문을 열었습니다. 선생님의 안내를 기다려 주세요.',[['확인',null,1]]);return;}
 if(keys<NEEDK){showCard('info','잠긴 교문','열쇠 조각이 '+NEEDK+'개 있어야 교문이 열립니다. 우리 팀은 지금 '+keys+'개입니다. 다른 방을 더 돌아보세요.',[['알겠어요',null,1]]);return;}
@@ -424,10 +424,14 @@ if(a.length)toast(a[0]+(a.length>1?' 외 '+(a.length-1)+'명':'')+'(이)가 교�
 /* 협동판 시작: 방금 나온 방의 문 앞(없으면 마지막에 서 있던 자리, 그것도 없으면 4층 과학실 앞)에서 시작 */
 function coBegin(){var fr=sget('se_from'),f=4,x=16,z=-48,yw=Math.PI/2,st=null;var sc0=FEAT.filter(function(q){return q.type==='room'&&q.id==='science';})[0];if(sc0){x=sc0.at[0];z=sc0.at[1];yw=sc0.g.rotation.y;}sset('se_from',null);
 var d=fr?FEAT.filter(function(q){return q.type==='room'&&q.id===fr;})[0]:null;
+/* (13차) 체력 단련실(play/fitness)에서 풀려나 돌아옴 → 그 층 체력 단련실 문 앞, 5초 무적 */
+var jo=null,ja=null;try{jo=JSON.parse(sget('se_jailout')||'null');}catch(e){}sset('se_jailout',null);caught=parseInt(sget('se_caught')||'0',10)||0;
+if(!d&&jo&&FL[jo.f])ja=FEAT.filter(function(q){return q.type==='jail'&&q.floor===jo.f;})[0]||null;
+if(ja){f=jo.f;x=ja.at[0];z=ja.at[1];yw=(ja.g&&ja.g.rotation)?ja.g.rotation.y:yw;}else
 if(d){f=d.floor;x=d.at[0];z=d.at[1];yw=d.g.rotation.y;d.seen=true;}
 else{try{st=JSON.parse(sget('se_cpos')||'null');}catch(e){}if(st&&FL[st.f]&&typeof st.x==='number'&&typeof st.z==='number'){floorN=st.f;if(walk(st.x,st.z)){f=st.f;x=st.x;z=st.z;yw=st.y||0;}}}
 phase='play';started=true;$('top').style.display='flex';$('mini').style.display='block';$('note').style.display='block';$('note').textContent='위로 끌면 앞으로, 좌우로 끌면 방향을 돕니다';window.FP=true;fit();
-floorN=f;player.pos.set(x,0,z);player.target.copy(player.pos);yaw=yw;setFloor(f,true);safeT=6;$('wb').style.display='block';syncDoors();send();savePos();gate.seen=true;if(keys>=NEEDK&&!ESC)setTimeout(function(){banner('1층 교문으로!',1800);gateCall();},1700);}
+floorN=f;player.pos.set(x,0,z);player.target.copy(player.pos);yaw=yw;setFloor(f,true);safeT=ja?5:6;if(ja){trail=[];buddy.pos.set(x+1.2,0,z);buddy.target.copy(buddy.pos);setTimeout(function(){toast('체력 단련실에서 나왔어요! 5초 동안은 좀비가 못 잡아요');},600);}$('wb').style.display='block';syncDoors();send();savePos();gate.seen=true;if(keys>=NEEDK&&!ESC)setTimeout(function(){banner('1층 교문으로!',1800);gateCall();},1700);}
 function coStart(){if(sget('se_cintro')){coBegin();return;}sset('se_cintro','1');
 showCard('info','복도로 나왔다!','복도에는 운동을 안 해서 몸이 굳어 버린 좀비들이 돌아다닙니다.\n\n· 화면을 누른 채 위로 끌면 앞으로 걷고, 좌우로 끌면 몸을 돌립니다.\n· 방 문 앞에서 스포츠 게임을 이기면 문이 열립니다. 한 명만 이겨도 팀 모두 들어갈 수 있어요.\n· 방을 탈출할 때마다 열쇠 조각을 얻습니다. 이미 탈출한 방은 잠깁니다.\n· 열쇠 조각을 다 모으면 1층 교문으로! 팀 친구가 모두 모이면 보스전이 시작됩니다.\n· 팀 친구는 지도에 우리 팀 색 점으로 보입니다. 좀비는 빨간 점!\n· 좀비에게 잡히면 체력 단련실로 끌려갑니다.\n· 계단과 엘리베이터로 다른 층에 갈 수 있습니다.',[['출발',coBegin,1]]);}
 if(CO){keys=0;FEAT.forEach(function(x){if(x.type==='room')x.nameT=x.sign.material.map;});syncDoors();
@@ -457,10 +461,13 @@ else if(x.type==='gate'){if(keys<8){showCard('info','잠긴 교문','열쇠 조�
 done=true;phase='done';sfx('win');confetti(90);banner('보스방 도착!',2400);setTimeout(function(){var s=Math.floor(clock);showCard('win','교문 앞 보스방','열쇠 '+keys+'개를 모아 1층 교문에 도착했습니다.\n걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 잡힌 횟수 '+caught+'번\n\n실제 게임에서는 모둠 전원이 여기에 모이면 체육 선생님과의 보스전이 시작됩니다.',[['확인',null,1]]);},2500);}}
 $('act').onclick=function(){act(near);};
 function shakeNeed(){return CO?(SPC.shake===1?1:100):NEED;}
-function jailExit(){if(!jailed)return;jailed=false;$('jail').style.display='none';sfx('free');var a=FEAT.filter(function(x){return x.type==='jail'&&x.floor===floorN;})[0].at;player.pos.set(a[0],0,a[1]+1.5);player.target.copy(player.pos);trail=[];buddy.pos.set(a[0]+1.2,0,a[1]+1.5);buddy.target.copy(buddy.pos);safeT=5;spawnZ();toast('체력 단련실에서 나왔어요! 5초 동안은 좀비가 못 잡아요');}
+function jailExit(){if(!jailed)return;jailed=false;$('jail').style.display='none';sfx('free');var a=FEAT.filter(function(x){return x.type==='jail'&&x.floor===floorN;})[0].at;player.pos.set(a[0],0,a[1]);player.target.copy(player.pos);trail=[];buddy.pos.set(a[0]+1.2,0,a[1]);buddy.target.copy(buddy.pos);safeT=5;spawnZ();toast('체력 단련실에서 나왔어요! 5초 동안은 좀비가 못 잡아요');}
 var jStage=0,jOk=0,jBag=[],JQN=5;
 function jShow(st){jStage=st;$('jbar').style.display=st===1?'':'none';$('jn').style.display=st===1?'':'none';$('jbtn').style.display=st===1?'':'none';$('jq').style.display=st===2?'block':'none';$('jdoor').style.display=st===3?'':'none';}
-function goJail(){jailed=true;caught++;reps=0;jOk=0;joyOff();sfx('caught');hud();jShow(1);var n=shakeNeed();$('jp').textContent='좀비에게 잡혔습니다! 1단계: 폰을 '+n+'번 흔드세요. (흔들기가 안 되는 기기는 아래 버튼)';$('jfill').style.width='0%';$('jn').textContent='0 / '+n;$('jail').style.display='flex';}
+function goJail(){
+/* (13차) 협동판: 좀비에게 잡히면 따로 만든 체력 단련실 화면(play/fitness)으로 끌려감. 거기서 흔들기 + 체육퀴즈 10개 → [문 열기] → 이 층 체력 단련실 앞으로 돌아와 5초 무적 */
+if(CO){if(jailed)return;jailed=true;caught++;joyOff();sfx('caught');hud();sset('se_caught',String(caught));sset('se_jail',JSON.stringify({f:floorN,at:Date.now()}));banner('잡혔다!',900);leave('../fitness/');return;}
+jailed=true;caught++;reps=0;jOk=0;joyOff();sfx('caught');hud();jShow(1);var n=shakeNeed();$('jp').textContent='좀비에게 잡혔습니다! 1단계: 폰을 '+n+'번 흔드세요. (흔들기가 안 되는 기기는 아래 버튼)';$('jfill').style.width='0%';$('jn').textContent='0 / '+n;$('jail').style.display='flex';}
 function rep(){if(!jailed||jStage!==1)return;var n=shakeNeed();reps++;sfx('rep');$('jfill').style.width=Math.min(100,reps/n*100)+'%';$('jn').textContent=reps+' / '+n;
 if(reps>=n){if(!CO){jailExit();return;}sfx('key');$('jp').textContent='2단계: 체육·건강 퀴즈를 '+JQN+'개 맞히면 문이 열려요.';jShow(2);jQuiz('');}}
 function jQuiz(fb){if(!jBag.length){jBag=QZ.concat(QZ2).slice();for(var k=jBag.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),t=jBag[k];jBag[k]=jBag[r];jBag[r]=t;}}
@@ -560,7 +567,7 @@ if(phase==='title'){var k=Math.min(1,dt*2);cp.lerp(tp,k);cl.lerp(tl,k);}else{cp.
 dl.position.set(p.x-14,18,p.z+7);dl.target.position.set(p.x,0,p.z);
 renderer.render(scene,cam);requestAnimationFrame(loop);}
 /* 점검용: 주소 끝에 #dbg 를 붙이면 window.__cor 로 상태를 보고 문을 눌러 볼 수 있음 */
-if(/dbg/.test(String(location.hash||'')))window.__cor={info:function(){return {co:CO,phase:phase,floor:floorN,keys:keys,need:NEEDK,esc:ESC,x:Math.round(player.pos.x*10)/10,z:Math.round(player.pos.z*10)/10,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,hud:$('hk').textContent,
+if(/dbg/.test(String(location.hash||'')))window.__cor={jail:function(){goJail();return {jailed:jailed,se_jail:sget('se_jail'),caught:caught};},info:function(){return {co:CO,phase:phase,floor:floorN,keys:keys,need:NEEDK,esc:ESC,x:Math.round(player.pos.x*10)/10,z:Math.round(player.pos.z*10)/10,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,hud:$('hk').textContent,
 doors:FEAT.filter(function(x){return x.type==='room';}).map(function(x){return x.name+':'+(x.done?'완료':x.id?(OPEN[x.id]?'열림':'잠김'):'준비 중');}),
 mates:Object.keys(MATES).map(function(k){var m=MATES[k];return nameOf(k)+'@'+m.fl+'F,'+m.target.x+','+m.target.z+(m.g.visible?'':' (안 보임)');}).sort()};},
 door:function(name){var x=FEAT.filter(function(q){return (q.type==='room'||q.type==='gate')&&q.name===name;})[0];if(!x)return false;if(x.floor!==floorN)setFloor(x.floor);player.pos.set(x.at[0],0,x.at[1]);player.target.copy(player.pos);safeT=30;act(x);return true;},

@@ -4,8 +4,8 @@
 <script src="../../config.js"></script><script src="../../gate.js"></script><script src="../../firebase-config.js"></script><script src="../../net.js"></script><script src="../../space.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>보스전 체험판</title>
-<meta name="claude:search" content="체육 방탈출 게임의 마지막 보스전 체험판. 교문 앞을 막아선 거대한 체육 선생님의 왼손, 오른손, 배, 왼다리, 오른다리를 눌러 방어막을 깨고, 부위마다 핑퐁, 피구, 승부차기, 퀴즈, 줄넘기 미니게임을 이겨 체력을 모두 깎으면 학교를 탈출한다.">
+<title>보스전</title>
+<meta name="claude:search" content="체육 방탈출 게임의 마지막 보스전. 교문 앞을 막아선 거대한 체육 선생님(HP 200,000)의 가슴을 팀이 함께 눌러 절반을 깎고, 배·왼손·오른손·왼다리·오른다리는 스포츠 게임을 골라 이겨 격파하면 학교를 탈출한다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{--ink:#2f2745;--paper:#fbf3e2;--gold:#f2b632;--red:#ef6a5e;--green:#4cb87a;--violet:#6c5a9a}
@@ -39,7 +39,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 </style>
 <div id="fx"></div>
 <div id="top">
-<div><span id="room">보스전</span><span id="hud"><span id="hu" style="color:#d0453a">체육 선생님</span><i id="hpw"><b id="hpf"></b></i><span id="ht">100</span><span id="hh">0:00</span></span></div>
+<div><span id="room">보스전</span><span id="hud"><span id="hu" style="color:#d0453a">체육 선생님</span><i id="hpw"><b id="hpf"></b></i><span id="ht">200,000</span><span id="hh">0:00</span></span></div>
 <div><button class="btn" id="rot">화면 돌리기</button><button class="btn" id="snd">소리 켬</button></div>
 </div>
 <style>
@@ -117,7 +117,22 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 #mgc{height:min(72%,133vw);aspect-ratio:9/13;max-width:96%;background:#fbf3e2;border:4px solid var(--ink);border-radius:18px;touch-action:none}
 </style><div id="tech"></div><div id="gauge"><i id="gz"></i><i id="gr"></i><b id="gf"></b><span id="gl"></span></div><div id="joy"><div id="knob"></div></div>
 <div id="pad"><div class="prow"><button class="btn sb lobc" id="lob" data-k="Z">로브</button></div><div class="prow"><button class="btn xs" id="dsh" data-k="C">대시</button><button class="btn sb drpc" id="drp" data-k="X">드롭</button><button class="btn gold big" id="thr" data-k="V">드라이브</button></div></div>
-<div id="title"><h1>최종 <b>보스</b></h1><p>교문을 막아선 체육 선생님 · 다섯 부위를 모두 쓰러뜨리면 탈출!</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button><button class="btn" id="backc" style="display:none;font-size:16px;padding:8px 18px;margin-top:2px">복도로 돌아가기</button></div>
+<div id="title"><h1>최종 <b>보스</b></h1><p>교문을 막아선 체육 선생님 · 가슴을 누르고 다섯 부위를 쓰러뜨리면 탈출!</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button><button class="btn" id="backc" style="display:none;font-size:16px;padding:8px 18px;margin-top:2px">복도로 돌아가기</button></div>
+<style>
+/* 13차: 가슴 칩·데미지 숫자·자동 터치 정지·놀림 말풍선 */
+.chip.chest{font-size:20px;padding:12px 22px;background:#ffe08a;border-color:#c0392b;animation:pulse .6s infinite alternate;min-width:120px}
+.chip.chest i{color:#2f2745;font-size:12px;letter-spacing:0}
+.chip.chest.dead{animation:none}.chip.chest.stun{opacity:.45}
+.chip.open{animation:none}
+#fx b.dmg{position:absolute;transform:translate(-50%,0);font-size:22px;color:#fff;text-shadow:0 2px 0 #c0392b,2px 2px 0 #c0392b,-2px 2px 0 #c0392b;animation:rise .7s ease-out forwards;pointer-events:none;font-weight:400}
+@keyframes rise{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-60px}}
+#tech{white-space:normal;max-width:min(560px,92vw);text-align:center;line-height:1.35}
+#card{max-height:92vh;overflow-y:auto}
+#ban{position:absolute;inset:0;z-index:40;background:rgba(120,20,20,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;color:#fff}
+#ban h2{margin:0;font-weight:400;font-size:clamp(26px,7vw,44px)}#ban p{margin:0;font-size:17px;white-space:pre-line;line-height:1.6;max-width:440px}
+#bant{font-size:clamp(48px,14vw,90px);color:#ffe08a;text-shadow:0 4px 0 #2f2745}
+</style>
+<div id="ban" role="alertdialog" aria-live="assertive"><h2>⛔ 1분 동안 정지!</h2><p>자동 터치 프로그램(오토클릭)이 의심돼요.</p><div id="bant">60초</div><p id="banw"></p><button class="btn gold" id="banok" type="button" style="display:none">다시 도전하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 function boot(){
@@ -321,16 +336,33 @@ function party(){var e=$('party');e.textContent='';joined.forEach(function(q){va
 FRIENDS.forEach(function(q){if(q[3])return;var d=document.createElement('div'),s=document.createElement('span');d.className='wait';d.appendChild(document.createTextNode(q[0]));s.textContent='오는 중…';d.appendChild(s);e.appendChild(d);});
 $('go').textContent=joined.length>=4?'도전하기 (모둠 4명 모두 도착)':'모둠원을 기다리는 중… ('+joined.length+'/4)';}
 party();
-/* ================= 협동판(7단계): 우리 팀 보스전 T{팀}_boss =================
-   SP.ref/players/{uid}        교문 앞에 도착한 팀원
-   SP.ref/state/go             보스전을 시작한 서버 시각(접속 중인 팀원이 모두 모여야 누를 수 있음)
-   SP.ref/state/dead/{부위}    그 부위의 미니게임을 이겨 격파한 사람 uid → 팀 모두에게 격파
-   SP.ref/state/doneAt         다섯 부위를 모두 격파한 서버 시각
-   방어막(●)을 두드려 깨는 것과 미니게임은 학생마다 따로 하고, 격파만 팀이 함께 씀.
-   다 이기면 teams/{팀}/cleared/boss=true (교사 화면에 "학교 탈출 성공") */
-var revSeen=0,SP=(window.SE_SPACE&&window.SE_SPACE.ref)?window.SE_SPACE:null,CO=!!SP,myId=CO?SP.uid:'',ST={},begun=false,allIn=false,MC={},SLOT=[[-2.6,3],[2.6,3],[-5,3.6],[5,3.6],[-7.2,4.2],[7.2,4.2]],key0=CO?SP.key:'';
-function nameOf(id){if(id===myId)return '나';var r=(SP.roster()||{})[id];return r&&r.name?String(r.name):'친구';}
+/* ================= 협동판(13차, 2026-12-15): 우리 팀 보스전 T{팀}_boss =================
+   체육 선생님 HP 200,000 (사용자 결정)
+   · 가슴 터치: 한 번에 100 (100번 = 10,000). 팀원 모두가 누른 횟수를 합침. 가슴으로 깎을 수 있는 건 최대 50%(100,000 = 팀 합계 1,000번).
+   · 나머지 50%는 배·왼손·오른손·왼다리·오른다리. 부위를 누르면 스포츠 게임 5개가 나오고 하나를 골라 도전 → 이기면 그 부위 격파(20,000 = 10%).
+   · 부위 게임에 지면 선생님 HP 5,000 회복(가슴 50번 분량) → 가슴을 50번 더 눌러야 함.
+   · 가슴과 부위는 처음부터 동시에 할 수 있음. HP 0(가슴 1,000번 + 다섯 부위 격파)이면 학교 탈출.
+   · 자동 터치 프로그램이 의심되면 그 학생만 1분 정지(테스트 모드 15초).
+   데이터 spaces/T{팀}_boss/state (보안 규칙 그대로: 그 팀 학생이 state 아래를 씀)
+     go               보스전 시작 시각(접속 중인 팀원이 모두 모여야 누를 수 있음, 테스트 모드는 혼자 가능)
+     taps/{uid}       그 학생이 누른 가슴 횟수(자기 것만 씀, 0.7초마다 묶어서 보냄, 테스트 모드는 한 번에 10)
+     fails/{uid}      그 학생이 진 부위 게임 수(스포츠 게임 화면의 door.js 가 씀)
+     dead/{bd|lh|rh|ll|rl}  그 부위를 처음 이긴 사람 uid → 팀 모두에게 격파
+     by/{uid}         한 부위라도 이긴 사람(기록용)
+     ev               마지막 사건 {k:'win'|'fail',by,p,g,at} → 놀림 멘트·알림
+     ban/{uid}        자동 터치 정지가 끝나는 시각
+     doneAt           탈출한 시각
+   가슴 남은 터치 = 1,000 − (모든 taps 합 − 50 × 모든 fails 합). 0이 되면 가슴은 더 눌러도 세지 않음.
+   다 깎으면 teams/{팀}/cleared/boss=true (교사 화면 "학교 탈출 성공") */
+var SP=(window.SE_SPACE&&window.SE_SPACE.ref)?window.SE_SPACE:null,CO=!!SP,myId=CO?SP.uid:'me',ST={},stReady=!CO,begun=false,allIn=false,MC={},SLOT=[[-2.6,3],[2.6,3],[-5,3.6],[5,3.6],[-7.2,4.2],[7.2,4.2]],key0=CO?SP.key:'';
+var MAXHP=200000,CHEST_N=1000,TAP_DMG=100,PART_DMG=20000,HEAL_TAPS=50,PLAYED={},evSeen=null,firstST=true;
+function sget(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function sset(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}}
+function nameOf(id){if(id===myId)return '나';if(!CO)return '친구';var r=(SP.roster()||{})[id];return r&&r.name?String(r.name):'친구';}
+function nameOf2(id){var r=(SP.roster()||{})[id];return r&&r.name?String(r.name):'친구';}
 function coErr(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function isTest(){return CO&&SP.o('boss');}
 /* 우리 팀에서 지금 접속 중인 학생 */
 function mateIds(){var ro=SP.roster()||{},a=[];for(var k in ro){var r=ro[k];if(r&&r.name&&r.team===SP.team&&(r.online||k===myId))a.push(k);}if(a.indexOf(myId)<0)a.push(myId);return a.sort();}
 function coParty(){if(!CO)return;if(SP.key!==key0){location.reload();return;}var ids=mateIds(),here=SP.here||{},ro=SP.roster()||{},e=$('party'),n=0,id;e.textContent='';
@@ -341,115 +373,150 @@ $('backc').style.display=ST.go?'none':'inline-block';
 for(id in here){if(id===myId||MC[id]||!ro[id]||!ro[id].name)continue;var used={},q,si=0;for(q in MC)used[MC[q].slot]=1;while(used[si])si++;var sl=SLOT[si%SLOT.length],T=SE.TEAMS[ro[id].team]||{c:'b',h:'#4c6fd0'};
 MC[id]=mkT(ro[id].animal||0,sl[0],sl[1],String(ro[id].name),T.c,T.h);MC[id].slot=si;if(phase==='lobby'){sfx('join');toast(String(ro[id].name)+'(이)가 교문 앞에 도착했어요');}}
 for(id in MC){if(!here[id]){scene.remove(MC[id].g);var ti=team.indexOf(MC[id]);if(ti>=0)team.splice(ti,1);delete MC[id];}}}
-function nameOf2(id){var r=(SP.roster()||{})[id];return r&&r.name?String(r.name):'친구';}
 /* 시작 버튼: 이미 시작했으면 바로 합류, 아니면 모두 모였을 때만 시작 신호를 보냄 */
 function coOK(){if(ST.go){begun=true;return true;}if(!allIn){sfx('click');toast('팀 친구가 모두 교문 앞에 모여야 시작할 수 있어요');return false;}SP.ref.child('state/go').set(SEN.TS).catch(coErr);return false;}
-/* 팀 친구가 격파한 부위를 내 화면에도 반영 */
-function applyBoss(){if(!CO||phase!=='play'||over)return;var D=ST.dead||{};PARTS.forEach(function(P){if(D[P.k]&&!P.dead){if(MG&&MG.P===P&&!MG.end&&D[P.k]!==myId)mgDone(nameOf(D[P.k])+'(이)가 '+P.name+' 격파!');breakNow(P);if(D[P.k]!==myId)toast(nameOf(D[P.k])+'(이)가 '+P.name+' 격파!');}});if((ST.rev||0)!==revSeen){var rv=PARTS.filter(function(P){return P.dead&&!D[P.k];});if(rv.length){revSeen=ST.rev||0;rv.forEach(revive);var ny0=notYet();banner('선생님이 회복했다!',1500);sfx('ouch');tech('"아직 안 끝났다! '+rv.map(function(P){return P.name;}).join(', ')+' 회복!"','foe');toast(ny0.indexOf(myId)>=0?'내 차례! 회복된 부위를 격파하세요':'아직 격파 못 한 친구 차례: '+ny0.map(nameOf).join(', '));}}bossCheck();var ny=notYet();$('need').textContent=ny.length?'아직 격파 못 한 친구: '+ny.map(nameOf).join(', '):'모두 한 부위 이상 격파!';}
 if(CO){TC.y='#f2b632';HOOD.y='#d99a1c';
 (function(){var me0=(SP.roster()||{})[myId]||{},T=SE.TEAMS[SP.team]||{c:'b'},o=team.pop();scene.remove(o.g);mkT(me0.animal||0,0,2.6,'나',T.c);})();
 $('backc').onclick=function(){location.replace('../corridor/');};
-document.querySelector('#title p').textContent='교문을 막아선 체육 선생님 · 팀 친구가 모두 모이면 시작!';}
-function tech(txt,cls){var e=$('tech');e.textContent=txt;e.className=cls||'';e.style.opacity=1;techT=1.6;}
-var techT=0,PARTS=[{k:'lh',name:'왼손',game:'핑퐁',p:[0.46,0.95,0.2],off:[80,0]},{k:'rh',name:'오른손',game:'피구',p:[-0.46,0.95,0.2],off:[-80,0]},{k:'bd',name:'배',game:'승부차기',p:[0,1.45,0.22],off:[0,0]},{k:'ll',name:'왼다리',game:'퀴즈',p:[0.16,0.5,0.14],off:[86,10]},{k:'rl',name:'오른다리',game:'줄넘기',p:[-0.16,0.5,0.14],off:[-86,10]}];
-var GUARD=10,hp=100,clock=0,stunT=0,whT=9,whS=0,fails=0,taps=0,over=false,fT=1.2,balls=[],shake=0,mgOn=false,winT=0;
-PARTS.forEach(function(P,i){P.g=GUARD;P.dead=false;var b=document.createElement('button');b.className='chip';b.style.display='none';$('chips').appendChild(b);P.el=b;b.addEventListener('pointerdown',function(e){e.preventDefault();hit(P,true);});});
-function chipText(P){P.el.textContent='';P.el.appendChild(document.createTextNode(P.dead?P.name+' 격파':P.g<=0?P.game+' 도전!':P.name));if(!P.dead&&P.g>0){var i=document.createElement('i');i.textContent='●●●●●●●●●●'.slice(0,P.g)+'○○○○○○○○○○'.slice(0,GUARD-P.g);P.el.appendChild(i);}else if(!P.dead){var i2=document.createElement('i');i2.textContent='방어막이 깨졌다! 눌러서 도전';P.el.appendChild(i2);}
-P.el.className='chip'+(P.dead?' dead':P.g<=0?' open':'')+(stunT>0?' stun':'');}
+document.querySelector('#title p').textContent='교문을 막아선 체육 선생님 · 팀 친구가 모두 모이면 시작!';
+sset('se_door',null);}
+
+/* ---------- 놀림 멘트 (상처 주는 말·외모 이야기는 넣지 않음) ---------- */
+var TAUNT={
+tap:['이것밖에 못하나?','간지럽다, 간지러워!','그 속도로는 해가 지겠다!','손가락 운동은 되겠구나!','어허, 아직 멀었다!','더 세게! 너희 체력이 이 정도냐?','팔굽혀펴기로 다진 가슴이다!','하나도 안 아프다~','그게 최선이냐? 더 빨리!','선생님은 아직 쌩쌩하다!'],
+idle:['왜 가만히 있지? 벌써 지쳤나?','쉬는 시간 아니다!','다들 어디 갔냐? 이것밖에 못하나?'],
+fail:['하하! 이것밖에 못하나?','연습이 부족하구나! 체력 회복!','그 실력으로 수행평가 통과하겠어?','다시 해 봐라, 기다려 주마!','고맙다, 덕분에 힘이 난다!'],
+chestFull:['크윽… 가슴은 이제 그만! 부위를 노려 봐라','가슴은 버텼다… 하지만 팔다리는 튼튼하다!'],
+ban:['기계를 쓰다니! 반칙이다. 1분 동안 벌 서!','자동 터치? 선생님 눈은 못 속인다!'],
+hp:[[0.9,'이제 몸 좀 풀리네!'],[0.75,'제법인데? 하지만 아직이다!'],[0.5,'흠… 조금 아프군. 진짜 실력을 보여 주마!'],[0.25,'헉헉… 이, 이럴 리가 없어!'],[0.1,'마, 마지막이다! 끝까지 버틴다!']]};
+function pickT(a){return a[Math.floor(Math.random()*a.length)];}
+var techT=0,tauntT=0;
+function tech(txt,cls,dur){var e=$('tech');e.textContent=txt;e.className=cls||'';e.style.opacity=1;techT=dur||2.2;}
+function taunt(kind,txt){if(over)return;tech('"'+(txt||pickT(TAUNT[kind]))+'"','foe',2.6);tauntT=4.5;}
+
+/* ---------- 부위 ---------- */
+var PARTS=[{k:'bd',name:'배',p:[0,1.2,0.2],off:[0,0]},{k:'lh',name:'왼손',p:[0.46,0.95,0.2],off:[80,0]},{k:'rh',name:'오른손',p:[-0.46,0.95,0.2],off:[-80,0]},{k:'ll',name:'왼다리',p:[0.16,0.5,0.14],off:[86,10]},{k:'rl',name:'오른다리',p:[-0.16,0.5,0.14],off:[-86,10]}],PK={};
+var CHEST={k:'ch',name:'가슴',p:[0,1.66,0.22],off:[0,0]};
+var clock=0,stunT=0,whT=9,whS=0,fails=0,taps=0,over=false,shake=0,winT=0,banUntil=0,idleT=0,hpMark=1,balls=[],lastBall=0;
+PARTS.forEach(function(P,i){P.i=i;PK[P.k]=P;P.dead=false;var b=document.createElement('button');b.className='chip';b.type='button';b.style.display='none';$('chips').appendChild(b);P.el=b;b.addEventListener('pointerdown',function(e){e.preventDefault();partTap(P);});});
+(function(){var b=document.createElement('button');b.className='chip chest';b.type='button';b.style.display='none';b.setAttribute('aria-label','가슴 터치');$('chips').appendChild(b);CHEST.el=b;
+b.addEventListener('pointerdown',function(e){e.preventDefault();chestTap(e);});})();
+function chipText(P){P.el.textContent='';P.el.appendChild(document.createTextNode(P.dead?P.name+' 격파':P.name));var i=document.createElement('i');i.textContent=P.dead?'−20,000':'게임 골라 도전';P.el.appendChild(i);P.el.className='chip'+(P.dead?' dead':' open');}
 function wpos(P){return new THREE.Vector3(bg.position.x+P.p[0]*BS,P.p[1]*BS,bg.position.z+P.p[2]*BS);}
-function hud(){$('hpf').style.width=hp+'%';$('ht').textContent=hp;var s=Math.floor(clock);$('hh').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
-function hit(P,mine){if(phase!=='play'||over||mgOn||P.dead)return;if(mine){if(stunT>0){sfx('click');return;}if(whS===2){stunT=2.5;sfx('ouch');tech('호루라기 소리에 얼어붙었다! 잠깐 멈춤','foe');shake=0.4;PARTS.forEach(chipText);return;}
-if(P.g<=0){if(!needOK())return;openMG(P);return;}taps++;}
-if(P.g<=0)return;P.g--;tone(mine?520+P.g*30:380,0,0.06,'square',0.05);P.flash=0.18;if(mine)team[0].amp=1;if(P.g<=0){sfx('catch');tech(P.name+' 방어막이 깨졌다! '+P.game+'(으)로 끝내자','best');shake=0.25;}chipText(P);}
-function breakPart(P){if(CO){if(!P.dead){var u={};u['dead/'+P.k]=myId;u['by/'+myId]=true;SP.ref.child('state').update(u).catch(coErr);}return;}breakNow(P);}
-/* (2026-12-15) 팀원 모두가 각자 한 부위 이상 격파해야 보스를 깸.
-   state/by/{uid}=true: 한 부위라도 격파한 사람. 아직 격파 못 한 친구(접속 중)가 있으면 이미 격파한 사람은 미니게임을 열 수 없음.
-   다섯 부위를 다 격파했는데 격파 못 한 친구가 남으면(팀이 6명일 때 등) 선생님이 그 수만큼 부위를 회복함(state/rev 번호가 바뀜). */
-function notYet(){if(!CO||SP.o('boss'))return [];var by=ST.by||{};return mateIds().filter(function(id){return !by[id];});}
-function needOK(){return true;}
-function bossCheck(){if(!CO||over||phase!=='play')return;var alive=PARTS.filter(function(P){return !P.dead;}).length;if(alive)return;var ny=notYet();if(!ny.length){setTimeout(victory,1400);return;}
-var ids=mateIds();if(ids[0]!==myId)return;var u={},k=Math.min(ny.length,PARTS.length);for(var i=0;i<k;i++)u['dead/'+PARTS[i].k]=null;u.rev=(ST.rev||0)+1;SP.ref.child('state').update(u).catch(coErr);}
-function revive(P){P.dead=false;P.g=GUARD;hp=Math.min(100,hp+20);(P.gray||[]).forEach(function(q){q[0].material=q[1];});P.gray=[];(P.marks||[]).forEach(function(m){boss.remove(m);});P.marks=[];chipText(P);hud();}
-function breakNow(P){P.dead=true;hp=Math.max(0,hp-20);chipText(P);hud();sfx('win');shake=0.6;banner(P.name+' 격파!',1300);tech(['으윽, 내 손목이!','이럴 수가… 제법이군!','크헉! 방심했다!','다, 다리에 힘이…','아직 안 끝났다!'][Math.floor(Math.random()*5)],'foe');
-var grp=P.k==='lh'?BU.armsP[1]:P.k==='rh'?BU.armsP[0]:P.k==='ll'?BU.legs[1]:P.k==='rl'?BU.legs[0]:null;P.gray=[];P.marks=[];if(grp){grp.traverse(function(m){if(m.material&&m.material.color&&m.material.gradientMap){P.gray.push([m,m.material]);m.material=TM('#9aa1ad');}});}else{var bd=add(boss,box(0.34,0.08,0.02),'#fbf3e2',0,1.45,0.2);bd.rotation.z=0.7;var bd2=add(boss,box(0.34,0.08,0.02),'#fbf3e2',0,1.45,0.2);bd2.rotation.z=-0.7;P.marks=[bd,bd2];}
-if(hp<=0){if(CO)bossCheck();else setTimeout(victory,1400);}}
-function victory(){if(over)return;if(CO){if(!ST.doneAt)SP.ref.child('state/doneAt').set(SEN.TS).catch(coErr);SP.clear().catch(coErr);}over=true;winT=0.001;PARTS.forEach(function(P){P.el.style.display='none';});sfx('win');confetti(120);banner('수행평가 통과!',2600);tech('"…좋다. 너희는 통과다. 조심해서 집에 가라."','best');
-setTimeout(function(){var s=Math.floor(clock),st=fails===0?3:fails<=2?2:1;showCard('win','학교 탈출 성공!','체육 선생님의 마지막 수행평가를 통과했습니다.\n걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 미니게임 실패 '+fails+'번 · 터치 '+taps+'번\n\n교문이 열렸습니다. '+(CO?'우리 팀 모두 집에 갈 수 있습니다!\n\n선생님의 안내를 기다려 주세요.':'모둠 모두 집에 갈 수 있습니다!'),CO?[['확인',null,1]]:[['다시 하기',function(){location.reload();}],['확인',null,1]],st);},7000);}
+
+/* ---------- 체력 계산 ---------- */
+var myTaps=0,sentTaps=0,trialW=1;
+function sumOf(o,mine){var s=0;o=o||{};for(var k in o){if(k===myId&&mine!==undefined)continue;var v=+o[k];if(v>0)s+=v;}if(mine!==undefined)s+=mine;return s;}
+function chestNet(){return sumOf(ST.taps,myTaps)-HEAL_TAPS*sumOf(ST.fails);}
+function chestLeft(){return Math.max(0,CHEST_N-chestNet());}
+function deadN(){return PARTS.filter(function(P){return P.dead;}).length;}
+function hpNow(){return Math.max(0,MAXHP-TAP_DMG*Math.max(0,Math.min(CHEST_N,chestNet()))-PART_DMG*deadN());}
+function hud(){var h=hpNow();$('hpf').style.width=(h/MAXHP*100)+'%';$('ht').textContent=fmt(h);var s=Math.floor(clock);$('hh').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;
+var c=CHEST.el;if(c){var left=chestLeft();c.textContent='';c.appendChild(document.createTextNode(left>0?'가슴 터치!':'가슴 완료'));var i=document.createElement('i');i.textContent=left>0?'팀 남은 '+fmt(left)+'번 · 나 '+fmt(myTaps/tapW())+'번':'가슴은 50% 다 깎음';c.appendChild(i);c.className='chip chest'+(left>0?'':' dead')+(stunT>0||banLeft()>0?' stun':'');}
+var r=h/MAXHP;while(hpMark>0&&TAUNT.hp.length&&r<=hpMarkNext()){var m=hpMarkNext();hpMark=m;var line=TAUNT.hp.filter(function(q){return q[0]===m;})[0];if(line&&phase==='play'&&!over)taunt('hp',line[1]);}}
+function hpMarkNext(){var a=TAUNT.hp.filter(function(q){return q[0]<hpMark;});return a.length?a[0][0]:-1;}
+function tapW(){return isTest()?10:CO?1:trialW;}
+
+/* ---------- 가슴 터치 + 자동 터치(매크로) 막기 ---------- */
+var tapLog=[],flushT=0,bLog=[];
+function banLeft(){var now=CO&&window.SEN?SEN.now():Date.now();return Math.max(0,banUntil-now);}
+function macro(e){var now=performance.now(),x=e&&typeof e.clientX==='number'?Math.round(e.clientX):-1,y=e&&typeof e.clientY==='number'?Math.round(e.clientY):-1,tr=!(e&&e.isTrusted===false);
+tapLog.push([now,x,y,tr]);if(tapLog.length>60)tapLog.shift();
+var n1=0,i;for(i=tapLog.length-1;i>=0&&now-tapLog[i][0]<=1000;i--)n1++;
+if(n1>=20)return '1초에 '+n1+'번(사람 손으로는 어려운 속도)';
+var un=0;for(i=0;i<tapLog.length;i++)if(!tapLog[i][3])un++;if(un>=5)return '프로그램이 만든 터치';
+if(tapLog.length>=31){var iv=[],j;for(j=tapLog.length-30;j<tapLog.length;j++)iv.push(tapLog[j][0]-tapLog[j-1][0]);var mean=iv.reduce(function(a,b){return a+b;},0)/iv.length,sd=Math.sqrt(iv.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/iv.length);
+if(mean<160&&sd/mean<0.05)return '터치 간격이 기계처럼 똑같음';}
+if(tapLog.length>=40&&x>=0){var same=true,mm=0;for(j=tapLog.length-40;j<tapLog.length;j++){if(Math.abs(tapLog[j][1]-x)>1||Math.abs(tapLog[j][2]-y)>1){same=false;break;}}
+if(same){mm=(tapLog[tapLog.length-1][0]-tapLog[tapLog.length-40][0])/39;if(mm<120)return '같은 자리만 아주 빠르게 반복';}}
+return '';}
+function doBan(why){var ms=isTest()?15000:60000,now=CO?SEN.now():Date.now();banUntil=now+ms;
+/* 최근 2초 동안 센 터치는 빼기 */
+var cut=0,t0=performance.now();bLog=bLog.filter(function(q){if(t0-q[0]<=2000){cut+=q[1];return false;}return true;});myTaps=Math.max(0,myTaps-cut);tapLog=[];
+if(CO){SP.ref.child('state/ban/'+myId).set(banUntil).catch(function(){});flush(true);}
+sfx('ouch');shake=0.5;taunt('ban');showBan(why,cut);hud();}
+function showBan(why,cut){var b=$('ban');b.style.display='flex';b.querySelector('h2').textContent=isTest()?'⛔ 15초 동안 정지! (테스트 모드)':'⛔ 1분 동안 정지!';$('banw').textContent=(why?'이유: '+why+'\n':'')+(cut?'방금 센 가슴 터치 '+Math.round(cut/tapW())+'번은 빼요.\n':'')+'사람 손으로 직접 눌러 주세요!';}
+function chestTap(e){if(phase!=='play'||over||!stReady)return;if(banLeft()>0)return;
+if(stunT>0){sfx('click');return;}
+if(whS===2){stunT=2.5;sfx('ouch');tech('호루라기 소리에 얼어붙었다! 2.5초 멈춤','foe');shake=0.4;hud();return;}
+var why=macro(e);if(why){doBan(why);return;}
+if(chestLeft()<=0){if(tauntT<=0)taunt('chestFull');else toast('가슴은 다 깎았어요! 이제 부위를 공격하세요');return;}
+var w=Math.min(tapW(),chestLeft());myTaps+=w;taps++;bLog.push([performance.now(),w]);if(bLog.length>80)bLog.shift();idleT=0;
+tone(500+Math.random()*120,0,0.05,'square',0.045);CHEST.flash=0.12;if(team[0])team[0].amp=1;dmgPop('−'+fmt(w*TAP_DMG));
+var now=performance.now();if(now-lastBall>140&&team[0]){lastBall=now;throwBall(team[0]);}
+if(tauntT<=0&&Math.random()<0.06)taunt('tap');
+if(chestLeft()<=0){flush(true);sfx('catch');banner('가슴 50% 돌파!',1400);taunt('chestFull');}
+hud();checkWin();}
+function flush(force){if(!CO||myTaps===sentTaps)return;if(!force&&flushT>0)return;flushT=0.7;sentTaps=myTaps;SP.ref.child('state/taps/'+myId).set(myTaps).catch(coErr);}
+function dmgPop(s){var e=document.createElement('b');e.className='dmg';e.textContent=s;var c=CHEST.el;e.style.left=(parseFloat(c.style.left)||VW()/2)+(Math.random()*60-30)+'px';e.style.top=(parseFloat(c.style.top)||VH()/2)-30+'px';$('fx').appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},700);}
+var ballG=new THREE.SphereGeometry(0.16,10,8);
+function throwBall(o){if(balls.length>14)return;var bm=new THREE.Mesh(ballG,M(['#ffd34d','#ff9fb2','#ffffff'][Math.floor(Math.random()*3)]));scene.add(bm);balls.push({m:bm,a:o.pos.clone().setY(1),b:wpos(CHEST),k:0});o.amp=1;}
+
+/* ---------- 부위: 스포츠 게임 5개 중 하나 고르기 ---------- */
+function hh(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;return h>>>0;}
+function shuf(a,seed){var b=a.slice(),s=seed>>>0;for(var i=b.length-1;i>0;i--){s=Math.imul(s^(s>>>15),2246822519)>>>0;var j=s%(i+1),x=b[i];b[i]=b[j];b[j]=x;}return b;}
+/* 우리 팀이 문 앞에서 이미 한 게임(복도 state/played)은 되도록 빼고, 부위마다 5개. 팀원은 모두 같은 5개를 봄 */
+function partGames(P){var pool=(SE.DOOR_POOL||[]).filter(function(g){return SE.index(g)>=0;}),seed=hh((CO?SP.sid+'|'+SP.team:'try')+'|boss');
+var A=shuf(pool.filter(function(g){return !PLAYED[g];}),seed),B=shuf(pool.filter(function(g){return PLAYED[g];}),seed+7),out=[],j;
+if(A.length>=5){for(j=0;j<5;j++)out.push(A[(P.i*5+j)%A.length]);}
+else{out=A.slice();for(j=0;out.length<5&&j<B.length;j++)out.push(B[(P.i*2+j)%B.length]);}
+return out;}
+function gameInfo(g){var k=SE.index(g);return k<0?[g,g,'']:SE.GAMES[k];}
+function partTap(P){if(phase!=='play'||over)return;if(banLeft()>0)return;sfx('click');
+if(P.dead){toast(P.name+'은(는) 이미 격파했어요'+(PK[P.k]&&ST.dead&&ST.dead[P.k]&&ST.dead[P.k]!==myId?' ('+nameOf(ST.dead[P.k])+')':''));return;}
+var gs=partGames(P),btns=gs.map(function(g,i){var gi=gameInfo(g);return [gi[1]+' · '+gi[2],function(){goGame(P,g);},i===0];});
+if(!CO||isTest()){btns.push([(CO?'(테스트) ':'(체험판) ')+'이겼다고 치기',function(){partWin(P,gs[0]);}]);btns.push([(CO?'(테스트) ':'(체험판) ')+'졌다고 치기',function(){partFail(P,gs[0]);}]);}
+btns.push(['아직 안 하기']);
+showCard('lock',P.name+' 공략 · 게임 고르기','하나를 골라 이기면 '+P.name+' 격파! (선생님 HP −20,000)\n지면 선생님 HP +5,000 회복 (가슴 50번이 늘어나요).\n\n'+(CO?'친구가 같은 부위를 먼저 깨도 내 게임은 계속돼요. 게임 화면 왼쪽 위 버튼으로 언제든 보스전으로 돌아올 수 있어요.':'(체험판) 실제 수업에서는 고른 게임 화면으로 이동합니다.'),btns);}
+function goGame(P,g){if(!CO){toast('(체험판) 실제 수업에서는 '+gameInfo(g)[1]+' 화면으로 이동해요');return;}
+flush(true);sset('se_door',null);sset('se_boss',JSON.stringify({part:P.k,game:g}));sfx('join');
+var fd=document.createElement('div');fd.style.cssText='position:fixed;inset:0;background:#171c36;z-index:60;opacity:0;transition:opacity .35s';document.body.appendChild(fd);void fd.offsetWidth;fd.style.opacity=1;
+setTimeout(function(){location.replace('../'+g+'/');},360);}
+/* 이기면/지면 기록 (스포츠 게임 화면에서는 door.js 가 같은 곳에 씀. 여기는 체험판·테스트 버튼용) */
+function partWin(P,g){if(!CO){ST.dead=ST.dead||{};ST.dead[P.k]=myId;ST.ev={k:'win',by:myId,p:P.k,g:g,at:Date.now()};applyBoss();return;}
+var u={};if(!(ST.dead&&ST.dead[P.k]))u['dead/'+P.k]=myId;u['by/'+myId]=true;u.ev={k:'win',by:myId,p:P.k,g:g,at:SEN.TS};SP.ref.child('state').update(u).catch(coErr);}
+function partFail(P,g){fails++;if(!CO){ST.fails=ST.fails||{};ST.fails[myId]=(ST.fails[myId]||0)+1;ST.ev={k:'fail',by:myId,p:P.k,g:g,at:Date.now()};applyBoss();return;}
+var u={};u['fails/'+myId]=((ST.fails&&ST.fails[myId])||0)+1;u.ev={k:'fail',by:myId,p:P.k,g:g,at:SEN.TS};SP.ref.child('state').update(u).catch(coErr);}
+
+/* ---------- 팀 상태를 화면에 반영 ---------- */
+function applyBoss(){var D=ST.dead||{};
+PARTS.forEach(function(P){if(D[P.k]&&!P.dead){breakNow(P);if(phase==='play')toast((D[P.k]===myId?'내가':nameOf(D[P.k])+'(이)가')+' '+P.name+' 격파! 선생님 HP −20,000');}else if(!D[P.k]&&P.dead)revive(P);});
+var ev=ST.ev||null,ek=ev?String(ev.at)+'|'+ev.by+'|'+ev.k:'';
+if(evSeen===null)evSeen=ek;else if(ek&&ek!==evSeen){evSeen=ek;if(ev.k==='fail'&&phase==='play'){var P=PK[ev.p],gi=gameInfo(ev.g);sfx('ouch');banner('선생님 회복!',1200);taunt('fail');toast((ev.by===myId?'내가':nameOf(ev.by)+'(이)가')+' '+(P?P.name+' ':'')+gi[1]+'에서 졌어요. 선생님 HP +5,000 (가슴 50번 늘어남)');}}
+var bn=(ST.ban&&+ST.ban[myId])||0;if(bn>banUntil){banUntil=bn;if(banLeft()>0)showBan('',0);}
+hud();checkWin();}
+function revive(P){P.dead=false;(P.gray||[]).forEach(function(q){q[0].material=q[1];});P.gray=[];(P.marks||[]).forEach(function(m){boss.remove(m);});P.marks=[];chipText(P);hud();}
+function breakNow(P){P.dead=true;chipText(P);sfx('win');shake=0.6;if(phase==='play'){banner(P.name+' 격파!',1300);tech(pickT(['으윽, 내 손목이!','이럴 수가… 제법이군!','크헉! 방심했다!','다, 다리에 힘이…','아직 안 끝났다!']),'foe');}
+var grp=P.k==='lh'?BU.armsP[1]:P.k==='rh'?BU.armsP[0]:P.k==='ll'?BU.legs[1]:P.k==='rl'?BU.legs[0]:null;P.gray=[];P.marks=[];if(grp){grp.traverse(function(m){if(m.material&&m.material.color&&m.material.gradientMap){P.gray.push([m,m.material]);m.material=TM('#9aa1ad');}});}else{var bd=add(boss,box(0.34,0.08,0.02),'#fbf3e2',0,P.p[1],0.2);bd.rotation.z=0.7;var bd2=add(boss,box(0.34,0.08,0.02),'#fbf3e2',0,P.p[1],0.2);bd2.rotation.z=-0.7;P.marks=[bd,bd2];}
+hud();}
+function checkWin(){if(over||phase!=='play')return;if(hpNow()<=0){flush(true);setTimeout(function(){if(hpNow()<=0)victory();},900);}}
+function victory(){if(over)return;if(CO){if(!ST.doneAt)SP.ref.child('state/doneAt').set(SEN.TS).catch(coErr);SP.clear().catch(coErr);}over=true;winT=0.001;PARTS.concat([CHEST]).forEach(function(P){P.el.style.display='none';});sfx('win');confetti(120);banner('수행평가 통과!',2600);tech('"…좋다. 너희는 통과다. 조심해서 집에 가라."','best',5);
+setTimeout(function(){var s=Math.floor(clock);showCard('win','학교 탈출 성공!','체육 선생님의 마지막 수행평가를 통과했습니다.\n걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 내가 누른 가슴 '+fmt(myTaps/tapW())+'번\n\n교문이 열렸습니다. '+(CO?'우리 팀 모두 집에 갈 수 있습니다!\n\n선생님의 안내를 기다려 주세요.':'모둠 모두 집에 갈 수 있습니다!'),CO?[['확인',null,1]]:[['다시 하기',function(){location.reload();}],['확인',null,1]],3);},7000);}
 $('snd').onclick=function(){muted=!muted;$('snd').textContent=muted?'소리 끔':'소리 켬';sfx('click');};
 $('rot').onclick=function(){ROT=!ROT;document.body.className=ROT?'rot':'';fit();sfx('click');};
+function startPlay(){try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}phase='play';PARTS.concat([CHEST]).forEach(function(P){P.el.style.display='block';});PARTS.forEach(chipText);applyBoss();hud();
+var back=null;try{back=JSON.parse(sget('se_bossback')||'null');}catch(e){}sset('se_bossback',null);
+if(back&&PK[back.part]){if(back.res==='win')toast(PK[back.part].name+' 공략 성공! 보스전으로 돌아왔어요');else if(back.res==='lose')taunt('fail','돌아왔구나? 이것밖에 못하나?');else toast('보스전으로 돌아왔어요');}
+else banner('최종 수행평가 시작!',1400);}
 $('go').onclick=function(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
 if(CO&&!coOK())return;
 if(!CO&&joined.length<4){sfx('click');toast('모둠원이 모두 교문 앞에 모여야 도전할 수 있어요 ('+joined.length+'/4)');return;}
 sfx('join');$('title').style.display='none';$('top').style.display='flex';hud();phase='ready';
-showCard('info','체육 선생님','"여기까지 온 걸 칭찬해 주마. 하지만 교문은 못 지나간다!"\n\n· 선생님 몸의 다섯 부위를 눌러 방어막(●)을 깨세요. 친구들도 함께 공격합니다.\n· 방어막이 깨진 부위를 누르면 미니게임이 열립니다. 이기면 그 부위를 격파합니다.\n· 호루라기를 부는 동안 누르면 잠깐 얼어붙습니다. 빨간 경고가 뜨면 손을 떼세요.\n· 다섯 부위를 모두 격파하면 탈출!'+(CO?'\n· 팀 친구가 격파한 부위는 우리 팀 모두에게 격파됩니다.\n· 팀원 모두가 각자 한 부위 이상 격파해야 이깁니다! 이미 격파한 친구도 다시 미니게임에 도전할 수 있어요.\n· 미니게임은 오른쪽 위 "나가기"로 언제든 그만둘 수 있어요.\n· 부위를 다 격파했는데 못 한 친구가 남으면 선생님이 부위를 회복합니다.':''),[['도전!',function(){try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}phase='play';banner('최종 수행평가 시작!',1400);PARTS.forEach(function(P){P.el.style.display='block';chipText(P);});var m=HASH.match(/mg(\d)/);if(m){var P=PARTS[+m[1]-1];P.g=0;chipText(P);openMG(P);}applyBoss();},1]]);};
-$('mgx').onclick=function(){if(MG)closeMG(true);};
+if(CO&&sget('se_bintro')){startPlay();return;}if(CO)sset('se_bintro','1');
+showCard('info','체육 선생님','"여기까지 온 걸 칭찬해 주마. 하지만 교문은 못 지나간다! 내 체력은 200,000이다!"\n\n· 선생님 가슴을 마구 누르세요! 한 번에 100씩 깎여요. 팀 친구들이 누른 횟수도 모두 합쳐집니다. (가슴으로는 50%까지, 팀 합계 1,000번)\n· 나머지 50%는 배·왼손·오른손·왼다리·오른다리! 부위를 누르면 스포츠 게임 5개가 나와요. 하나를 골라 이기면 그 부위 격파(10%).\n· 부위 게임에 지면 선생님이 5,000 회복해요. (가슴을 50번 더 눌러야 해요)\n· 가슴과 부위는 처음부터 동시에 공격할 수 있어요. 역할을 나눠 보세요!\n· 호루라기를 부는 동안 가슴을 누르면 잠깐 얼어붙어요. 빨간 경고가 뜨면 손을 떼세요.\n· 자동 터치 프로그램을 쓰면 들켜서 1분 동안 정지돼요!'+(isTest()?'\n\n(테스트 모드) 가슴 한 번 = 10번, 정지 15초, 게임 고르기 카드에 "바로 이기기/지기" 버튼':''),[['도전!',startPlay,1]]);};
+$('banok').onclick=function(){if(banLeft()<=0)$('ban').style.display='none';};
 if(CO){(function(){var seenEsc=null;SEN.ref('sessions/'+SP.sid+'/teams').on('value',function(q){var T=q.val()||{},now={};for(var t in T){if(T[t]&&T[t].cleared&&T[t].cleared.boss&&String(t)!==String(SP.team))now[t]=1;}if(seenEsc===null){seenEsc=now;return;}for(var t2 in now){if(!seenEsc[t2]){seenEsc[t2]=1;var nm=(SE.TEAMS[t2]&&SE.TEAMS[t2].n)||(t2+'팀');if(!over){banner(nm+'이 학교를 탈출했어요!',2600);toast(nm+'이 학교를 탈출했어요! 우리 팀도 끝까지 힘내요!');sfx('join');}}}},function(){});})();
-if(SP.onTest)SP.onTest(function(){coParty();});
-SP.ref.child('state').on('value',function(q){ST=q.val()||{};coParty();applyBoss();if(ST.go&&!begun&&phase==='lobby'){begun=true;$('go').onclick();}},coErr);SP.onChange(coParty);coParty();}
-/* ---------- 미니게임 ---------- */
-var mgc=$('mgc'),G2=mgc.getContext('2d'),MG=null,MW=360,MH=520,mgKeys={},mgPX=MW/2;
-function mgXY(e){return [e.offsetX*MW/mgc.clientWidth,e.offsetY*MH/mgc.clientHeight];}
-mgc.addEventListener('pointerdown',function(e){e.preventDefault();var q=mgXY(e);mgPX=q[0];if(MG&&!MG.end&&MG.tap)MG.tap(q[0],q[1]);try{mgc.setPointerCapture(e.pointerId);}catch(x){}});
-mgc.addEventListener('pointermove',function(e){var q=mgXY(e);mgPX=q[0];});
-window.addEventListener('keydown',function(e){mgKeys[e.key]=1;if(!mgOn||!MG||MG.end||e.repeat)return;var k=e.key.toLowerCase();if(e.key===' '||k==='v'||k==='ㅍ'){e.preventDefault();if(MG.tap)MG.tap(mgPX,MH-60,true);}if(MG.key)MG.key(k);});window.addEventListener('keyup',function(e){mgKeys[e.key]=0;});
-function kx(dt,sp){if(mgKeys.ArrowLeft||mgKeys.a)mgPX=Math.max(20,mgPX-sp*dt);if(mgKeys.ArrowRight||mgKeys.d)mgPX=Math.min(MW-20,mgPX+sp*dt);}
-function txt(s,x,y,size,col,al){G2.fillStyle=col||'#2f2745';G2.font=(size||18)+'px '+FONT;G2.textAlign=al||'center';G2.textBaseline='middle';G2.fillText(s,x,y);}
-function circ(x,y,r,c,st){G2.fillStyle=c;G2.beginPath();G2.arc(x,y,r,0,7);G2.fill();if(st!==false){G2.strokeStyle='#2f2745';G2.lineWidth=3;G2.stroke();}}
-function rrect(x,y,w,h,r,c){G2.fillStyle=c;G2.beginPath();G2.moveTo(x+r,y);G2.arcTo(x+w,y,x+w,y+h,r);G2.arcTo(x+w,y+h,x,y+h,r);G2.arcTo(x,y+h,x,y,r);G2.arcTo(x,y,x+w,y,r);G2.closePath();G2.fill();G2.strokeStyle='#2f2745';G2.lineWidth=3;G2.stroke();}
-function mgEnd(win,msg){if(MG.end)return;MG.end=true;MG.win=win;MG.msg=msg||(win?'성공!':'실패…');MG.et=1.5;sfx(win?'catch':'ouch');}
-function mgDone(s){var n=$('mgn');n.innerHTML='';n.appendChild(document.createTextNode(s+' 이 게임은 끝났어요 '));var b=document.createElement('button');b.className='btn xs';b.type='button';b.textContent='나가기';b.onclick=function(){if(MG)closeMG(true);};n.appendChild(b);n.style.display='block';sfx('join');}
-function openMG(P){mgOn=true;$('mg').style.display='flex';$('mgn').style.display='none';$('mgt').textContent=P.name+' 공략 · '+P.game;mgPX=MW/2;MG=MAKE[P.k]();MG.P=P;$('mgh').textContent=MG.help;sfx('join');if(AUTO)setTimeout(function(){if(MG&&!MG.end)mgEnd(true);},1200);}
-function closeMG(quit){var P=MG.P,w=MG.win;if(quit&&MG.end)quit=false;MG=null;mgOn=false;$('mg').style.display='none';$('mgn').style.display='none';if(P.dead)return;if(quit){P.g=5;chipText(P);tech('"벌써 포기하나?" 방어막이 절반 돌아왔다','foe');return;}if(w)breakPart(P);else{fails++;P.g=5;chipText(P);tech('"하하하! 그 정도로는 안 된다!" 방어막이 절반 돌아왔다','foe');}}
-var QZ=[['오래달리기로 기르는 체력 요소는?','심폐지구력','순발력','유연성'],['농구에서 공을 들고 세 걸음 넘게 걷는 반칙은?','트래블링','오프사이드','핸드볼'],['배구에서 한 팀이 공을 넘기기 전까지 칠 수 있는 횟수는?','3번','2번','5번'],['근대 올림픽 제1회 대회가 열린 도시는?','아테네','파리','서울'],['지방 1g이 내는 에너지는?','9kcal','4kcal','1kcal'],['뼈와 이를 튼튼하게 하는 영양소는?','칼슘','비타민 C','지방'],['운동 전에 준비 운동을 하는 가장 큰 이유는?','다치지 않으려고','땀을 빼려고','시간을 채우려고'],['스쿼트에서 가장 많이 쓰는 근육은?','넙다리네갈래근','위팔두갈래근','배곧은근'],['1988년 하계 올림픽이 열린 도시는?','서울','도쿄','베이징'],['컬링에서 얼음을 닦으면 스톤은?','더 멀리 간다','바로 멈춘다','뒤로 간다']];
-var MAKE={
-lh:function(){var m={help:'손가락(또는 방향키)으로 아래 라켓을 움직이세요. 먼저 3점!',bx:180,by:260,vx:120,vy:200,px:180,fx:180,me:0,foe:0,sv:1,
-upd:function(dt){kx(dt,330);m.px+=(Math.max(38,Math.min(MW-38,mgPX))-m.px)*Math.min(1,dt*18);if(m.sv>0){m.sv-=dt;return;}m.bx+=m.vx*dt;m.by+=m.vy*dt;if(m.bx<10){m.bx=10;m.vx=Math.abs(m.vx);}if(m.bx>MW-10){m.bx=MW-10;m.vx=-Math.abs(m.vx);}
-var fs=118+m.me*16;m.fx+=Math.max(-fs*dt,Math.min(fs*dt,m.bx-m.fx));m.fx=Math.max(44,Math.min(MW-44,m.fx));
-if(m.vy>0&&m.by>452&&m.by<472&&Math.abs(m.bx-m.px)<46){m.vy=-Math.abs(m.vy)*1.05;m.vx=(m.bx-m.px)*6.5;tone(700,0,0.05,'square',0.05);}
-if(m.vy<0&&m.by<68&&m.by>48&&Math.abs(m.bx-m.fx)<44){m.vy=Math.abs(m.vy)*1.04;m.vx+=(m.bx-m.fx)*3;tone(500,0,0.05,'square',0.05);}
-if(m.by>MH+10){m.foe++;m.reset(-1);}if(m.by<-10){m.me++;m.reset(1);}if(m.me>=3)mgEnd(true,'핑퐁 승리!');else if(m.foe>=3)mgEnd(false,'선생님 손이 더 빨랐다…');},
-reset:function(d){m.bx=180;m.by=260;m.vx=(Math.random()*2-1)*110;m.vy=d>0?-200:200;m.sv=0.7;},
-draw:function(){G2.fillStyle='#3f9a78';G2.fillRect(0,0,MW,MH);G2.strokeStyle='#fff';G2.lineWidth=3;G2.strokeRect(8,8,MW-16,MH-16);G2.beginPath();G2.moveTo(8,MH/2);G2.lineTo(MW-8,MH/2);G2.stroke();
-rrect(m.fx-42,44,84,16,8,'#dba577');txt('선생님 손',m.fx,30,13,'#fff');rrect(m.px-44,460,88,16,8,'#f2b632');circ(m.bx,m.by,9,'#fff');txt(m.foe+'',MW/2,MH/2-34,40,'rgba(255,255,255,.75)');txt(m.me+'',MW/2,MH/2+36,40,'rgba(255,255,255,.75)');}};return m;},
-rh:function(){var m={help:'좌우로 움직여 공을 피하세요. 공이 가까이 올 때 화면을 누르면(V) 잡아서 되던집니다. 3번 맞히면 승리!',px:180,hx:180,hd:1,bs:[],tt:1,life:3,hits:0,inv:0,my:null,
-upd:function(dt){kx(dt,300);m.px+=(Math.max(24,Math.min(MW-24,mgPX))-m.px)*Math.min(1,dt*14);m.hx+=m.hd*(110+m.hits*30)*dt;if(m.hx<50){m.hx=50;m.hd=1;}if(m.hx>MW-50){m.hx=MW-50;m.hd=-1;}if(m.inv>0)m.inv-=dt;
-m.tt-=dt;if(m.tt<=0){m.tt=Math.max(0.55,1.05-m.hits*0.12);var dx=m.px-m.hx+(Math.random()*2-1)*50,dy=380,l=Math.hypot(dx,dy),sp=230+m.hits*25;m.bs.push({x:m.hx,y:80,vx:dx/l*sp,vy:dy/l*sp});tone(340,0,0.06,'sine',0.05);}
-m.bs.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;if(!b.dead&&m.inv<=0&&Math.hypot(b.x-m.px,b.y-450)<26){b.dead=true;m.life--;m.inv=1;sfx('ouch');if(m.life<=0)mgEnd(false,'공에 세 번 맞았다…');}});m.bs=m.bs.filter(function(b){return !b.dead&&b.y<MH+20;});
-if(m.my){m.my.y-=420*dt;if(m.my.y<86){if(Math.abs(m.my.x-m.hx)<46){m.hits++;sfx('hit');if(m.hits>=3)mgEnd(true,'선생님 손 명중 3번!');}m.my=null;}}},
-tap:function(){if(m.my)return;var best=null,bd=74;m.bs.forEach(function(b){var d=Math.hypot(b.x-m.px,b.y-450);if(d<bd){bd=d;best=b;}});if(best){best.dead=true;m.my={x:m.px,y:430};sfx('catch');}},
-draw:function(){G2.fillStyle='#cfa166';G2.fillRect(0,0,MW,MH);G2.strokeStyle='#fff';G2.lineWidth=3;G2.beginPath();G2.moveTo(0,250);G2.lineTo(MW,250);G2.stroke();rrect(m.hx-40,50,80,34,14,'#dba577');txt('선생님 손',m.hx,36,13);
-m.bs.forEach(function(b){circ(b.x,b.y,12,'#ff9fb2');});if(m.my)circ(m.my.x,m.my.y,12,'#ffd34d');G2.globalAlpha=m.inv>0&&Math.floor(m.inv*10)%2?0.4:1;circ(m.px,450,20,'#fbf3e2');circ(m.px-7,446,2.5,'#2f2745',false);circ(m.px+7,446,2.5,'#2f2745',false);G2.globalAlpha=1;
-G2.strokeStyle='rgba(47,39,69,.25)';G2.lineWidth=2;G2.beginPath();G2.arc(m.px,450,74,0,7);G2.stroke();txt('목숨 '+'♥♥♥'.slice(0,m.life),70,500,18,'#c0392b');txt('명중 '+m.hits+'/3',MW-70,500,18);}};return m;},
-bd:function(){var m={help:'① 화살표가 움직일 때 누르면 방향이 정해집니다. ② 힘 막대가 움직일 때 한 번 더 누르면 찹니다. 5번 중 3골!',st:0,ax:0,ad:1,pw:0,pd:1,n:0,goals:0,an:0,bx:180,by:430,tx:0,ty:0,kz:2,sv:false,res:'',
-upd:function(dt){if(m.st===0){m.ax+=m.ad*1.9*dt;if(m.ax>1){m.ax=1;m.ad=-1;}if(m.ax<-1){m.ax=-1;m.ad=1;}}else if(m.st===1){m.pw+=m.pd*1.7*dt;if(m.pw>1){m.pw=1;m.pd=-1;}if(m.pw<0){m.pw=0;m.pd=1;}}
-else if(m.st===2){m.an+=dt/0.55;var k=Math.min(1,m.an);m.bx=180+(m.tx-180)*k;m.by=430+(m.ty-430)*k;if(m.an>=1.6){m.n++;if(m.goals>=3)mgEnd(true,'승부차기 '+m.goals+'골!');else if(m.n-m.goals>=3)mgEnd(false,'선생님이 다 막아냈다…');else{m.st=0;m.an=0;m.bx=180;m.by=430;m.res='';m.pw=0;}}}},
-tap:function(){if(m.st===0){m.st=1;sfx('click');}else if(m.st===1){m.st=2;m.an=0;var zone=Math.max(0,Math.min(4,Math.round((m.ax+1)*2)));m.kz=Math.floor(Math.random()*5);var over=m.pw>0.9,weak=m.pw<0.25;m.sv=!over&&(m.kz===zone||(Math.abs(m.kz-zone)===1&&m.pw<0.5)||weak);m.tx=180+m.ax*120;m.ty=over?60:150-m.pw*40;
-if(over)m.res='공이 떴다!';else if(m.sv)m.res='막혔다!';else{m.res='골!';m.goals++;}sfx('throw');setTimeout(function(){if(m.res==='골!')sfx('catch');else sfx('ouch');},520);}},
-draw:function(){G2.fillStyle='#4f9a5c';G2.fillRect(0,0,MW,MH);G2.fillStyle='#fff';G2.fillRect(40,90,280,8);G2.fillRect(40,90,8,110);G2.fillRect(312,90,8,110);G2.strokeStyle='rgba(255,255,255,.5)';G2.lineWidth=1;for(var i=0;i<12;i++){G2.beginPath();G2.moveTo(48+i*24,98);G2.lineTo(48+i*24,200);G2.stroke();}
-var kxp=180+(m.st===2?(m.kz-2)*60*Math.min(1,m.an*1.4):0);rrect(kxp-26,120,52,74,14,'#c0392b');circ(kxp,112,17,'#dba577');txt('선생님',kxp,216,13,'#fff');
-if(m.st<2){G2.strokeStyle='#ffd34d';G2.lineWidth=5;G2.beginPath();G2.moveTo(180,420);G2.lineTo(180+m.ax*120,170);G2.stroke();circ(180+m.ax*120,170,9,'#ffd34d');}
-circ(m.bx,m.by,13,'#fff');rrect(60,470,240,20,10,'#fbf3e2');G2.fillStyle='#8be0a8';G2.fillRect(60+240*0.5,472,240*0.4,16);G2.fillStyle='#f3a39b';G2.fillRect(60+240*0.9,472,240*0.1-2,16);G2.fillStyle='#4c8fe6';G2.fillRect(60+240*m.pw-3,466,6,28);
-txt(m.st===0?'방향을 정하세요':m.st===1?'힘을 정하세요 (초록 칸)':m.res,180,300,24,'#fff');txt((m.n+1)+'번째 슛 · '+m.goals+'골',180,40,20,'#fff');}};return m;},
-ll:function(){var qs=QZ.slice().sort(function(){return Math.random()-0.5;}).slice(0,5),m={help:'체육 퀴즈 5문제 중 4문제를 맞히세요. 문제마다 8초!',i:0,ok:0,t:8,fb:0,cur:null,pick:-1,
-set:function(){var q=qs[m.i];m.cur={q:q[0],os:[[q[1],1],[q[2],0],[q[3],0]].sort(function(){return Math.random()-0.5;})};m.t=8;m.pick=-1;},
-upd:function(dt){if(!m.cur)m.set();if(m.fb>0){m.fb-=dt;if(m.fb<=0){m.i++;if(m.ok>=4)mgEnd(true,'퀴즈 통과! '+m.ok+'문제 정답');else if(m.i-m.ok>=2)mgEnd(false,'두 문제를 틀렸다…');else m.set();}return;}m.t-=dt;if(m.t<=0){m.pick=9;m.fb=1.1;sfx('ouch');}},
-tap:function(x,y,key){if(m.fb>0||key)return;for(var k=0;k<3;k++)if(y>250+k*84&&y<250+k*84+68&&x>30&&x<MW-30){m.pick=k;m.fb=1.1;if(m.cur.os[k][1]){m.ok++;sfx('catch');}else sfx('ouch');}},
-key:function(k){if(m.fb>0)return;var n='123'.indexOf(k);if(n>=0)m.tap(100,260+n*84);},
-draw:function(){G2.fillStyle='#fbf3e2';G2.fillRect(0,0,MW,MH);txt((m.i+1)+' / 5 · 정답 '+m.ok,180,34,18);rrect(30,60,300,12,6,'#e6dfd0');G2.fillStyle=m.t<3?'#e2574c':'#4c8fe6';G2.fillRect(32,62,296*Math.max(0,m.t/8),8);
-if(!m.cur)return;var words=m.cur.q.split(' '),line='',yy=120;G2.font='22px '+FONT;words.forEach(function(w){if(G2.measureText(line+w).width>290){txt(line,180,yy,22);yy+=32;line='';}line+=w+' ';});txt(line,180,yy,22);
-m.cur.os.forEach(function(o,k){var c='#fff';if(m.fb>0){if(o[1])c='#8be0a8';else if(m.pick===k)c='#f3a39b';}rrect(30,250+k*84,300,68,16,c);txt((k+1)+'. '+o[0],180,284+k*84,20);});}};return m;},
-rl:function(){var m={help:'줄이 발밑에 올 때 화면을 누르세요(V). 12번 넘으면 승리, 3번 걸리면 실패!',ph:-0.6,per:1.25,n:0,miss:0,jy:0,jv:0,done:false,
-upd:function(dt){var p0=m.ph;m.ph+=dt/m.per;if(m.jy>0||m.jv>0){m.jy+=m.jv*dt;m.jv-=900*dt;if(m.jy<=0){m.jy=0;m.jv=0;}}
-if(p0<1&&m.ph>=1){m.ph-=1;if(m.jy>16){m.n++;tone(880,0,0.06,'triangle',0.06);m.per=Math.max(0.72,m.per-0.045);if(m.n>=12)mgEnd(true,'줄넘기 12번 성공!');}else{m.miss++;sfx('ouch');m.per=Math.min(1.25,m.per+0.12);if(m.miss>=3)mgEnd(false,'줄에 세 번 걸렸다…');}}},
-tap:function(){if(m.jy<=0){m.jv=330;m.jy=0.1;tone(520,0,0.05,'sine',0.05);}},
-draw:function(){G2.fillStyle='#bfe3f5';G2.fillRect(0,0,MW,MH);G2.fillStyle='#d9b98a';G2.fillRect(0,400,MW,120);var a=m.ph*Math.PI*2,ry=Math.cos(a)*150,back=Math.sin(a)<0;
-function rope(){G2.strokeStyle='#e2574c';G2.lineWidth=5;G2.beginPath();G2.moveTo(50,250);G2.quadraticCurveTo(180,250+ry*1.9,310,250);G2.stroke();}
-if(back)rope();rrect(30,200,26,200,10,'#27335e');rrect(304,200,26,200,10,'#27335e');txt('선생님 다리',180,150,14);circ(180,360-m.jy,26,'#fbf3e2');circ(171,354-m.jy,3,'#2f2745',false);circ(189,354-m.jy,3,'#2f2745',false);G2.fillStyle='rgba(0,0,0,.18)';G2.beginPath();G2.ellipse(180,396,24-m.jy*0.08,6,0,0,7);G2.fill();if(!back)rope();
-txt(m.n+' / 12',180,60,34);txt('걸림 '+'✕✕✕'.slice(0,m.miss),180,96,18,'#c0392b');var near=m.ph>0.8;txt(near?'지금!':'',180,460,30,'#c0392b');}};return m;}};
-function mgTick(dt){if(!MG)return;if(MG.end){MG.et-=dt;MG.draw();G2.fillStyle='rgba(29,24,48,.6)';G2.fillRect(0,MH/2-50,MW,100);txt(MG.msg,MW/2,MH/2,30,MG.win?'#ffe08a':'#ffb3a8');if(MG.et<=0)closeMG();return;}MG.upd(dt);if(MG)MG.draw();}
-G2.setTransform(2,0,0,2,0,0);
-if(/dbg/.test(HASH))window.__boss={info:function(){return {co:CO,phase:phase,over:over,hp:hp,go:$('go').textContent,party:[].map.call($('party').children,function(d){return d.textContent;}),team:team.length,dead:PARTS.filter(function(P){return P.dead;}).map(function(P){return P.name;}),card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',toast:$('toast').textContent,mg:mgOn,need:$('need').textContent,by:CO?Object.keys(ST.by||{}).length:0,rev:CO?(ST.rev||0):0};},win:function(i){breakPart(PARTS[i]);},tap:function(i){var P=PARTS[i];if(P.dead)return false;P.g=0;chipText(P);hit(P,true);return mgOn;},open:function(i){var P=PARTS[i];P.g=0;chipText(P);openMG(P);},mgwin:function(){if(MG&&!MG.end)mgEnd(true);},press:function(i){var b=$('btns').children[i||0];if(b)b.click();return !!b;}};
-window.__dbg=function(){return hp+'|'+over+'|'+Math.floor(clock)+'|'+fails+'|'+PARTS.map(function(P){return P.dead?'X':P.g;}).join(',');};
+SEN.ref('sessions/'+SP.sid+'/spaces/T'+SP.team+'_corridor/state/played').on('value',function(q){PLAYED=q.val()||{};},function(){});
+if(SP.onTest)SP.onTest(function(){coParty();hud();});
+SP.ref.child('state').on('value',function(q){var prevOthers=sumOf(ST.taps,0);ST=q.val()||{};
+if(firstST){firstST=false;myTaps=Math.max(myTaps,+((ST.taps||{})[myId])||0);sentTaps=myTaps;stReady=true;}
+var d=sumOf(ST.taps,0)-prevOthers,ks=Object.keys(MC);if(d>0&&ks.length&&phase==='play'){for(var b=0;b<Math.min(3,Math.ceil(d/8));b++)throwBall(MC[ks[Math.floor(Math.random()*ks.length)]]);idleT=0;}
+coParty();applyBoss();if(ST.go&&!begun&&phase==='lobby'){begun=true;$('go').onclick();}},coErr);SP.onChange(coParty);coParty();}
+if(/dbg/.test(HASH))window.__boss={info:function(){return {co:CO,phase:phase,over:over,hp:hpNow(),chestLeft:chestLeft(),myTaps:myTaps,sent:sentTaps,go:$('go').textContent,party:[].map.call($('party').children,function(d){return d.textContent;}),team:team.length,dead:PARTS.filter(function(P){return P.dead;}).map(function(P){return P.name;}),card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,tech:$('tech').textContent,ban:banLeft(),banShown:$('ban').style.display};},
+tap:function(n,ev){for(var i=0;i<n;i++)chestTap(ev||{clientX:100+Math.random()*80,clientY:300+Math.random()*80,isTrusted:true});return this.info();},
+pick:function(i){partTap(PARTS[i]);return partGames(PARTS[i]);},games:function(i){return partGames(PARTS[i]);},win:function(i){partWin(PARTS[i],'test');},fail:function(i){partFail(PARTS[i],'test');},
+macro:function(){tapLog=[];var t0=performance.now();for(var i=0;i<31;i++)tapLog.push([t0-3100+i*100,50,50,true]);return macro({clientX:50,clientY:50,isTrusted:true});},flush:function(){flush(true);},noWhistle:function(){whS=0;whT=999;stunT=0;}};
+window.__dbg=function(){return hpNow()+'|'+over+'|'+Math.floor(clock)+'|'+chestLeft()+'|'+PARTS.map(function(P){return P.dead?'X':'o';}).join(',');};
 function norm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
 function step(o,dt,t,speed){var dx=o.target.x-o.pos.x,dz=o.target.z-o.pos.z,d=Math.sqrt(dx*dx+dz*dz),walking=d>0.08;
 if(walking){var st=Math.min(d,speed*dt);o.pos.x+=dx/d*st;o.pos.z+=dz/d*st;o.face+=norm(Math.atan2(dx,dz)-o.face)*Math.min(1,dt*7);o.wp=(o.wp||0)+st*5.2;}
@@ -467,27 +534,29 @@ var wg=Math.sin(w*2)*0.05*A+Math.sin(t*3+o.ph)*0.04*(1-A);u.ears.forEach(functio
 return walking;}
 
 var cp=new THREE.Vector3(0,6.2,13),cl=new THREE.Vector3(0,4.3,-6),tcp=new THREE.Vector3(),tcl=new THREE.Vector3(),t=0,last=performance.now(),pv=new THREE.Vector3();
-var ballG=new THREE.SphereGeometry(0.16,10,8);
-function sim(dt){clock+=dt;if(techT>0){techT-=dt;if(techT<=0)$('tech').style.opacity=0;}if(stunT>0){stunT-=dt;if(stunT<=0)PARTS.forEach(chipText);}
-whT-=dt;if(whS===0&&whT<=0){whS=1;whT=1.1;tech('선생님이 호루라기를 입에 문다… 손을 떼!','foe');tone(1200,0,0.1,'sine',0.05);}else if(whS===1&&whT<=0){whS=2;whT=1.5;tone(2100,0,1.3,'square',0.05);tone(2300,0.05,1.2,'square',0.03);banner('삐이이익!',1200);}else if(whS===2&&whT<=0){whS=0;whT=8+Math.random()*5;}
+function sim(dt){clock+=dt;if(stunT>0){stunT-=dt;if(stunT<=0)hud();}if(tauntT>0)tauntT-=dt;
+if(flushT>0)flushT-=dt;else flush();
+whT-=dt;if(whS===0&&whT<=0){whS=1;whT=1.1;tech('선생님이 호루라기를 입에 문다… 손을 떼!','foe');tone(1200,0,0.1,'sine',0.05);}else if(whS===1&&whT<=0){whS=2;whT=1.5;tone(2100,0,1.3,'square',0.05);tone(2300,0.05,1.2,'square',0.03);banner('삐이이익!',1200);}else if(whS===2&&whT<=0){whS=0;whT=9+Math.random()*6;}
 $('warn').style.boxShadow='inset 0 0 90px 30px rgba(239,106,94,'+(whS===2?0.55:whS===1?0.22:0)+')';
-fT-=dt;if(fT<=0){fT=0.55+Math.random()*0.5;var al=PARTS.filter(function(P){return !P.dead&&P.g>0;});if(al.length&&whS!==2){var P=al[Math.floor(Math.random()*al.length)],f=team[1+Math.floor(Math.random()*(team.length-1))];if(f){var bm=new THREE.Mesh(ballG,M(['#ffd34d','#ff9fb2','#ffffff'][Math.floor(Math.random()*3)]));scene.add(bm);balls.push({m:bm,a:f.pos.clone().setY(1),b:wpos(P),k:0,P:P});f.amp=1;}}}
-for(var i=balls.length-1;i>=0;i--){var b=balls[i];b.k+=dt/0.45;b.m.position.lerpVectors(b.a,b.b,Math.min(1,b.k));b.m.position.y+=Math.sin(Math.min(1,b.k)*Math.PI)*1.6;if(b.k>=1){scene.remove(b.m);balls.splice(i,1);hit(b.P,false);}}
-if(AUTO&&!mgOn){var al2=PARTS.filter(function(P){return !P.dead;});if(al2.length&&whS===0&&Math.random()<0.5)hit(al2[0],true);}
-if(Math.floor(clock)!==Math.floor(clock-dt))hud();}
+idleT+=dt;if(idleT>12&&chestLeft()>0){idleT=0;taunt('idle');}
+var bl=banLeft();if($('ban').style.display==='flex'){$('bant').textContent=bl>0?Math.ceil(bl/1000)+'초':'끝!';$('banok').style.display=bl>0?'none':'inline-block';}
+/* 체험판: 가짜 친구들이 가슴을 함께 누름 */
+if(!CO&&chestLeft()>0&&whS!==2){ST.taps=ST.taps||{};ST.taps.bots=(ST.taps.bots||0)+dt*14*trialW*(0.6+Math.random()*0.8);if(Math.random()<dt*6&&team.length>1)throwBall(team[1+Math.floor(Math.random()*(team.length-1))]);if(ST.taps.bots>CHEST_N)ST.taps.bots=CHEST_N;checkWin();}
+for(var i=balls.length-1;i>=0;i--){var b=balls[i];b.k+=dt/0.45;b.m.position.lerpVectors(b.a,b.b,Math.min(1,b.k));b.m.position.y+=Math.sin(Math.min(1,b.k)*Math.PI)*1.6;if(b.k>=1){scene.remove(b.m);balls.splice(i,1);CHEST.flash=0.1;}}
+if(Math.floor(clock*4)!==Math.floor((clock-dt)*4))hud();}
 function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
 if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
+if(techT>0){techT-=dt;if(techT<=0)$('tech').style.opacity=0;}
 if(phase==='lobby'&&!CO){lobbyT+=dt;FRIENDS.forEach(function(q,i){if(!q[3]&&lobbyT>q[2]){q[3]=true;joined.push([q[0],q[1],true]);mkT(q[1],[-2.6,2.6,-5][i],[3,3,3.6][i],q[0]);party();sfx('join');toast(q[0]+'가 교문 앞에 도착했어요');}});if(AUTO&&joined.length>=4&&lobbyT>5.6){$('go').onclick();$('btns').children[0].onclick();}}
-if(mgOn)mgTick(dt);else if(phase==='play'&&!over)sim(dt);
-var br=Math.sin(t*1.6)*0.012;boss.scale.set(1,1+br,1);boss.rotation.z=Math.sin(t*0.8)*0.02;
-if(!over){BU.armsP[0].rotation.x=PARTS[1].dead?0.5:(whS>0?-2.3:Math.sin(t*1.3)*0.12);BU.armsP[0].rotation.z=whS>0&&!PARTS[1].dead?0.5:-0.1;BU.armsP[1].rotation.x=PARTS[0].dead?0.5:Math.sin(t*1.3+2)*0.12;BU.head.rotation.x=whS===2?-0.15:0.12;}
+if(phase==='play'&&!over)sim(dt);
+var br=Math.sin(t*1.6)*0.012,hit=CHEST.flash>0?0.04:0;boss.scale.set(1+hit,1+br,1+hit);boss.rotation.z=Math.sin(t*0.8)*0.02;
+if(!over){BU.armsP[0].rotation.x=PK.rh.dead?0.5:(whS>0?-2.3:Math.sin(t*1.3)*0.12);BU.armsP[0].rotation.z=whS>0&&!PK.rh.dead?0.5:-0.1;BU.armsP[1].rotation.x=PK.lh.dead?0.5:Math.sin(t*1.3+2)*0.12;BU.head.rotation.x=whS===2?-0.15:0.12;}
 else{winT+=dt;var k=Math.min(1,winT/1.4);bg.position.y=-k*0.42*BS;BU.head.rotation.x=0.12+k*0.5;BU.armsP[0].rotation.x=BU.armsP[1].rotation.x=k*0.35;bg.position.x=Math.max(0,Math.min(1,(winT-1.6)/1.6))*9;bg.rotation.y=-Math.max(0,Math.min(1,(winT-1.6)/1.6))*0.9;var g2=Math.max(0,Math.min(1,(winT-2)/1.6));gateL.rotation.y=g2*1.5;gateR.rotation.y=-g2*1.5;if(winT>3)team.forEach(function(o,i){o.target.set((i-1.5)*1.1,0,-16-i*0.6);});}
-PARTS.forEach(function(P){if(P.flash>0)P.flash-=dt;});
+if(CHEST.flash>0)CHEST.flash-=dt;
 team.forEach(function(o,i){step(o,dt,t,winT>3?5:0);if(!(winT>3))o.model.rotation.y=Math.PI;});
 var tall=VW()<VH();if(winT>3){tcp.set(0,4,12);tcl.set(0,2,-12);}else if(tall){tcp.set(0,7,13);tcl.set(0,4.4,-6);}else{tcp.set(0,6.2,13);tcl.set(0,4.3,-6);}
 cp.lerp(tcp,Math.min(1,dt*2));cl.lerp(tcl,Math.min(1,dt*2));shake=Math.max(0,shake-dt*1.5);cam.position.set(cp.x+(Math.random()-0.5)*shake,cp.y+(Math.random()-0.5)*shake,cp.z);cam.lookAt(cl);
-if(phase==='play'&&!over&&!mgOn){PARTS.forEach(function(P){pv.copy(wpos(P)).project(cam);var x=(pv.x+1)/2*VW()+P.off[0],y=(1-pv.y)/2*VH()+P.off[1];P.el.style.left=x+'px';P.el.style.top=y+'px';P.el.style.display='block';if(P.flash>0)P.el.style.filter='brightness(1.25)';else P.el.style.filter='';});}
-else if(mgOn)PARTS.forEach(function(P){P.el.style.display='none';});
+if(phase==='play'&&!over){PARTS.concat([CHEST]).forEach(function(P){pv.copy(wpos(P)).project(cam);var x=(pv.x+1)/2*VW()+P.off[0],y=(1-pv.y)/2*VH()+P.off[1];P.el.style.left=x+'px';P.el.style.top=y+'px';P.el.style.display='block';P.el.style.filter=P.flash>0?'brightness(1.25)':'';});}
 if(!window.__nr)renderer.render(scene,cam);requestAnimationFrame(loop);}
 cam.position.copy(cp);requestAnimationFrame(loop);
 }
