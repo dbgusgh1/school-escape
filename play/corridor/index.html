@@ -183,7 +183,7 @@ var sg=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.55),new THREE.MeshBasicMater
 return {g:g,sign:sg,at:front(a,b,d,1.5),name:name,floor:f};}
 /* 방탈출이 만들어진 방만 번호(id)가 있음. 나머지 문은 협동판에서 '준비 중' */
 var RID={'과학실':'science','도서관':'library','급식실':'cafeteria','체육관':'gym','음악실':'music'};
-var ROOMS={4:[['과학실',2,-6,'N'],['음악실',-5,-6,'N'],['도서관',4,0,'N']],3:[['교실',-6,6,'S'],['교무실',5,-6,'N']],2:[['급식실',-3,-6,'S'],['보건실',3,6,'N'],['강당',-6,0,'N']],1:[['체육관',-6,-6,'N'],['운동장',6,6,'S']]};
+var ROOMS={4:[['과학실',-6,-6,'N'],['음악실',7,6,'S'],['도서관',5,0,'E']],3:[['교실',-6,6,'S'],['교무실',5,-6,'N']],2:[['급식실',-3,-6,'S'],['보건실',3,6,'N'],['강당',-6,0,'N']],1:[['체육관',-6,-6,'N'],['운동장',6,6,'S']]};
 [4,3,2,1].forEach(function(f){ROOMS[f].forEach(function(r){var d=mkDoor(f,r[1],r[2],r[3],r[0]);d.type='room';d.done=false;d.id=RID[r[0]]||'';FEAT.push(d);});});
 var gate=mkDoor(1,0,6,'S','교문','#f2b632');gate.type='gate';FEAT.push(gate);
 [4,3,2,1].forEach(function(f){var j=mkDoor(f,-3,6,'S','체력 단련실','#ef6a5e');j.type='jail';FEAT.push(j);
@@ -197,6 +197,9 @@ add(g,box(0.14,1.1,2.6),'#6f4526',-1.7,0.75,1.3);add(g,box(0.14,1.1,2.6),'#6f452
 var sg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,0.55),new THREE.MeshBasicMaterial({map:signT('계단','#4cb87a','#fff')}));sg.position.set(0,2.72,0.06);g.add(sg);
 FEAT.push({g:g,at:front(a,b,d,3.3),type:'stair',top:top,floor:f,name:'계단'});}
 mkStair(4,-8,-6,'W',4);mkStair(3,-8,-6,'W',4);mkStair(3,8,6,'E',3);mkStair(2,8,6,'E',3);mkStair(2,8,-6,'E',2);mkStair(1,8,-6,'E',2);
+/* 큰 계단: 4·3·2·1층 같은 자리에서 위아래 어느 층으로든 갈 수 있음 */
+function mkStair2(f,a,b,d){takeWall(f,a,b,d);var g=wgroup(f,a,b,d);for(var i=0;i<5;i++)add(g,box(3.2,0.22,0.5),i%2?'#8d93a8':'#9ea4b6',0,0.11+i*0.2,(4-i)*0.5);add(g,box(0.14,1.1,2.6),'#6f4526',-1.7,0.75,1.3);add(g,box(0.14,1.1,2.6),'#6f4526',1.7,0.75,1.3);var sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.55),new THREE.MeshBasicMaterial({map:signT('큰 계단 ↕','#2e9e62','#fff')}));sg.position.set(0,2.72,0.06);g.add(sg);FEAT.push({g:g,at:front(a,b,d,3.3),type:'stair',multi:true,floor:f,name:'큰 계단'});}
+[4,3,2,1].forEach(function(f){mkStair2(f,-8,6,'W');});
 function fig(g,x,y,s,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=14*s;g.lineCap='round';g.lineJoin='round';g.beginPath();g.arc(x,y-70*s,22*s,0,7);g.fill();
 g.beginPath();g.moveTo(x,y-44*s);g.lineTo(x-6*s,y+20*s);g.lineTo(x-40*s,y+70*s);g.moveTo(x-6*s,y+20*s);g.lineTo(x+34*s,y+62*s);g.moveTo(x-2*s,y-24*s);g.lineTo(x+44*s,y-40*s);g.moveTo(x-2*s,y-24*s);g.lineTo(x-44*s,y-4*s);g.stroke();}
 function sportT(title,col,draw){return ctex(384,512,function(g,w,h){g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(w/2,270,150,0,7);g.fill();draw(g,w,h);
@@ -376,16 +379,20 @@ var doneT=signT('완료','#4cb87a','#fff');
 var hintT=0,hintSig='',hintN=0,hintHide=null;
 function hintPick(){if(ESC)return ['다음 할 일','이미 탈출했어요!'];
 var up='계단이나 엘리베이터를 타고 ';
-if(keys>=NEEDK)return ['열쇠를 다 모았어요! 🔑',floorN>1?up+floorN+'층에서 1층까지 내려가서 교문으로 가세요.'+(CO?'\n팀 친구들이 모두 교문에 모여야 보스전이 시작돼요.':''):'1층 교문으로 가세요.'+(CO?'\n팀 친구들이 모두 교문에 모여야 보스전이 시작돼요.':'')];
+if(keys>=NEEDK){var gt=gate;return ['열쇠를 다 모았어요! 🔑',floorN>1?up+floorN+'층에서 1층까지 내려가서 교문으로 가세요.'+(CO?'\n팀 친구들이 모두 교문에 모여야 보스전이 시작돼요.':''):'1층 교문으로 가세요.'+(CO?'\n팀 친구들이 모두 교문에 모여야 보스전이 시작돼요.':''),gt];}
 var rs=FEAT.filter(function(x){return x.type==='room'&&x.id&&!x.done;});
 if(!rs.length)return ['다음 할 일','지금 들어갈 수 있는 방이 없어요. 선생님께 물어보세요.'];
-rs.sort(function(a,b){var oa=CO&&OPEN[a.id]?0:1,ob=CO&&OPEN[b.id]?0:1;if(oa!==ob)return oa-ob;return Math.abs(a.floor-floorN)-Math.abs(b.floor-floorN);});
+rs.sort(function(a,b){var oa=CO&&OPEN[a.id]?0:1,ob=CO&&OPEN[b.id]?0:1;if(oa!==ob)return oa-ob;var fa=Math.abs(a.floor-floorN),fb=Math.abs(b.floor-floorN);if(fa!==fb)return fa-fb;var P=player.pos;return Math.hypot(a.at[0]-P.x,a.at[1]-P.z)-Math.hypot(b.at[0]-P.x,b.at[1]-P.z);});
 var x=rs[0],op=CO&&OPEN[x.id];
 var where=x.floor===floorN?'지금 있는 '+floorN+'층에서 「'+x.name+'」 문을 찾아보세요.':up+x.floor+'층까지 '+(x.floor<floorN?'내려가서':'올라가서')+' 「'+x.name+'」 문을 찾아보세요.';
 var what=!CO?' 문 앞에서 누르면 들어갈 수 있어요.':op?'\n문이 이미 열려 있어요. 들어가서 쪽지를 찾으세요!':'\n문 앞에서 게임을 이기면 문이 열려요.';
 var more=rs.length>1?'\n다른 방: '+rs.slice(1,3).map(function(q){return q.floor+'층 '+q.name;}).join(', '):'';
-return ['열쇠 조각 '+keys+'/'+NEEDK+' · '+(NEEDK-keys)+'개 더 모아야 해요',where+what+more];}
-function showHint(auto){var h=hintPick(),e=$('hint');e.innerHTML='';var b=document.createElement('b');b.textContent='💡 '+h[0];e.appendChild(b);e.appendChild(document.createTextNode(h[1]));var sm=document.createElement('small');sm.textContent=auto?'한동안 진행이 없어서 알려 드려요 · 눌러서 닫기':'눌러서 닫기';e.appendChild(sm);e.style.display='block';hintT=0;clearTimeout(hintHide);hintHide=setTimeout(function(){e.style.display='none';},9000);if(auto)sfx('click');}
+return ['열쇠 조각 '+keys+'/'+NEEDK+' · '+(NEEDK-keys)+'개 더 모아야 해요',where+what+more,x];}
+/* 목표 표시: 안내가 뜨면 15초 동안 목표 문(다른 층이면 이 층의 큰 계단) 위에 노란 빛 기둥과 아래 화살표. 벽 너머로도 보임 */
+var BEA=new THREE.Group(),beaT=0,beaX=null;(function(){var m1=new THREE.MeshBasicMaterial({color:'#ffd54a',transparent:true,opacity:0.4,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});var c=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,7,20,1,true),m1);c.position.y=3.5;c.renderOrder=20;BEA.add(c);var m2=new THREE.MeshBasicMaterial({color:'#ffcc22',depthTest:false,depthWrite:false});var a=new THREE.Mesh(new THREE.ConeGeometry(0.6,1.1,16),m2);a.rotation.x=Math.PI;a.position.y=2.6;a.renderOrder=21;a.name='arw';BEA.add(a);BEA.visible=false;scene.add(BEA);})();
+function beaconSet(x){if(x&&x.floor!==floorN){var st=FEAT.filter(function(q){return q.multi&&q.floor===floorN;})[0];x=st||null;}beaX=x;beaT=x?15:0;}
+function beaconUpd(t,dt){if(beaT>0)beaT-=dt;var on=beaT>0&&beaX&&beaX.floor===floorN&&!(beaX.type==='room'&&beaX.done);BEA.visible=!!on;if(on){BEA.position.set(beaX.at[0],0,beaX.at[1]);BEA.getObjectByName('arw').position.y=2.5+0.25*Math.sin(t*4);var bd=Math.hypot(beaX.at[0]-player.pos.x,beaX.at[1]-player.pos.z);BEA.children[0].visible=bd>4;var k=Math.max(1,Math.min(3.5,bd/14));BEA.scale.set(k,1,k);BEA.getObjectByName('arw').scale.set(1,k,1);}}
+function showHint(auto){var h=hintPick(),e=$('hint');e.innerHTML='';var b=document.createElement('b');b.textContent='💡 '+h[0];e.appendChild(b);e.appendChild(document.createTextNode(h[1]));var sm=document.createElement('small');sm.textContent=auto?'한동안 진행이 없어서 알려 드려요 · 눌러서 닫기':'눌러서 닫기';e.appendChild(sm);e.style.display='block';beaconSet(h[2]);hintT=0;clearTimeout(hintHide);hintHide=setTimeout(function(){e.style.display='none';},9000);if(auto)sfx('click');}
 function hintTick(dt){var sig=floorN+'|'+keys+'|'+Object.keys(OPEN).length;if(sig!==hintSig){hintSig=sig;hintT=0;$('hint').style.display='none';return;}hintT+=dt;if(hintT>=(hintN?45:30)){hintN++;showHint(true);}}
 $('hint').onclick=function(){$('hint').style.display='none';};
 $('hintBtn').onclick=function(){if(phase!=='play'||jailed){toast('지금은 볼 수 없어요');return;}showHint(false);};
@@ -407,7 +414,7 @@ var by=OPEN[x.id];
 if(by){showCard('win',x.name+' 문이 열려 있어요',(by?(by===myId?'내가':nameOf(by)+'(이)가')+' 문 앞 게임을 이겨서 문을 열었습니다.\n\n':'')+'안으로 들어가 방탈출을 시작하세요. 방 안에는 좀비가 들어오지 못합니다.',[[x.name+' 들어가기',function(){leave('../'+x.id+'/');},1],['아직 안 들어가기']]);return;}
 /* 문 앞 게임 두 개 중 고르기(우리 팀이 이미 한 게임은 빠짐) */
 var ch=SE.doorChoices(SPC.team,x.id,PLAYED,SPC.sid);
-showCard('lock',x.name+' 문 앞 게임 고르기','문이 잠겨 있습니다. 두 게임 가운데 하나를 골라 이기면 문이 열립니다.\n\n팀에서 한 명만 이겨도 팀 모두 들어갈 수 있어요. 우리 팀이 이미 한 게임은 다시 나오지 않아요. 게임을 하는 동안에는 좀비에게 잡히지 않습니다.',ch.map(function(g,i){var G=SE.GAMES[SE.index(g)];return [G[1]+' 도전 · '+G[2],function(){sset('se_door',JSON.stringify({place:x.id,game:g}));leave('../'+g+'/');},i===0?1:0];}).concat((CO&&SPC.o('door'))?[['(테스트) 게임 없이 바로 열기',function(){SPC.ref.child('state/open/'+x.id).set(myId).catch(function(){});toast('(테스트 모드) '+x.name+' 문을 열었어요');}]]:[]).concat([['아직 안 하기']]));}
+showCard('lock',x.name+' 문 앞 게임 고르기','문이 잠겨 있습니다. 두 게임 가운데 하나를 골라 이기면 문이 열립니다.\n\n팀에서 한 명만 이겨도 팀 모두 들어갈 수 있어요. 우리 팀이 이미 한 게임은 다시 나오지 않아요. 게임을 하는 동안에는 좀비에게 잡히지 않습니다.',ch.map(function(g,i){var G=SE.GAMES[SE.index(g)];return [G[1]+' 도전 · '+G[2],function(){sset('se_door',JSON.stringify({place:x.id,game:g}));leave('../'+g+'/');},1];}).concat((CO&&SPC.o('door'))?[['(테스트) 게임 없이 바로 열기',function(){SPC.ref.child('state/open/'+x.id).set(myId).catch(function(){});toast('(테스트 모드) '+x.name+' 문을 열었어요');}]]:[]).concat([['아직 안 하기']]));}
 /* 교문: 열쇠가 모자라면 잠김 / 다 모았으면 보스전(T{팀}_boss)으로 / 이미 이겼으면 안내 */
 setInterval(function(){if(CO&&SPC.o('inv')&&!jailed)safeT=Math.max(safeT,2);},400); function coGate(){if(ESC){showCard('win','학교 탈출 성공!','우리 팀은 이미 체육 선생님을 이기고 교문을 열었습니다. 선생님의 안내를 기다려 주세요.',[['확인',null,1]]);return;}
 if(keys<NEEDK){showCard('info','잠긴 교문','열쇠 조각이 '+NEEDK+'개 있어야 교문이 열립니다. 우리 팀은 지금 '+keys+'개입니다. 다른 방을 더 돌아보세요.',[['알겠어요',null,1]]);return;}
@@ -415,7 +422,7 @@ showCard('win','교문이 열렸다!','열쇠 조각 '+keys+'개로 교문을 �
 function gateCall(){if(phase!=='play'||ESC||keys<NEEDK)return;var a=[],k;for(k in BOSSW)if(k!==myId)a.push(nameOf(k));
 if(a.length)toast(a[0]+(a.length>1?' 외 '+(a.length-1)+'명':'')+'(이)가 교문 앞에서 기다려요! 1층 교문으로 모이세요');else toast('열쇠 조각을 다 모았어요! 1층 교문으로 가세요');}
 /* 협동판 시작: 방금 나온 방의 문 앞(없으면 마지막에 서 있던 자리, 그것도 없으면 4층 과학실 앞)에서 시작 */
-function coBegin(){var fr=sget('se_from'),f=4,x=16,z=-48,yw=Math.PI/2,st=null;sset('se_from',null);
+function coBegin(){var fr=sget('se_from'),f=4,x=16,z=-48,yw=Math.PI/2,st=null;var sc0=FEAT.filter(function(q){return q.type==='room'&&q.id==='science';})[0];if(sc0){x=sc0.at[0];z=sc0.at[1];yw=sc0.g.rotation.y;}sset('se_from',null);
 var d=fr?FEAT.filter(function(q){return q.type==='room'&&q.id===fr;})[0]:null;
 if(d){f=d.floor;x=d.at[0];z=d.at[1];yw=d.g.rotation.y;d.seen=true;}
 else{try{st=JSON.parse(sget('se_cpos')||'null');}catch(e){}if(st&&FL[st.f]&&typeof st.x==='number'&&typeof st.z==='number'){floorN=st.f;if(walk(st.x,st.z)){f=st.f;x=st.x;z=st.z;yw=st.y||0;}}}
@@ -438,6 +445,7 @@ function act(x){if(!x||cardOpen||jailed||phase!=='play')return;sfx('click');
 if(CO&&x.type==='room'){coRoom(x);return;}if(CO&&x.type==='gate'){coGate();return;}
 if(x.type==='room'){if(x.done){toast(x.name+'의 열쇠는 이미 얻었어요');return;}
 showCard('info',x.name,'여기서 방탈출이 시작됩니다. 쪽지를 찾고 문제를 풀면 이 방의 스포츠 게임이 열립니다.\n\n체험판에서는 방 안을 건너뛰고 바로 열쇠 조각을 받습니다. 방 안에 있는 동안은 좀비가 들어오지 못합니다.',[['열쇠 받고 복도로 나가기',function(){x.done=true;keys++;x.sign.material.map=doneT;x.sign.material.needsUpdate=true;sfx('key');toast(x.name+' 열쇠 조각을 얻었어요! ('+keys+'/10)');safeT=3;hud();},1],['아직 안 들어가기']]);}
+else if(x.type==='stair'&&x.multi){var bs=[];if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);if(bs.length===1){bs[0][1]();return;}bs.push(['그만두기']);showCard('info','큰 계단','지금 '+floorN+'층이에요. 어느 층으로 갈까요?',bs);}
 else if(x.type==='stair'){if(!stairOn(x)){toast('이 계단은 공사 중이라 막혀 있어요. 다른 계단을 찾아보세요');return;}goFloor(x.top===floorN?floorN-1:floorN+1);}
 else if(x.type==='elev'){if(floorN===1){toast('여기가 1층이에요');return;}if(elevCD>0){toast('엘리베이터가 쉬는 중이에요. '+Math.ceil(elevCD)+'초 뒤에 다시 탈 수 있어요');return;}elevCD=30;sfx('ding');toast('엘리베이터는 한 층만 내려갑니다');goFloor(floorN-1);}
 else if(x.type==='quiz'){var q=QZ[Math.floor(Math.random()*QZ.length)],os=[[q[1],1],[q[2],0],[q[3],0]].sort(function(){return Math.random()-0.5;});
@@ -515,7 +523,7 @@ return walking;}
 
 var cp=new THREE.Vector3(0,40,50),cl=new THREE.Vector3(0,0,0),tp=new THREE.Vector3(),tl=new THREE.Vector3(),t=0,last=performance.now(),tick=0;
 cam.position.copy(cp);
-function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;var p=player.pos,run=phase==='play'&&!cardOpen&&!jailed;
+function loop(now){var dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;var p=player.pos,run=phase==='play'&&!cardOpen&&!jailed;beaconUpd(t,dt);
 if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
 if(run){clock+=dt;hintTick(dt);if(elevCD>0)elevCD-=dt;if(safeT>0)safeT-=dt;if(speedT>0)speedT-=dt;if(freezeT>0)freezeT-=dt;if(rushT>0)rushT-=dt;
 if(darkT>0){darkT-=dt;if(darkT<=0){dark(false);toast('불이 다시 들어왔어요');}}
@@ -542,7 +550,7 @@ beatT-=dt;if(nearest<24&&beatT<=0){sfx('beat');beatT=nearest<11?0.38:0.7;}
 $('danger').style.boxShadow='inset 0 0 90px 30px rgba(239,106,94,'+(nearest<20?Math.min(0.55,(20-nearest)/20*0.6).toFixed(2):0)+')';
 player.g.visible=false;
 near=null;var nd=4.4;FEAT.forEach(function(x){if(x.floor!==floorN||x.used)return;var d=Math.hypot(x.at[0]-p.x,x.at[1]-p.z);if(d<17)x.seen=true;if(d<nd){nd=d;near=x;}});
-var ab=$('act');if(near){ab.style.display='block';ab.textContent=near.type==='quiz'?'물음표 상자 열기':near.type==='friend'?'친구에게 말 걸기':near.type==='room'?(near.done?near.name+' (완료)':near.name+' 들어가기'):near.type==='stair'?(stairOn(near)?(near.top===floorN?(floorN-1)+'층으로 내려가기':(floorN+1)+'층으로 올라가기'):'계단 (공사 중)'):near.type==='elev'?(elevCD>0?'엘리베이터 ('+Math.ceil(elevCD)+'초)':'엘리베이터 타기'):near.type==='gate'?'교문 열기':'체력 단련실';}else ab.style.display='none';
+var ab=$('act');if(near){ab.style.display='block';ab.textContent=near.type==='quiz'?'물음표 상자 열기':near.type==='friend'?'친구에게 말 걸기':near.type==='room'?(near.done?near.name+' (완료)':near.name+' 들어가기'):near.type==='stair'&&near.multi?(floorN===4?'3층으로 내려가기':floorN===1?'2층으로 올라가기':'큰 계단 (위·아래)'):near.type==='stair'?(stairOn(near)?(near.top===floorN?(floorN-1)+'층으로 내려가기':(floorN+1)+'층으로 올라가기'):'계단 (공사 중)'):near.type==='elev'?(elevCD>0?'엘리베이터 ('+Math.ceil(elevCD)+'초)':'엘리베이터 타기'):near.type==='gate'?'교문 열기':'체력 단련실';}else ab.style.display='none';
 tick+=dt;if(tick>0.2){tick=0;mini();hud();}}
 else{$('act').style.display='none';if(phase==='title'||phase==='done')zombies.forEach(function(z){step(z,dt,t,0);});}
 var tall=window.innerWidth<window.innerHeight;
@@ -556,6 +564,7 @@ if(/dbg/.test(String(location.hash||'')))window.__cor={info:function(){return {c
 doors:FEAT.filter(function(x){return x.type==='room';}).map(function(x){return x.name+':'+(x.done?'완료':x.id?(OPEN[x.id]?'열림':'잠김'):'준비 중');}),
 mates:Object.keys(MATES).map(function(k){var m=MATES[k];return nameOf(k)+'@'+m.fl+'F,'+m.target.x+','+m.target.z+(m.g.visible?'':' (안 보임)');}).sort()};},
 door:function(name){var x=FEAT.filter(function(q){return (q.type==='room'||q.type==='gate')&&q.name===name;})[0];if(!x)return false;if(x.floor!==floorN)setFloor(x.floor);player.pos.set(x.at[0],0,x.at[1]);player.target.copy(player.pos);safeT=30;act(x);return true;},
+face:function(n){var x=FEAT.filter(function(q){return q.name===n&&q.floor===floorN;})[0];if(!x)return false;yaw=Math.atan2(x.at[0]-player.pos.x,x.at[1]-player.pos.z);return true;},bea:function(){return {on:BEA.visible,x:BEA.position.x,z:BEA.position.z,to:beaX&&beaX.name};},go:function(n){var x=FEAT.filter(function(q){return q.name===n&&q.floor===floorN;})[0];if(!x)return false;player.pos.set(x.at[0],0,x.at[1]);player.target.copy(player.pos);safeT=30;act(x);return true;},at:function(x,z){player.pos.set(x,0,z);player.target.copy(player.pos);safeT=30;},
 press:function(i){var b=$('btns').children[i||0];if(b)b.click();return !!b;},safe:function(n){safeT=n||600;}};
 spawnZ();requestAnimationFrame(loop);
 }
