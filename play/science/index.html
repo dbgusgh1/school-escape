@@ -430,7 +430,7 @@ looking=true;sfx('look');look(o.name,'살펴보는 중…',true);
 setTimeout(function(){looking=false;
 if(o.clue&&o.clue.found){look(o.name,'쪽지를 찾았던 곳이에요. 더는 없어요.');return;}
 if(o.clue){$('look').style.display='none';
-if(mine>=(CO&&hereN()<=1?4:2)){showCard('info','쪽지가 보이는데…','여기에 쪽지가 있습니다! 하지만 나는 이미 2장을 열었습니다. 한 사람은 2장까지만 열 수 있어서, 이 쪽지는 팀 친구가 열어야 합니다.',CO?[['팀 친구에게 알리기',function(){SP.ref.child('state/ping').set({i:OBJ.indexOf(o),by:myId,at:SEN.TS}).catch(coErr);toast('팀 친구들에게 알렸어요');},1]]:[['친구를 불러오기',sendHelpers,1]]);return;}
+if(mine>=(CO&&(hereN()<=1||SP.test)?4:2)){showCard('info','쪽지가 보이는데…','여기에 쪽지가 있습니다! 하지만 나는 이미 2장을 열었습니다. 한 사람은 2장까지만 열 수 있어서, 이 쪽지는 팀 친구가 열어야 합니다.',CO?[['팀 친구에게 알리기',function(){SP.ref.child('state/ping').set({i:OBJ.indexOf(o),by:myId,at:SEN.TS}).catch(coErr);toast('팀 친구들에게 알렸어요');},1]]:[['친구를 불러오기',sendHelpers,1]]);return;}
 if(CO){var ck=CLUES.indexOf(o.clue),cu={};if(ST.notes&&ST.notes[ck]){look(o.name,'방금 친구가 먼저 열었어요.');return;}cu['notes/'+ck]=myId;if(found>=3)cu['lockT/0']=SEN.TS;SP.ref.child('state').update(cu).catch(coErr);}else{mine++;mark(o);}showCard('clue',o.name+'에서 쪽지 발견!','['+o.clue.topic+']\n'+o.clue.text,[['수첩에 적기',function(){if(mine>=2&&found<4)toast('나는 2장을 다 열었어요. 쪽지가 있는 곳을 찾으면 친구를 부르세요');},1]]);return;}
 see(o);hud();if(CO)SP.ref.child('state/seen/'+OBJ.indexOf(o)).set(true).catch(coErr);sfx('nope');look(o.name,o.msg+' 단서가 아니에요.');},900);}
 var MA=100+Math.floor(RND()*900),MB=11+Math.floor(RND()*89),MS=String(MA*MB);
@@ -450,14 +450,14 @@ function normAns(s){return String(s).replace(/[\s,.]/g,'').toLowerCase();}
 LOCKS.forEach(function(L,i){L.i=i;});
 /* 힌트 기준 시간(초): 협동판은 서버 시각이라 늦게 온 팀원도 같은 힌트를 봄 */
 function lsec(L){if(CO){var a=(ST.lockT||{})[L.i];return a?Math.max(0,(SEN.now()-a)/1000):0;}return L.t0!==undefined?gt-L.t0:0;}
-function nHints(L){return L.hints?Math.min(L.hints.length,Math.floor(lsec(L)/60)):0;}
+function nHints(L){if(CO&&SP.test&&L.hints)return L.hints.length;return L.hints?Math.min(L.hints.length,Math.floor(lsec(L)/60)):0;}
 function drawHints(){var L=curLock;if(!L||!L.hints)return;var n=nHints(L),hb=$('hints');
-if(L.shown!==n){if(n>0&&L.shown!==-1)sfx('clue');L.shown=n;hb.textContent='';for(var i=0;i<n;i++){var d=document.createElement('div');d.textContent='힌트 '+(i+1)+'. '+L.hints[i];hb.appendChild(d);}}
-$('hintT').textContent=n>=L.hints.length?'힌트를 모두 열었습니다.':'다음 힌트까지 '+(60-Math.floor(lsec(L)%60))+'초';}
+if(L.shown!==n){if(n>0&&L.shown!==-1)sfx('clue');L.shown=n;hb.textContent='';for(var i=0;i<n;i++){var d=document.createElement('div');d.textContent='힌트 '+(i+1)+'. '+L.hints[i];hb.appendChild(d);}if(CO&&SP.test&&L.ans){var dz=document.createElement('div');dz.style.color='#c0392b';dz.textContent='(테스트 모드) 정답: '+L.ans[0];hb.appendChild(dz);}}
+$('hintT').textContent=(CO&&SP.test)?'테스트 모드: 힌트를 모두 보여 줍니다.':n>=L.hints.length?'힌트를 모두 열었습니다.':'다음 힌트까지 '+(60-Math.floor(lsec(L)%60))+'초';}
 function unlockNext(msg){locks++;hud();sfx('unlock');toast(msg);if(locks<5)setTimeout(askLock,1300);}
 function askLock(){if(locks>=5)return;var L=LOCKS[locks],title=NTH[locks]+' 자물쇠 · '+L.kind;if(L.t0===undefined)L.t0=gt;
 if(CO&&!(ST.lockT&&ST.lockT[locks]))SP.ref.child('state/lockT/'+locks).set(SEN.TS).catch(coErr);
-if(CO&&L.who==='friend'&&ST.notes&&ST.notes[2]===myId&&hereN()>1){showCard('lock',title+' · 친구 차례',L.q+'\n\n[신체 활동] 쪽지를 가진 사람은 이 문제의 답을 쓸 수 없어요. 쪽지 내용을 팀 친구에게 말로 알려 주세요!',[['팀 수첩 보기',function(){notebook(askLock);},1],['닫기']]);lockUI=true;return;}
+if(CO&&L.who==='friend'&&ST.notes&&ST.notes[2]===myId&&hereN()>1&&!SP.test){showCard('lock',title+' · 친구 차례',L.q+'\n\n[신체 활동] 쪽지를 가진 사람은 이 문제의 답을 쓸 수 없어요. 쪽지 내용을 팀 친구에게 말로 알려 주세요!',[['팀 수첩 보기',function(){notebook(askLock);},1],['닫기']]);lockUI=true;return;}
 if(L.who==='me'||(CO&&L.who==='friend')){showCard('lock',title+(CO?(L.who==='friend'?' · 쪽지 없는 사람 차례':' · 누구나'):' · 내 차례'),L.q,[['팀 수첩 보기',function(){notebook(askLock);}],['나중에 풀기']]);
 curLock=L;L.shown=-1;ov.className='top';$('inrow').style.display='flex';$('hintbox').style.display='block';$('ans').value='';$('ans').inputMode=L.kind==='수학'?'numeric':'text';drawHints();try{$('ans').focus();}catch(e){}lockUI=true;}
 else if(L.who==='friend'){var n=npcs[0];showCard('lock',title+' · '+NAMES[n.kind]+' 차례',L.q+'\n\n이 문제는 '+NAMES[n.kind]+'만 답을 쓸 수 있습니다. 실제 게임에서는 친구에게 수첩 내용을 말로 알려 줘야 합니다.',[['"60분 이상이야!" 하고 알려 주기',function(){unlockNext(NAMES[n.kind]+'가 60분이라고 썼어요. 정답!');},1]]);}
