@@ -133,7 +133,7 @@ a.card:hover{background:#2d3668}
 <div id="noRoom" hidden>
 <p class="note" style="margin:6px 0 0">방 하나가 수업 한 번입니다. 방을 만들면 방 번호가 나오고, 학생은 그 번호로 들어옵니다. 반마다 새 방을 만들면 반끼리 섞이지 않습니다.</p>
 <div class="row"><label for="tCnt">팀 수</label><select id="tCnt"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
-<div class="row"><label for="kNeed">필요한 열쇠</label><select id="kNeed"></select></div>
+<div class="row"><label for="kNeed" title="방을 이만큼 탈출하면 열쇠가 모여 1층 교문(보스전)이 열려요">탈출할 방 수</label><select id="kNeed"></select></div>
 <p class="note" style="margin:0">방 하나를 탈출하면 열쇠 조각 1개. 이만큼 모은 팀은 교문이 열려 보스전에 도전합니다. 수업 시간이 짧으면 적게 고르세요(만든 뒤에도 바꿀 수 있습니다).</p>
 <button id="mkRoom" class="btn gold big" type="button">방 만들기</button>
 </div>
@@ -147,7 +147,7 @@ a.card:hover{background:#2d3668}
 
 <a id="lobbyGo" class="btn" href="play/lobby/#teacher" target="_blank" rel="noopener">대기실 보기</a>
 <button id="testGo" class="btn" type="button">시험용 학생 탭 열기</button>
-<div class="row" style="margin:2px 0"><label for="kNow">필요한 열쇠</label><select id="kNow" aria-label="교문을 여는 데 필요한 열쇠 조각 수"></select></div>
+<div class="row" style="margin:2px 0"><label for="kNow" title="방을 이만큼 탈출하면 열쇠가 모여 1층 교문(보스전)이 열려요">탈출할 방 수</label><select id="kNow" aria-label="1층 교문을 여는 데 필요한 방(열쇠) 수"></select></div>
 <div class="row" style="margin:2px 0"><label for="tMode">테스트 모드</label><select id="tMode" aria-label="테스트 모드"><option value="0">끄기 (학생 수업)</option><option value="1">켜기 (교사 점검)</option></select></div><div id="tOpts" style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 8px;font-size:14px;line-height:1.6"><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="ans" checked> 정답·힌트 보기</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="clue" checked> 쪽지 위치 보기</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="note" checked> 쪽지 제한 없애기 (혼자서도 4장·친구 차례)</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="inv" checked> 복도 좀비 무적</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="door" checked> 문 앞 게임 건너뛰기</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="boss" checked> 보스전 혼자 시작·규칙 완화</label></div>
 <div class="row" style="margin:2px 0"><label for="tShake">좀비 풀려나기</label><select id="tShake" aria-label="좀비에게 잡혔을 때 흔들기 횟수"><option value="100">폰 100번 흔들기</option><option value="50">폰 50번 흔들기</option><option value="10">폰 10번 탭 (학생 시험용)</option><option value="1">폰 1번 흔들기</option></select></div><div class="row" style="margin:2px 0"><label for="tFitQ">체력 단련실 퀴즈</label><select id="tFitQ" aria-label="체력 단련실에서 맞혀야 하는 퀴즈 수"><option value="10">10개 맞히기 (기본)</option><option value="5">5개 맞히기</option><option value="1">1개 맞히기 (학생 시험용)</option></select></div>
 <div class="row" style="margin:4px 0;gap:6px;flex-wrap:wrap"><button id="qOn" class="btn" type="button" style="background:#7ef0ff;color:#171c36" title="필요한 열쇠 1개 · 짧은 보스전(가슴 100번·부위 2개) · 최종전 30초 · 체력 단련실 10번 탭·퀴즈 1개 · 🐞 신고 버튼">🧪 학생 시험 모드 켜기</button><button id="qOff" class="btn" type="button" title="필요한 열쇠 3개 · 테스트 모드 끄기 · 체력 단련실 100번 흔들기·퀴즈 10개 · 보스전·최종전 원래대로">↩ 수업용으로 되돌리기</button></div><p id="qNote" class="note" style="margin:0 0 4px;font-size:13px"></p>
@@ -238,7 +238,7 @@ return m.set({teacher:uid,createdAt:SEN.TS,state:'lobby',teamCount:n,keysNeed:SE
 .then(function(){SEN.ref('teachers/'+uid+'/rooms/'+s).set(SEN.TS);making=false;tnote('');watch(s);});})
 .catch(function(e){if(/permission/i.test(String(e&&(e.code||e.message)))&&tries<3){create(n,tries+1);}else{making=false;tnote(SEN.why(e));}});}
 /* 필요한 열쇠 조각 수: 방 만들 때 고르고, 만든 뒤에도 바꿀 수 있음(meta/keysNeed) */
-(function(){['kNeed','kNow'].forEach(function(id){var e=$(id);for(var i=1;i<=SE.keysMax();i++){var o=el('option','',i+'개');o.value=i;if(i===SE.keysNeed(null))o.selected=true;e.appendChild(o);}});
+(function(){['kNeed','kNow'].forEach(function(id){var e=$(id);for(var i=1;i<=SE.keysMax();i++){var o=el('option','',i+'개 방');o.value=i;if(i===SE.keysNeed(null))o.selected=true;e.appendChild(o);}});
 $('tMode').onchange=function(){if(!sid)return;$('tMode').blur();SEN.ref('sessions/'+sid+'/meta/test').set($('tMode').value==='1').catch(function(e){tnote(SEN.why(e));});};
 [].forEach.call(document.querySelectorAll('#tOpts input'),function(c){c.onchange=function(){if(!sid)return;SEN.ref('sessions/'+sid+'/meta/topt/'+c.getAttribute('data-k')).set(c.checked).catch(function(e){tnote(SEN.why(e));});};}); $('qOn').onclick=function(){if(!sid)return;SEN.ref('sessions/'+sid+'/meta').update({quick:true,shake:10,fitq:1,keysNeed:1}).catch(function(e){tnote(SEN.why(e));});};
 $('qOff').onclick=function(){if(!sid)return;SEN.ref('sessions/'+sid+'/meta').update({quick:false,test:false,shake:100,fitq:10,keysNeed:3,topt:null}).catch(function(e){tnote(SEN.why(e));});};

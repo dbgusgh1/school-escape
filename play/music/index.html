@@ -496,6 +496,7 @@ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transpar
      players/{uid}: {x,z}                내 위치 (움직일 때만 초당 3번쯤)
      state: { seed, startedAt, notes/{0~3}: 주운 사람 uid, seen/{물건 번호}: true,
               locks/{0~4}: 푼 사람 uid, lockT/{0~4}: 그 자물쇠 차례가 된 서버 시각(힌트 기준), ping, doneAt } */
+function NN(){return (window.SE_SPACE&&SE_SPACE.quick)?1:4;}
 var SP=(window.SE_SPACE&&window.SE_SPACE.ref)?window.SE_SPACE:null,CO=!!SP,myId=CO?SP.uid:'',ST={},MATES={},lastPing=0,lockUI=false,lastSend=0,sentX=99,sentZ=99,key0=CO?SP.key:'';
 function RND(){if(!CO||typeof window.__seed!=='number')return Math.random();var a=(window.__seed=(window.__seed+0x6D2B79F5)|0),q=Math.imul(a^(a>>>15),1|a);q=(q+Math.imul(q^(q>>>7),61|q))^q;return ((q^(q>>>14))>>>0)/4294967296;}
 var seed0=window.__seed;
@@ -555,7 +556,7 @@ var s=Math.floor(clock);$('ht').textContent=Math.floor(s/60)+':'+(s%60<10?'0':''
 function see(o){if(!o.seen){o.seen=true;seen++;}}
 function mark(o,who){var c=o.clue;if(c.found)return;c.found=true;found++;see(o);lastFind=gt;if(window.TT)TT.found(found,who);hud();sfx('clue');
 if(who)toast(who+(CO?'(이)':'')+'가 '+o.name+'에서 쪽지를 찾았어요!');
-if(found===4){DOOR.gem.visible=true;DOOR.halo.visible=true;setTimeout(function(){toast('쪽지 4장을 모두 모았어요. 문으로 가세요!');$('note').textContent='문을 눌러 자물쇠를 풀어 보세요';},2900);}}
+if(found===NN()){DOOR.gem.visible=true;DOOR.halo.visible=true;setTimeout(function(){toast(NN()<4?'(학생 시험 모드) 쪽지를 찾았어요. 문으로 가세요!':'쪽지 4장을 모두 모았어요. 문으로 가세요!');$('note').textContent='문을 눌러 자물쇠를 풀어 보세요';},2900);}}
 function sendHelpers(){if(helping)return;helping=true;var rest=CLUES.filter(function(c){return !c.found;}),dec=OBJ.filter(function(o){return !o.clue&&!o.seen;});
 rest.forEach(function(c,i){var n=npcs[i%npcs.length],d=dec[Math.floor(Math.random()*dec.length)];n.queue=(n.queue||[]).concat(d?[d,c.at]:[c.at]);});
 npcs.forEach(function(n){if(n.queue&&n.queue.length&&!n.job)nextJob(n);});}
@@ -564,13 +565,13 @@ function notebook(back){var s=CLUES.filter(function(c){return c.found;}).map(fun
 showCard('clue','팀 수첩',s||'아직 찾은 쪽지가 없습니다.',[[typeof back==='function'?'문제로 돌아가기':'닫기',typeof back==='function'?back:null,1]]);}
 function look(name,msg,busy){var e=$('look');e.style.display='flex';e.className=busy?'busy':'';$('lookn').textContent=name;$('lookm').textContent=msg;lookT=busy?99:2.4;}
 function trigger(o){if(done)return;
-if(o.id==='door'){if(found<4){showCard('info','잠긴 문','자물쇠가 다섯 개 달려 있습니다. 음악실 곳곳에 숨겨진 쪽지 4장을 모두 모아야 문제를 읽을 수 있습니다. (지금 '+found+'/4)',[['알겠어요']]);return;}askLock();return;}
+if(o.id==='door'){if(found<NN()){showCard('info','잠긴 문',(NN()<4?'(학생 시험 모드) 자물쇠가 다섯 개 달려 있습니다. 쪽지를 '+NN()+'장만 찾으면 문제를 읽을 수 있어요. ':'자물쇠가 다섯 개 달려 있습니다. 음악실 곳곳에 숨겨진 쪽지 4장을 모두 모아야 문제를 읽을 수 있습니다. ')+'(지금 '+found+'/'+NN()+')',[['알겠어요']]);return;}askLock();return;}
 looking=true;sfx('look');look(o.name,'살펴보는 중…',true);
 setTimeout(function(){looking=false;
 if(o.clue&&o.clue.found){look(o.name,'쪽지를 찾았던 곳이에요. 더는 없어요.');return;}
 if(o.clue){$('look').style.display='none';
 if(mine>=(CO&&(hereN()<=1||SP.o('note'))?4:2)){showCard('info','쪽지가 보이는데…','여기에 쪽지가 있습니다! 하지만 나는 이미 2장을 열었습니다. 한 사람은 2장까지만 열 수 있어서, 이 쪽지는 팀 친구가 열어야 합니다.',CO?[['팀 친구에게 알리기',function(){SP.ref.child('state/ping').set({i:OBJ.indexOf(o),by:myId,at:SEN.TS}).catch(coErr);toast('팀 친구들에게 알렸어요');},1]]:[['친구를 불러오기',sendHelpers,1]]);return;}
-if(CO){var ck=CLUES.indexOf(o.clue),cu={};if(ST.notes&&ST.notes[ck]){look(o.name,'방금 친구가 먼저 열었어요.');return;}cu['notes/'+ck]=myId;if(found>=3)cu['lockT/0']=SEN.TS;SP.ref.child('state').update(cu).catch(coErr);}else{mine++;mark(o);}showCard('clue',o.name+'에서 쪽지 발견!','['+o.clue.topic+']\n'+o.clue.text,[['수첩에 적기',function(){if(mine>=2&&found<4)toast('나는 2장을 다 열었어요. 쪽지가 있는 곳을 찾으면 친구를 부르세요');},1]]);return;}
+if(CO){var ck=CLUES.indexOf(o.clue),cu={};if(ST.notes&&ST.notes[ck]){look(o.name,'방금 친구가 먼저 열었어요.');return;}cu['notes/'+ck]=myId;if(found>=NN()-1)cu['lockT/0']=SEN.TS;SP.ref.child('state').update(cu).catch(coErr);}else{mine++;mark(o);}showCard('clue',o.name+'에서 쪽지 발견!','['+o.clue.topic+']\n'+o.clue.text,[['수첩에 적기',function(){if(mine>=2&&found<4)toast('나는 2장을 다 열었어요. 쪽지가 있는 곳을 찾으면 친구를 부르세요');},1]]);return;}
 see(o);hud();if(CO)SP.ref.child('state/seen/'+OBJ.indexOf(o)).set(true).catch(coErr);sfx('nope');look(o.name,o.msg+' 단서가 아니에요.');},900);}
 var MA=100+Math.floor(RND()*900),MB=11+Math.floor(RND()*89),MS=String(MA*MB);
 var GK=[['우리나라 전통 악기로, 줄을 손가락으로 뜯어 소리 내는 12줄 현악기는 무엇일까요?',['가야금'],['가야 사람 우륵과 관련 있는 악기입니다.','세 글자입니다.','"가"로 시작해 "금"으로 끝납니다.']],
