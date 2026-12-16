@@ -176,6 +176,10 @@ a.card:hover{background:#2d3668}
 <p class="note">아래 줄을 config.js 의 마지막 줄과 바꿔서 깃허브에 올리면 새 비밀번호가 적용됩니다.</p>
 <span id="npinOut" class="mono"></span>
 </div></details>
+<details id="fbBox"><summary>피드백 받기 <span id="fbN" style="color:#ffd84a"></span></summary>
+<div style="margin-top:10px"><p class="note" style="margin:0 0 8px">학생이 🐞 버튼(테스트 모드·학생 시험 모드일 때 보임)으로 보낸 「선생님께 알리기」가 여기 모여요. 30초마다 새로 읽어요.</p>
+<div class="row" style="gap:6px"><button id="fbRe" class="btn sm" type="button">↻ 새로 고침</button><button id="fbClr" class="btn sm" type="button">모두 지우기</button></div>
+<div id="fbList" style="margin-top:8px"></div></div></details>
 </div>
 </div>
 </div>
@@ -306,6 +310,21 @@ $('testGo').onclick=function(){if(sid)window.open(base()+'#test&r='+sid,'_blank'
 function drawGames(){var box=$('tGames'),groups=[];SE.GAMES.forEach(function(q){if(q[0]!=='lobby'&&groups.indexOf(q[3])<0)groups.push(q[3]);});
 groups.forEach(function(gn){box.appendChild(el('h2','',gn));var g=el('div','grid');box.appendChild(g);SE.GAMES.forEach(function(q){if(q[3]!==gn||q[0]==='lobby')return;var a=el('a','card');a.href='play/'+q[0]+'/#try';a.appendChild(el('b','',q[1]));a.appendChild(el('span','',q[2]));g.appendChild(a);});});}
 $('npinGo').onclick=function(){var p=$('npin').value.trim();if(p.length<4){$('npinOut').textContent='네 글자 이상으로 정해 주세요.';return;}$('npinOut').textContent="window.SE_CONFIG={salt:'"+window.SE_CONFIG.salt+"',pinHash:'"+SE.pinHash(p)+"'};";};
+
+/* ================= 피드백 받기: 학생 🐞 신고 모음 (spaces/T{팀}_{장소}/state/bugs) ================= */
+var fbAll=[],fbSid='';
+function fbLoad(){if(!sid){$('fbN').textContent='';$('fbList').textContent='방을 만들면 여기에 모여요.';return;}var my=sid;
+SEN.ref('sessions/'+sid+'/spaces').once('value').then(function(q){if(my!==sid)return;var v=q.val()||{},a=[];Object.keys(v).forEach(function(k){var m=/^T(\d)_(.+)$/.exec(k);if(!m)return;var bb=((v[k]||{}).state||{}).bugs||{};for(var x in bb){var g=bb[x]||{};a.push({sp:k,key:x,team:+m[1],g:g});}});
+a.sort(function(x,y){return (+y.g.at||0)-(+x.g.at||0);});fbAll=a;fbDraw();}).catch(function(e){$('fbList').textContent=SEN.why?SEN.why(e):'읽지 못했어요';});}
+function fbDraw(){$('fbN').textContent=fbAll.length?'('+fbAll.length+')':'';var L=$('fbList');L.textContent='';if(!fbAll.length){L.appendChild(el('p','note','아직 받은 피드백이 없어요.'));return;}
+fbAll.forEach(function(it){var g=it.g,d=new Date(+g.at||0),tm=(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes(),T=SE.TEAMS[it.team]||{n:it.team+'팀',h:'#9aa1b5'};
+var r=el('div');r.style.cssText='display:flex;gap:8px;align-items:flex-start;background:#222a52;border-radius:14px;padding:8px 12px;margin-bottom:6px;border-left:6px solid '+T.h;
+var tx=el('div');tx.style.cssText='flex:1;min-width:0;line-height:1.45';var top=el('div','',tm+' · '+T.n+' '+(g.name||'친구')+' · '+SE.placeName(g.place||'')+' · ');top.style.cssText='font-size:13px;color:#b9c0e6';var kk=el('b','',g.k||'');kk.style.color='#ffd84a';top.appendChild(kk);tx.appendChild(top);
+tx.appendChild(el('div','',g.t?'“'+g.t+'”':'(내용 없음)'));r.appendChild(tx);
+var del=el('button','btn sm','지우기');del.type='button';del.onclick=function(){SEN.ref('sessions/'+sid+'/spaces/'+it.sp+'/state/bugs/'+it.key).remove().then(fbLoad).catch(function(e){tnote(SEN.why(e));});};r.appendChild(del);L.appendChild(r);});}
+$('fbRe').onclick=fbLoad;$('fbClr').onclick=function(){if(!fbAll.length||!confirm('받은 피드백 '+fbAll.length+'개를 모두 지울까요?'))return;var u={};fbAll.forEach(function(it){u[it.sp+'/state/bugs/'+it.key]=null;});SEN.ref('sessions/'+sid+'/spaces').update(u).then(fbLoad).catch(function(e){tnote(SEN.why(e));});};
+$('fbBox').addEventListener('toggle',function(){if($('fbBox').open)fbLoad();});
+setInterval(function(){if(sid&&SE.isTeacher())fbLoad();},30000);setTimeout(function(){if(sid)fbLoad();},2500);
 
 /* ================= 처음 들어올 때 ================= */
 var h=String(location.hash||''),m=h.match(/r=([0-9]{6})/);

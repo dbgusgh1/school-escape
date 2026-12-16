@@ -61,13 +61,26 @@ var bugBtn=null,bugBox=null;
 function bugShow(){if(!document.body)return;if(!bugBtn){bugBtn=document.createElement('button');bugBtn.type='button';bugBtn.textContent='🐞';bugBtn.setAttribute('aria-label','이상한 점 선생님께 알리기');
 bugBtn.style.cssText='position:fixed;right:10px;bottom:150px;z-index:9997;width:46px;height:46px;border-radius:50%;border:3px solid #2f2745;background:#fff;font-size:22px;box-shadow:0 3px 0 #2f2745;cursor:pointer;display:none';bugBtn.onclick=bugOpen;document.body.appendChild(bugBtn);}
 bugBtn.style.display=(S.test||S.quick)&&S.ref?'block':'none';}
-function bugOpen(){if(bugBox){bugBox.remove();bugBox=null;return;}var o=document.createElement('div');bugBox=o;o.setAttribute('role','dialog');o.setAttribute('aria-label','이상한 점 알리기');
-o.style.cssText='position:fixed;right:10px;bottom:204px;z-index:9999;width:min(300px,86vw);background:#fbf3e2;color:#2f2745;border:3px solid #2f2745;border-radius:16px;padding:10px;font:15px Jua,sans-serif;box-shadow:0 4px 0 #2f2745';
-var h=document.createElement('div');h.textContent='🐞 선생님께 알리기';h.style.cssText='font-size:17px;margin-bottom:6px';o.appendChild(h);
-var inp=document.createElement('input');inp.type='text';inp.maxLength=60;inp.placeholder='한 줄로 (안 써도 돼요)';inp.setAttribute('aria-label','무엇이 이상한지 한 줄로');inp.style.cssText='width:100%;box-sizing:border-box;font:15px Jua,sans-serif;padding:7px;border:2px solid #2f2745;border-radius:10px;margin-bottom:6px';
-['멈췄어요','넘어가지 않아요','화면이 이상해요','너무 어려워요','기타'].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.style.cssText='font:15px Jua,sans-serif;margin:3px 3px 0 0;padding:6px 10px;border:2px solid #2f2745;border-radius:999px;background:#fff;cursor:pointer';
-b.onclick=function(){if(!S.ref)return;var me=roster[uid]||{},key=Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.ref.child('state/bugs/'+key).set({by:uid,name:String(me.name||''),at:SEN.TS,place:place,k:k,t:String(inp.value||'').slice(0,60)}).then(function(){say('선생님께 알렸어요. 고마워요!');},function(){say('보내지 못했어요');});o.remove();bugBox=null;};o.appendChild(b);});
-o.insertBefore(inp,o.children[1]);document.body.appendChild(o);inp.focus();}
+function bugOpen(){if(bugBox){bugBox.remove();bugBox=null;return;}var o=document.createElement('div');bugBox=o;o.setAttribute('role','dialog');o.setAttribute('aria-label','선생님께 알리기');
+o.style.cssText='position:fixed;right:10px;bottom:204px;z-index:9999;width:min(320px,90vw);background:#fbf3e2;color:#2f2745;border:3px solid #2f2745;border-radius:16px;padding:10px;font:15px Jua,sans-serif;box-shadow:0 4px 0 #2f2745';
+var h=document.createElement('div');h.textContent='🐞 선생님께 알리기 (버그 수정 요청)';h.style.cssText='font-size:16px;margin-bottom:6px';o.appendChild(h);
+var kind='기타',kb=[],kw=document.createElement('div');kw.style.cssText='margin-bottom:6px';
+['멈췄어요','넘어가지 않아요','화면이 이상해요','너무 어려워요','기타'].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('aria-pressed',k===kind?'true':'false');
+b.style.cssText='font:14px Jua,sans-serif;margin:3px 3px 0 0;padding:5px 9px;border:2px solid #2f2745;border-radius:999px;cursor:pointer';kb.push(b);
+b.onclick=function(){kind=k;paint();inp.focus();};kw.appendChild(b);});
+function paint(){kb.forEach(function(b){var on=b.textContent===kind;b.style.background=on?'#ffd84a':'#fff';b.setAttribute('aria-pressed',on?'true':'false');});}paint();o.appendChild(kw);
+var row=document.createElement('div');row.style.cssText='display:flex;gap:6px';
+var inp=document.createElement('input');inp.type='text';inp.maxLength=80;inp.placeholder='무엇이 이상한지 써 주세요';inp.setAttribute('aria-label','무엇이 이상한지');inp.enterKeyHint='send';
+inp.style.cssText='flex:1;min-width:0;box-sizing:border-box;font:16px Jua,sans-serif;padding:7px;border:2px solid #2f2745;border-radius:10px';
+var send=document.createElement('button');send.type='button';send.textContent='보내기 ⏎';send.style.cssText='flex:none;font:15px Jua,sans-serif;padding:6px 12px;border:2px solid #2f2745;border-radius:10px;background:#ffd84a;color:#2f2745;cursor:pointer';
+row.appendChild(inp);row.appendChild(send);o.appendChild(row);
+var tip=document.createElement('div');tip.textContent='종류를 고르고 쓴 다음 엔터(보내기)를 누르세요. 선생님 화면 「피드백 받기」에 올라가요.';tip.style.cssText='font-size:12px;color:#5d5578;margin-top:6px;line-height:1.4';o.appendChild(tip);
+var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','닫기');x.style.cssText='position:absolute;right:6px;top:4px;border:0;background:none;font:18px Jua,sans-serif;color:#2f2745;cursor:pointer';x.onclick=function(){o.remove();bugBox=null;};o.appendChild(x);
+var sent=false;function go(){if(sent||!S.ref)return;var t=String(inp.value||'').trim().slice(0,80);if(!t&&kind==='기타'){inp.placeholder='무엇이 이상한지 한 줄 써 주세요';inp.focus();return;}sent=true;
+var me=roster[uid]||{},key=Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.ref.child('state/bugs/'+key).set({by:uid,name:String(me.name||''),at:SEN.TS,place:place,k:kind,t:t}).then(function(){say('선생님께 보냈어요. 고마워요! 🙏');},function(){say('보내지 못했어요. 다시 눌러 주세요');});o.remove();bugBox=null;}
+send.onclick=go;inp.onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go();}};
+['pointerdown','keydown','keyup','touchstart'].forEach(function(ev){o.addEventListener(ev,function(e){e.stopPropagation();});});
+document.body.appendChild(o);inp.focus();}
 SEN.onStatus(function(){if(!team)draw();});
 SEN.ready(function(err){if(err){draw();return;}uid=SEN.uid;S.uid=uid;base=SEN.ref('sessions/'+sid);
 /* 방 상태: 닫히면 첫 화면으로, 교사가 다시 모으면 대기실로 */
