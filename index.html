@@ -8,6 +8,7 @@
 <script src="config.js"></script>
 <script src="gate.js"></script>
 <script src="firebase-config.js"></script>
+<script src="lib/qrcode.js"></script>
 <script src="net.js"></script>
 <style>
 :root{--ink:#2f2745;--paper:#fbf3e2;--gold:#f2b632;--violet:#6b55b5;--mint:#8be0a8;--red:#d0453a;--mute:#5d5578;--bg:#efe4cc}
@@ -91,6 +92,7 @@ a.card:hover{background:#2d3668}
 #tea details h2{font-size:18px;margin:16px 0 0;color:#b9c0e6}
 #bigc{position:fixed;inset:0;background:#12172b;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:50;cursor:pointer}
 #bigc p{margin:0;font-size:clamp(20px,3.6vw,40px)}#bigc strong{font-size:clamp(90px,24vw,300px);letter-spacing:.08em;color:#ffd84a;line-height:1.05}
+#bigRow strong{font-size:clamp(64px,12.5vw,220px)}
 #bigc em{font-style:normal;font-size:clamp(15px,2.2vw,26px);opacity:.85;word-break:break-all;margin-top:10px}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#171c36;color:#f2f4ff;border-radius:14px;padding:8px 10px;display:block;min-height:34px}
 </style>
@@ -140,6 +142,7 @@ a.card:hover{background:#2d3668}
 <div id="roomBox" hidden>
 <div class="note" style="margin:6px 0 0">학생에게 알려 줄 방 번호 <span id="roomState">대기 중</span></div>
 <div id="roomNo" aria-live="polite"></div>
+<div id="roomQR" style="display:flex;align-items:center;gap:12px;margin:4px 0 10px"><div id="qrSmall" role="img" aria-label="학생용 주소 QR 코드" style="width:132px;height:132px;background:#fff;border-radius:14px;padding:6px;flex:none"></div><p class="note" style="margin:0;font-size:13px">학생은 폰 카메라로 이 QR을 찍으면 방 번호 없이 바로 들어와요.<br>「크게 보여 주기」를 누르면 QR도 크게 나와요.</p></div>
 <button id="bigGo" class="btn gold" type="button">크게 보여 주기</button> <button id="watchGo" class="btn" type="button" title="학생들의 플레이 현황을 빔(TV)에 띄우는 화면을 새 탭으로 엽니다">📺 빔 화면 열기</button>
 <button id="copyGo" class="btn" type="button">학생용 주소 복사</button>
 <a id="lobbyGo" class="btn" href="play/lobby/#teacher" target="_blank" rel="noopener">대기실 보기</a>
@@ -178,13 +181,15 @@ a.card:hover{background:#2d3668}
 </div>
 </main>
 
-<div id="bigc" role="dialog" aria-label="방 번호 크게 보기"><p>학교탈출 · 방 번호</p><strong id="bigCode"></strong><em id="bigUrl"></em><p style="font-size:16px;opacity:.7;margin-top:18px">화면을 누르면 닫힙니다</p></div>
+<div id="bigc" role="dialog" aria-label="방 번호 크게 보기"><p>학교탈출 · 방 번호</p><div id="bigRow" style="display:flex;align-items:center;justify-content:center;gap:4vw;flex-wrap:wrap"><strong id="bigCode"></strong><div id="qrBig" role="img" aria-label="학생용 주소 QR 코드 (폰 카메라로 찍기)" style="width:min(32vw,54vh);height:min(32vw,54vh);background:#fff;border-radius:22px;padding:14px;box-sizing:border-box"></div></div><p style="font-size:clamp(16px,2.2vw,28px);margin-top:8px">📷 폰 카메라로 QR을 찍거나 방 번호를 입력하세요</p><em id="bigUrl"></em><p style="font-size:16px;opacity:.7;margin-top:18px">화면을 누르면 닫힙니다</p></div>
 
 <script>
 (function(){
 var $=function(id){return document.getElementById(id);},DAY=86400000,KN=['토끼','고양이','곰','여우','병아리'];
 function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function base(){return location.href.split('#')[0];}
+/* 학생용 주소(방 번호가 붙은 주소)를 QR 코드로: lib/qrcode.js(MIT, Kazuhiko Arase) → SVG */
+var qrFor='';function qrDraw(sid){if(!sid||!window.qrcode)return;var url=base()+'#r='+sid;if(qrFor===url)return;qrFor=url;try{var q=qrcode(0,'M');q.addData(url);q.make();var svg=q.createSvgTag({cellSize:4,margin:0,scalable:true});['qrSmall','qrBig'].forEach(function(id){var e=document.getElementById(id);if(e){e.innerHTML=svg;var v=e.querySelector('svg');if(v){v.style.width='100%';v.style.height='100%';v.setAttribute('aria-hidden','true');}}});}catch(e){}}
 function show(t){$('stu').hidden=t;$('tea').hidden=!t;document.body.className=t?'tmode':'';if(t)teacher();}
 
 /* ================= 학생 ================= */
@@ -247,7 +252,7 @@ function people(){var a=[];for(var k in players){var p=players[k];if(p&&p.name)a
 function draw(){if(!inited)return;var has=!!(sid&&meta);$('noRoom').hidden=has||!uid;$('roomBox').hidden=!has;$('teamBox').hidden=!has;if(!has)return;
 var ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&$('teamGrid').contains(ae)){pending=true;return;}pending=false;
 var playing=meta.state==='playing',n=meta.teamCount||5,P=people(),g=$('teamGrid'),i;
-if(document.activeElement!==$('kNow'))$('kNow').value=SE.keysNeed(meta);if(document.activeElement!==$('tMode'))$('tMode').value=meta&&meta.test?'1':'0';if(document.activeElement!==$('tShake'))$('tShake').value=meta&&(meta.shake===1||meta.shake===10)?String(meta.shake):'100';if(document.activeElement!==$('tFitQ'))$('tFitQ').value=String(meta&&meta.fitq>=1?(meta.fitq<=1?1:meta.fitq<=5?5:10):10);$('tMode').style.background=meta&&meta.test?'#ffd84a':'';var qn=$('qNote'),odd=meta&&(meta.quick||meta.test||(meta.shake&&meta.shake!==100)||(meta.fitq&&meta.fitq!==10));qn.textContent=meta&&meta.quick?'🧪 학생 시험 모드 켜짐: 열쇠 1개 · 짧은 보스전(가슴 100번·왼손·오른손만) · 최종전 30초 · 체력 단련실 10번 탭·퀴즈 1개 · 학생 화면에 🐞 신고 버튼. 실제 수업 전에 꼭 「수업용으로 되돌리기」!':odd?'⚠️ 시험용 설정이 남아 있어요. 실제 수업 전에 「수업용으로 되돌리기」를 눌러 주세요.':'✅ 수업용 설정이에요.';qn.style.color=odd?'#ffd84a':'#9fe0b4';var TO=(meta&&meta.topt)||{};[].forEach.call(document.querySelectorAll('#tOpts input'),function(c){if(document.activeElement!==c)c.checked=TO[c.getAttribute('data-k')]!==false;c.disabled=!(meta&&meta.test);});$('tOpts').style.opacity=meta&&meta.test?1:.45;$('roomNo').textContent=sid;$('roomState').textContent=playing?'게임 중':'대기 중';$('roomState').className=playing?'play':'';
+if(document.activeElement!==$('kNow'))$('kNow').value=SE.keysNeed(meta);if(document.activeElement!==$('tMode'))$('tMode').value=meta&&meta.test?'1':'0';if(document.activeElement!==$('tShake'))$('tShake').value=meta&&(meta.shake===1||meta.shake===10)?String(meta.shake):'100';if(document.activeElement!==$('tFitQ'))$('tFitQ').value=String(meta&&meta.fitq>=1?(meta.fitq<=1?1:meta.fitq<=5?5:10):10);$('tMode').style.background=meta&&meta.test?'#ffd84a':'';var qn=$('qNote'),odd=meta&&(meta.quick||meta.test||(meta.shake&&meta.shake!==100)||(meta.fitq&&meta.fitq!==10));qn.textContent=meta&&meta.quick?'🧪 학생 시험 모드 켜짐: 열쇠 1개 · 짧은 보스전(가슴 100번·왼손·오른손만) · 최종전 30초 · 체력 단련실 10번 탭·퀴즈 1개 · 학생 화면에 🐞 신고 버튼. 실제 수업 전에 꼭 「수업용으로 되돌리기」!':odd?'⚠️ 시험용 설정이 남아 있어요. 실제 수업 전에 「수업용으로 되돌리기」를 눌러 주세요.':'✅ 수업용 설정이에요.';qn.style.color=odd?'#ffd84a':'#9fe0b4';var TO=(meta&&meta.topt)||{};[].forEach.call(document.querySelectorAll('#tOpts input'),function(c){if(document.activeElement!==c)c.checked=TO[c.getAttribute('data-k')]!==false;c.disabled=!(meta&&meta.test);});$('tOpts').style.opacity=meta&&meta.test?1:.45;$('roomNo').textContent=sid;qrDraw(sid);$('roomState').textContent=playing?'게임 중':'대기 중';$('roomState').className=playing?'play':'';
 var on=P.filter(function(p){return p.on;}).length;$('pplCnt').textContent='들어온 학생 '+P.length+'명'+(on<P.length?' (끊김 '+(P.length-on)+'명)':'');
 $('startGo').textContent=playing?'대기실로 다시 모으기':'게임 시작';$('startGo').className=playing?'btn big':'btn gold big';
 $('teamHelp').textContent=playing?'게임 중입니다. 팀을 옮기면 그 학생은 새 팀의 공간으로 바로 옮겨집니다. 같은 장소라도 팀마다 따로 만든 공간이라 다른 팀과 만나지 않습니다.':'학생 이름 옆에서 팀을 바꿀 수 있습니다. "게임 시작"을 누르면 팀마다 정해 둔 출발 장소로 이동합니다(팀이 없는 학생은 자동으로 나눕니다).';
@@ -286,7 +291,7 @@ else{if(!people().length&&!confirm('아직 들어온 학생이 없어요. 그래
 SEN.ref('sessions/'+sid).update(u).then(function(){tnote('');},function(e){tnote(SEN.why(e));});};
 $('closeGo').onclick=function(){if(!sid||!confirm('방 '+sid+'을(를) 닫을까요? 학생들은 모두 첫 화면으로 돌아갑니다.'))return;var s=sid;SEN.ref('sessions/'+s).remove().then(function(){SEN.ref('teachers/'+uid+'/rooms/'+s).remove();if(sid===s)unwatch();tnote('방을 닫았어요.',true);},function(e){tnote(SEN.why(e));});};
 $('watchGo').onclick=function(){if(!sid)return;window.open('watch/?r='+sid,'se_watch');};
-$('bigGo').onclick=function(){if(!sid)return;$('bigCode').textContent=sid;$('bigUrl').textContent=base();$('bigc').style.display='flex';};
+$('bigGo').onclick=function(){if(!sid)return;$('bigCode').textContent=sid;$('bigUrl').textContent=base()+'#r='+sid;qrDraw(sid);$('bigc').style.display='flex';};
 $('bigc').onclick=function(){$('bigc').style.display='none';};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')$('bigc').style.display='none';});
 $('copyGo').onclick=function(){if(!sid)return;var url=base()+'#r='+sid,done=function(){$('copyMsg').textContent='복사했습니다: '+url;},fail=function(){$('copyMsg').textContent='이 주소를 길게 눌러 복사하세요: '+url;};
