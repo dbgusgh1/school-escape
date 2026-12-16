@@ -35,7 +35,7 @@ function counts(){var ids=F&&F.ids?Object.keys(F.ids):[],r=(F&&F.res)||{},a=0,o=
 function draw(){if(!list||!F)return;list.textContent='';var ids=F.ids?Object.keys(F.ids):[],r=F.res||{},h=F.here||{};
 ids.forEach(function(k){var s=r[k]==='alive'?'🏆 생존':r[k]==='out'?'💥 아웃':started||h[k]?'🏃 도전 중':'⏳ 오는 중';
 var c=r[k]==='alive'?'#3ec46d':r[k]==='out'?'#ef6a5e':'#343f7a';list.appendChild(el('span','background:'+c+';border-radius:999px;padding:3px 9px',(k===uid?'나':(names[k]||'친구'))+' '+s));});
-var c=counts();if(F.out&&box._sub)box._sub.textContent='팀 모두 동시에 · 끝까지 2명 이상 살아남으면 보스 격파!';if(F.out==='win'){head.textContent='🎉 최종전 승리! 보스 격파!';cd.textContent='살아남은 친구 '+c.a+'명';btn.style.display='inline-block';}
+var c=counts();if(F.out==='win'&&!window.__finWinS){window.__finWinS=1;if(SE.bgmSet)SE.bgmSet('win',true);}if(F.out&&box._sub)box._sub.textContent='팀 모두 동시에 · 끝까지 2명 이상 살아남으면 보스 격파!';if(F.out==='win'){head.textContent='🎉 최종전 승리! 보스 격파!';cd.textContent='살아남은 친구 '+c.a+'명';btn.style.display='inline-block';}
 else if(F.out==='fail'){head.textContent='😢 최종전 실패…';cd.textContent='살아남은 친구 '+c.a+'명 (필요 '+need()+'명) · 선생님이 부위 하나를 회복해요';btn.style.display='inline-block';}
 else if(!started){var ids0=F.ids?Object.keys(F.ids):[],hn=ids0.filter(function(k){return h[k];}).length;if(!F.start){cd.textContent='친구 기다리는 중 '+hn+'/'+ids0.length+'명 · 모두 와야 시작!';if(box._sub)box._sub.textContent='못 오는 친구가 있으면 선생님께 「최종전 승인」을 부탁하세요 🙋';}else{var s=Math.ceil((F.start-now())/1000);cd.textContent=s>0?s+'초 뒤 함께 시작!'+(F.ok&&hn<ids0.length?' (선생님 승인)':''):'시작!';if(box._sub)box._sub.textContent='팀 모두 동시에 · 끝까지 2명 이상 살아남으면 보스 격파!';}}
 else cd.textContent='살아남기 '+need()+'명 필요 · 생존 확정 '+c.a+'명';

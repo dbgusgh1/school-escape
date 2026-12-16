@@ -136,3 +136,31 @@ function vh(){var h=window.visualViewport?visualViewport.height:innerHeight;docu
 vh();window.addEventListener('resize',vh);if(window.visualViewport)visualViewport.addEventListener('resize',function(){vh();var a=document.activeElement;if(a&&a.tagName==='INPUT')setTimeout(function(){try{a.scrollIntoView({block:'center'});}catch(e){}},60);});
 document.addEventListener('focusin',function(e){var a=e.target;if(a&&a.tagName==='INPUT')setTimeout(function(){try{a.scrollIntoView({block:'center'});}catch(er){}},300);});
 })();
+/* 배경음악(BGM) — sound/*.mp3 (OpenGameArt CC0 곡, sound/README.md)
+   화면마다 SE.page 로 곡을 고름. 첫 터치 뒤에 시작(브라우저 자동 재생 막힘), 작게(Web Audio 로 음량 — 아이폰은 audio.volume 을 무시함).
+   게임 화면의 「소리 켬/끔」(#snd)을 누르면 배경음악도 함께 켜고 끔(localStorage se_bgm_off). 겹친 창(미니게임) 안에서는 틀지 않음 → 바깥 화면이 SE.bgmSet 으로 바꿈.
+   SE.bgmSet(이름, 한번만) : 이름 = lobby·science·gym·library·cafeteria·music·corridor·fitness·sports·mini·boss·final·win, ''=끄기 */
+(function(){if(typeof document==='undefined'||!window.SE||window.SE_BLOCKED)return;
+var GAIN={boss:.33,final:.33,cafeteria:.42,corridor:.58,fitness:.56,gym:.6,library:.69,lobby:.67,mini:.47,music:.73,science:.47,sports:.39,win:.72},VOL=0.42;
+var root=(function(){var cs=document.currentScript,s=(cs&&cs.src)||'';return s.replace(/gate\.js(\?.*)?$/,'');})();
+var p=SE.page||'',key='';
+var ROOMS={science:1,gym:1,library:1,cafeteria:1,music:1,corridor:1,fitness:1,boss:1,lobby:1};
+if(ROOMS[p])key=p;else if(p==='dodge-survival'){var fin=null;try{fin=JSON.parse(sessionStorage.getItem('se_final')||'null');}catch(e){}key=fin?'final':'sports';}
+else if(SE.MINI&&SE.MINI.indexOf(p)>=0)key='mini';else if(SE.DOOR_POOL&&SE.DOOR_POOL.indexOf(p)>=0)key='sports';
+var inFrame=false;try{inFrame=window.parent!==window;}catch(e){inFrame=true;}
+var AC=null,G=null,el=null,cur='',want=key,once=false,unlocked=false;
+function off(){try{return localStorage.getItem('se_bgm_off')==='1';}catch(e){return false;}}
+function setOff(v){try{localStorage.setItem('se_bgm_off',v?'1':'0');}catch(e){}apply();}
+function apply(){if(!el)return;if(!want||off()||document.hidden){try{el.pause();}catch(e){}return;}
+if(cur!==want){cur=want;el.src=root+'sound/'+want+'.mp3';el.loop=!once;}
+if(G)G.gain.value=VOL*(GAIN[want]||.5);else el.volume=VOL*(GAIN[want]||.5);var r=el.play();if(r&&r.catch)r.catch(function(){});}
+function unlock(){if(unlocked)return;unlocked=true;el=new Audio();el.preload='auto';el.setAttribute('playsinline','');
+try{var C=window.AudioContext||window.webkitAudioContext;if(C){AC=new C();var src=AC.createMediaElementSource(el);G=AC.createGain();src.connect(G);G.connect(AC.destination);if(AC.resume)AC.resume();}}catch(e){AC=null;G=null;}
+el.addEventListener('ended',function(){if(once){once=false;want=key;apply();}});apply();}
+SE.bgmSet=function(k,one){want=k||'';once=!!one;cur='';if(el)apply();};
+SE.bgmOff=function(v){setOff(v);};SE.bgmIsOff=off;
+if(inFrame||!key)return;
+document.addEventListener('pointerup',unlock,{capture:true,once:true});document.addEventListener('keydown',unlock,{capture:true,once:true});
+document.addEventListener('visibilitychange',function(){if(AC&&!document.hidden&&AC.resume)AC.resume();apply();});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#snd');if(!t)return;setTimeout(function(){var txt=t.textContent||'';setOff(/끔|꺼짐|off/i.test(txt)&&!/켬/.test(txt)?true:/켬/.test(txt)?false:!off());},0);},true);
+})();
