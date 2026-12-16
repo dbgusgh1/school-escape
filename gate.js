@@ -84,6 +84,19 @@ josa:function(w,a,b){var c=String(w||'').charCodeAt(String(w||'').length-1);if(c
 viaName:function(){var S=window.SE_SPACE,g=(S&&S.viaG)||'';if(!g&&S){try{var l=JSON.parse(sessionStorage.getItem('se_via')||'null');if(l&&l.place===SE.page&&l.sid===S.sid)g=l.game;}catch(e){}}var k=g?SE.index(g):-1;return k<0?'':GAMES[k][1];},
 allowed:function(id){if(SE.index(id)<0)return false;return SE.isTeacher()||!!SE.room();}};
 window.SE=SE;
+/* 학생 전체 화면(2026-12-16): 학생 화면(첫 화면·게임 화면)에서 처음 화면을 누르는 순간 전체 화면으로 바꿈(브라우저는 누르기 없이 바꾸는 것을 막음).
+   페이지를 옮기면 브라우저가 전체 화면을 풀기 때문에 화면마다 첫 누르기에서 다시 켬(학생이 껐어도 다음 화면에서 다시 켜짐).
+   아이폰 Safari 는 전체 화면을 지원하지 않음 → 홈 화면에 추가해서 열면 주소창 없이 열리도록 메타 태그만 붙임. 교사(시험용 탭 아님)에게는 하지 않음. */
+(function(){try{
+var head=document.head||document.documentElement;[['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','black-translucent']].forEach(function(m){var e=document.createElement('meta');e.name=m[0];e.content=m[1];head.appendChild(e);});
+if(SE.isTeacher()||/\/watch\//.test(location.pathname))return;
+var D=document,de=D.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+function isFS(){return !!(D.fullscreenElement||D.webkitFullscreenElement);}
+SE.fullscreen=function(){if(!can||isFS())return;try{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){});}catch(e){}};
+if(!can)return;
+function first(){SE.fullscreen();}
+D.addEventListener('pointerup',first,{capture:true,once:true});
+}catch(e){}})();
 /* 게임 화면에서만: 방 번호 없이 들어오면 첫 화면으로 돌려보냄 */
 var parts=location.pathname.split('/').filter(Boolean),last=parts[parts.length-1]||'',at=/\.html?$/i.test(last)?parts.length-2:parts.length-1;
 if(at>=1&&parts[at-1]==='play'){var id=parts[at];SE.page=id;
