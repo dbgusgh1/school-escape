@@ -21,7 +21,7 @@ if(!window.SE||!window.SEN||window.SE_BLOCKED||!SE.page)return;
 if(SE.isTeacher()&&/try/.test(String(location.hash||'')))return; /* 교사의 "해 보기"는 혼자 하는 체험판 그대로 */
 var sid=SE.room();if(!sid)return;
 var place=SE.page,uid='',base=null,team=0,roster={},gone=false,chip=null,open=false,cbs=[];
-var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);},test:false,shake:100,opt:null,o:function(k){return !!S.test&&!(S.opt&&S.opt[k]===false);},onTest:function(cb){tcbs.push(cb);try{cb(S.test,S.shake);}catch(e){}}};var tcbs=[];window.SE_SPACE=S;
+var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);},test:false,shake:100,fitQ:10,opt:null,o:function(k){return !!S.test&&!(S.opt&&S.opt[k]===false);},onTest:function(cb){tcbs.push(cb);try{cb(S.test,S.shake);}catch(e){}}};var tcbs=[];window.SE_SPACE=S;
 var isRoom=SE.isRoom(place),clRef=null,clCb=null;
 function from(p){try{sessionStorage.setItem('se_from',p);}catch(e){}}
 S.selfClear=false;
@@ -58,7 +58,7 @@ if(document.body)mount();else window.addEventListener('DOMContentLoaded',mount);
 SEN.onStatus(function(){if(!team)draw();});
 SEN.ready(function(err){if(err){draw();return;}uid=SEN.uid;S.uid=uid;base=SEN.ref('sessions/'+sid);
 /* 방 상태: 닫히면 첫 화면으로, 교사가 다시 모으면 대기실로 */
-base.child('meta').on('value',function(s){var m=s.val();S.test=!!(m&&m.test);S.opt=(m&&m.topt)||null;S.shake=(m&&m.shake===1)?1:100;tcbs.forEach(function(f){try{f(S.test,S.shake);}catch(e){}});if(chip)draw();if(!m||m.state==='ended'){SE.clearRoom();go('../../index.html#ended');}else if(m.state!=='playing')go('../lobby/#student');});
+base.child('meta').on('value',function(s){var m=s.val();S.test=!!(m&&m.test);S.opt=(m&&m.topt)||null;S.shake=(m&&(m.shake===1||m.shake===10))?m.shake:100;S.fitQ=(m&&m.fitq>=1&&m.fitq<=10)?Math.floor(m.fitq):10;tcbs.forEach(function(f){try{f(S.test,S.shake);}catch(e){}});if(chip)draw();if(!m||m.state==='ended'){SE.clearRoom();go('../../index.html#ended');}else if(m.state!=='playing')go('../lobby/#student');});
 /* 명단: 내 팀이 바뀌면 그 팀의 공간으로 */
 base.child('players').on('value',function(s){roster=s.val()||{};var me=roster[uid];if(!me||!me.name||!me.team){go('../lobby/#student',400);return;}if(me.team!==team)enter(me.team);else draw();});
 SEN.onConnect(function(){if(team)present();});});
