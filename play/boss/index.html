@@ -439,7 +439,7 @@ function chestNet(){return sumOf(ST.taps,myTaps)-HEAL_TAPS*sumOf(ST.fails);}
 function chestLeft(){return Math.max(0,CHEST_N-chestNet());}
 function deadN(){return PARTS.filter(function(P){return P.dead;}).length;}
 function hpNow(){return Math.max(0,MAXHP-TAP_DMG*Math.max(0,Math.min(CHEST_N,chestNet()))-PART_DMG*deadN());}
-function hud(){var h=hpNow();$('hpf').style.width=(h/MAXHP*100)+'%';$('ht').textContent=fmt(h);var s=Math.floor(clock);$('hh').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;
+function hud(){var h=hpShow();$('hpf').style.width=(h/MAXHP*100)+'%';$('ht').textContent=fmt(h);var s=Math.floor(clock);$('hh').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;
 var c=CHEST.el;if(c){var left=chestLeft();c.textContent='';c.appendChild(document.createTextNode(left>0?'가슴 터치!':'가슴 완료'));var i=document.createElement('i');i.textContent=left>0?'팀 남은 '+fmt(left)+'번 · 나 '+fmt(myTaps/tapW())+'번':'가슴은 50% 다 깎음';c.appendChild(i);c.className='chip chest'+(left>0?'':' dead')+(stunT>0||banLeft()>0?' stun':'');}
 var r=h/MAXHP;while(hpMark>0&&TAUNT.hp.length&&r<=hpMarkNext()){var m=hpMarkNext();hpMark=m;var line=TAUNT.hp.filter(function(q){return q[0]===m;})[0];if(line&&phase==='play'&&!over)taunt('hp',line[1]);}}
 function hpMarkNext(){var a=TAUNT.hp.filter(function(q){return q[0]<hpMark;});return a.length?a[0][0]:-1;}
@@ -517,7 +517,30 @@ function revive(P){P.dead=false;(P.gray||[]).forEach(function(q){q[0].material=q
 function breakNow(P){P.dead=true;chipText(P);sfx('win');shake=0.6;if(phase==='play'){banner(P.name+' 격파!',1300);var left=PARTS.filter(function(q){return !q.dead;}).length,ev=ST.ev||{},gn=(ev.k==='win'&&ev.p===P.k&&ev.g)?gameInfo(ev.g)[1]:'';if(!window.TT)tech(pickT(['으윽, 내 손목이!','이럴 수가… 제법이군!','크헉! 방심했다!','다, 다리에 힘이…','아직 안 끝났다!']),'foe');else if(left===1)TT.say('lastPart',{force:true})||TT.say('part',{force:true,v:{부위:P.name,게임:gn,n:left}});else if(left>1)TT.say('part',{force:true,v:{부위:P.name,게임:gn,n:left}});}
 var grp=P.k==='lh'?BU.armsP[1]:P.k==='rh'?BU.armsP[0]:P.k==='ll'?BU.legs[1]:P.k==='rl'?BU.legs[0]:null;P.gray=[];P.marks=[];if(grp){grp.traverse(function(m){if(m.material&&m.material.color&&m.material.gradientMap){P.gray.push([m,m.material]);m.material=TM('#9aa1ad');}});}else{var bd=add(boss,box(0.34,0.08,0.02),'#fbf3e2',0,P.p[1],0.2);bd.rotation.z=0.7;var bd2=add(boss,box(0.34,0.08,0.02),'#fbf3e2',0,P.p[1],0.2);bd2.rotation.z=-0.7;P.marks=[bd,bd2];}
 hud();}
-function checkWin(){if(over||phase!=='play')return;if(hpNow()<=0){flush(true);setTimeout(function(){if(hpNow()<=0)victory();},900);}}
+/* ---------- 최종전: HP 1% 가 되면 팀 모두 공 피하기 서바이벌(final.js) → 2명 이상 살아남으면 격파 ----------
+   state/final = {at, ids:{uid:true}, here, res/{uid}:'alive'|'out', out:'win'|'fail', handled}
+   실패하면 한 명이 handled 를 잡고 부위 하나를 되살린 뒤 final 을 지움(→ 다시 격파하면 또 최종전). 혼자 하는 체험판은 예전처럼 0이 되면 끝. */
+var FINAL_HP=MAXHP*0.01,finSeen=null,finMsgSeen=null;
+function finWon(){return !!(ST.final&&ST.final.out==='win');}
+function hpShow(){var h=hpNow();if(CO&&!finWon()&&h<FINAL_HP)h=FINAL_HP;return finWon()?0:h;}
+function finalCheck(){if(!CO||over||phase!=='play'||!stReady)return;var F=ST.final;
+if(F&&F.out==='win'){hud();victory();return;}
+if(F&&F.out==='fail'){finFail(F);return;}
+if(F){finGo(F);return;}
+if(hpNow()>FINAL_HP)return;
+var ids={};mateIds().forEach(function(k){ids[k]=true;});var v={at:Math.round(SEN.now()),ids:ids},r=SP.ref.child('state/final');
+if(r.transaction)r.transaction(function(cur){return cur||v;}).catch(coErr);else r.set(v).catch(coErr);}
+function finGo(F){if(finSeen===F.at)return;finSeen=F.at;sfx('join');shake=0.8;banner('HP 1%! 최종전!',2200);
+if(window.TT)TT.show('마지막이다! 공 피하기로 승부하자! 두 명 이상 살아남아 봐라!',3.2);
+if(!F.ids||!F.ids[myId]||(F.res&&F.res[myId])){toast('팀 친구들이 최종전 중이에요! 응원해 주세요 📣');return;}
+toast('🔥 팀 모두 공 피하기 서바이벌로! 80초 동안 2명 이상 살아남으면 보스 격파!');
+setTimeout(function(){sset('se_final',JSON.stringify({sid:SE.room(),at:F.at}));location.replace('../dodge-survival/');},2800);}
+function finFail(F){var h=SP.ref.child('state/final/handled');
+var go=function(){var dead=PARTS.filter(function(P){return P.dead;}),P=dead.length?dead[Math.floor(Math.random()*dead.length)]:null,alive=0,k,r=F.res||{};for(k in r)if(r[k]==='alive')alive++;
+var u={final:null,finMsg:{at:Math.round(SEN.now()),p:P?P.k:'',a:alive}};if(P)u['dead/'+P.k]=null;SP.ref.child('state').update(u).catch(coErr);};
+if(h.transaction)h.transaction(function(cur){return cur?undefined:true;},function(e,ok){if(ok)go();});else if(!F.handled)h.set(true).then(go,coErr);}
+setInterval(function(){finalCheck();if(!stReady)return;var m=ST.finMsg;if(finMsgSeen===null)finMsgSeen=(m&&m.at)||0;if(m&&m.at&&m.at!==finMsgSeen){finMsgSeen=m.at;if(phase==='play'){var P=PK[m.p];sfx('ouch');banner('최종전 실패!',1600);toast('살아남은 친구 '+(m.a||0)+'명… 선생님이 '+(P?P.name:'부위')+'을(를) 회복했어요! 다시 격파하면 또 최종전!');if(window.TT)TT.show('하하! 다시 해 봐라!',2.6);}}},700);
+function checkWin(){if(over||phase!=='play')return;if(CO){if(hpNow()<=FINAL_HP){flush(true);finalCheck();}return;}if(hpNow()<=0){flush(true);setTimeout(function(){if(hpNow()<=0)victory();},900);}}
 function victory(){if(over)return;if(CO){if(!ST.doneAt)SP.ref.child('state/doneAt').set(SEN.TS).catch(coErr);SP.clear().catch(coErr);}over=true;winT=0.001;PARTS.concat([CHEST]).forEach(function(P){P.el.style.display='none';});sfx('win');confetti(120);banner('수행평가 통과!',2600);tech('"…좋다. 너희는 통과다. 조심해서 집에 가라."','best',5);if(window.TT)setTimeout(function(){TT.say('victory',{force:true,dur:4});},1200);
 setTimeout(function(){var s=Math.floor(clock);showCard('win','학교 탈출 성공!','체육 선생님의 마지막 수행평가를 통과했습니다.\n걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 내가 누른 가슴 '+fmt(myTaps/tapW())+'번\n\n교문이 열렸습니다. '+(CO?'우리 팀 모두 집에 갈 수 있습니다!\n\n선생님의 안내를 기다려 주세요.':'모둠 모두 집에 갈 수 있습니다!'),CO?[['확인',null,1]]:[['다시 하기',function(){location.reload();}],['확인',null,1]],3);},7000);}
 $('snd').onclick=function(){muted=!muted;$('snd').textContent=muted?'소리 끔':'소리 켬';sfx('click');};
