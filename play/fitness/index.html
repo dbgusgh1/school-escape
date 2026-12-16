@@ -26,7 +26,8 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:flex-end;gap:8px;padding:10px;pointer-events:none}
 #top .btn{pointer-events:auto;font-size:14px;padding:7px 11px}
 #ttl{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#c0392b;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 16px;font-size:20px;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
-#say{position:absolute;left:50%;top:62px;transform:translateX(-50%);max-width:min(520px,92vw);background:#ffe1dc;border:3px solid var(--ink);border-radius:18px;padding:7px 16px;font-size:18px;text-align:center;box-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .25s;pointer-events:none}
+#say{position:absolute;left:50%;top:calc(100px + env(safe-area-inset-top));z-index:40;transform:translateX(-50%);max-width:min(520px,92vw);background:#ffe1dc;border:3px solid var(--ink);border-radius:18px;padding:7px 16px;font-size:18px;text-align:center;box-shadow:0 3px 0 var(--ink);opacity:0;transition:opacity .25s,top .2s,font-size .2s;pointer-events:none}
+#say.mid{top:22%;width:max-content;max-width:86vw;font-size:23px;line-height:1.35;padding:12px 22px;border-width:4px;box-shadow:0 5px 0 var(--ink);animation:sayPop .35s ease-out}@keyframes sayPop{0%{transform:translateX(-50%) scale(.6)}70%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
 #panel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,94vw);background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);overflow:hidden;max-height:62vh;overflow-y:auto}
 #ph{margin:0;font-weight:400;font-size:19px;padding:9px 16px;color:#fff;background:var(--violet);border-bottom:4px solid var(--ink)}
 #pp{margin:10px 16px;font-size:16px;line-height:1.55;white-space:pre-line}
@@ -193,7 +194,8 @@ function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioCont
 function sfx(n){if(n==='rep')tone(620+Math.random()*80,0,0.07,'square',0.05);if(n==='ok')[784,1175].forEach(function(f,i){tone(f,i*0.07,0.16);});if(n==='no'){tone(220,0,0.2,'sawtooth',0.08);tone(160,0.12,0.25,'sawtooth',0.07);}
 if(n==='whistle'){tone(2100,0,0.5,'square',0.04);tone(2300,0.03,0.45,'square',0.025);}if(n==='free')[523,659,784,1047].forEach(function(f,i){tone(f,i*0.1,0.3);});if(n==='step')[440,660].forEach(function(f,i){tone(f,i*0.08,0.14);});}
 $('snd').onclick=function(){muted=!muted;$('snd').textContent=muted?'소리 끔':'소리 켬';audio();};
-var sayT=0,noteT=0,idleT=0;function say(t){var e=$('say');e.textContent='체육 선생님: "'+t+'"';e.style.opacity=1;sayT=2.8;}
+var sayT=0,noteT=0,idleT=0;/* (37차) 선생님 말: 두 번에 한 번은 화면 가운데에 크게(3.6초), 나머지는 위쪽(2.8초) */
+var sayN=0;function say(t){var e=$('say');sayN++;var mid=sayN%2===1;e.classList.remove('mid');void e.offsetWidth;if(mid)e.classList.add('mid');e.textContent='체육 선생님: "'+t+'"';e.style.opacity=1;sayT=mid?3.6:2.8;}
 function note(t){var e=$('note');e.textContent=t;e.style.opacity=1;noteT=2.6;}
 function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','#8f74dc','#ffffff'];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cs[i%cs.length];e.style.animationDuration=(2.2+Math.random()*1.6)+'s';e.style.animationDelay=(Math.random()*0.6)+'s';f.appendChild(e);}setTimeout(function(){f.textContent='';},4200);}
 /* ---------- 1단계: 흔들기 ---------- */

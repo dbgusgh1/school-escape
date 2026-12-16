@@ -188,7 +188,7 @@ var cl=(D.teams[t]||{}).cleared||{},op=st(t,'corridor').open||{};
 g.textAlign='center';g.textBaseline='middle';g.font=Math.max(14,s*0.62)+'px Jua, sans-serif';
 MARK[f].forEach(function(m){var col=m[0]==='🎮'?'#b04cff':m[0]==='큰 계단'?'#2e9e62':m[3]==='gate'?'#f2b632':cl[m[3]]?'#3ec46d':op[m[3]]?'#4c8fe6':'#ef6a5e';g.fillStyle=col;g.beginPath();g.arc(X(m[1]),Y(m[2]),s*0.32,0,7);g.fill();
 g.fillStyle='#fff';g.fillText(m[0]==='큰 계단'?'계단':m[0]+(cl[m[3]]?' ✔':op[m[3]]?' 열림':''),X(m[1]),Y(m[2])-s*0.75);});
-(pos[f]||[]).forEach(function(p,i){var x=X(p.x/8),y=Y(p.z/8);g.fillStyle=T(t).h;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(x,y,s*0.42,0,7);g.fill();g.stroke();
+(pos[f]||[]).forEach(function(p,i){var x=X(p.x/10.4),y=Y(p.z/10.4);g.fillStyle=T(t).h;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(x,y,s*0.42,0,7);g.fill();g.stroke();
 g.fillStyle='#fff';g.font=Math.max(15,s*0.7)+'px Jua, sans-serif';g.fillText(p.n,x,y+s*0.95);});}
 function drawFocus(){var t=focus,tm=T(t),ms=members(t);if(!t)return;$('fname').textContent=tm.n+' 크게 보기';$('fname').style.color=tm.h;
 var boss=inBoss(t)||done(t);$('maps').style.display=boss?'none':'grid';$('boss').style.display=boss?'flex':'none';
