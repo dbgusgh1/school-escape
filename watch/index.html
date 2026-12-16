@@ -19,6 +19,7 @@ header{display:flex;align-items:center;gap:1.4vw;font-size:2.4vh}
 header h1{margin:0;font-size:3.4vh;font-weight:400;color:var(--gold)}
 header .pill{background:var(--card);border-radius:999px;padding:.6vh 1.4vw}
 header .sp{flex:1}
+#bugs{margin-top:1vh;background:#2b2238;border-radius:1.6vh;padding:1vh 1vw;font-size:1.9vh;display:none;max-height:26vh;overflow:auto}#bugs b{font-weight:400;color:#ffb3a8}
 #main{display:grid;grid-template-columns:62fr 38fr;gap:1.6vw;min-height:0}
 .panel{background:var(--card);border-radius:2.4vh;padding:1.8vh 1.4vw;min-height:0;display:flex;flex-direction:column}
 .panel h2{margin:0 0 1vh;font-size:2.8vh;font-weight:400}
@@ -83,7 +84,7 @@ footer .ev.new{color:var(--gold)}
     <div id="members"></div>
    </div>
   </section>
-  <section class="panel" aria-label="전체 팀 현황판"><h2>전체 팀 현황</h2><div id="board"></div></section>
+  <section class="panel" aria-label="전체 팀 현황판"><h2>전체 팀 현황</h2><div id="board"></div><div id="bugs" aria-label="학생 신고 모음"></div></section>
  </div>
  <footer id="ticker" aria-live="polite"><b>소식</b><span class="ev">아직 소식이 없어요</span></footer>
 </div>
@@ -114,7 +115,7 @@ function sp(t,place){return D.spaces['T'+t+'_'+place]||{};}
 function st(t,place){return sp(t,place).state||{};}
 function cnt(o){var n=0;for(var k in (o||{}))if(o[k])n++;return n;}
 function sum(o){var n=0;for(var k in (o||{}))n+=+o[k]||0;return n;}
-function bossHP(t){var s=st(t,'boss'),net=Math.max(0,Math.min(CHEST_N,sum(s.taps)-HEAL_TAPS*sum(s.fails))),h=Math.max(0,MAXHP-TAP_DMG*net-PART_DMG*cnt(s.dead));
+function bossHP(t){var q=!!D.meta.quick,CN=q?100:CHEST_N,TD=q?1000:TAP_DMG,HT=q?5:HEAL_TAPS,s=st(t,'boss'),net=Math.max(0,Math.min(CN,sum(s.taps)-HT*sum(s.fails))),h=Math.max(0,MAXHP-TD*net-PART_DMG*cnt(s.dead));
 var F=s.final;if(F&&F.out==='win')return 0;if(h<MAXHP*0.01)h=MAXHP*0.01;return h;}
 function keysOf(t){var c=(D.teams[t]||{}).cleared||{},n=0;for(var k in c)if(c[k]&&SE.isRoom(k))n++;return n;}
 function done(t){var c=(D.teams[t]||{}).cleared||{};return !!c.boss;}
@@ -126,8 +127,9 @@ function inBoss(t){var s=st(t,'boss');if(s.go&&!done(t))return true;return membe
 function roomProg(t,place){if(!SE.isRoom(place))return '';var s=st(t,place);return ' · 쪽지 '+cnt(s.notes)+'/4 · 자물쇠 '+cnt(s.locks)+'/5';}
 /* ---------- 소식(알림 띠): 이전 상태와 비교 ---------- */
 function snap(){var o={};teamNums().forEach(function(t){var c=(D.teams[t]||{}).cleared||{},co=st(t,'corridor'),b=st(t,'boss');
-o[t]={cl:Object.keys(c).filter(function(k){return c[k];}),open:Object.keys(co.open||{}),dead:Object.keys(b.dead||{}).filter(function(k){return b.dead[k];}),fin:b.final?b.final.at:0,fout:b.final?b.final.out||'':'',boost:co.boost?co.boost.at:0,go:!!b.go};});return o;}
-function nameOf(uid){var p=D.players[uid];return p&&p.name?p.name:'친구';}
+var bg={};Object.keys(D.spaces).forEach(function(k){if(k.indexOf('T'+t+'_')===0){var bb=(D.spaces[k].state||{}).bugs||{};for(var x in bb)bg[x]=bb[x];}});
+o[t]={bugs:Object.keys(bg),bugv:bg,cl:Object.keys(c).filter(function(k){return c[k];}),open:Object.keys(co.open||{}),dead:Object.keys(b.dead||{}).filter(function(k){return b.dead[k];}),fin:b.final?b.final.at:0,fout:b.final?b.final.out||'':'',boost:co.boost?co.boost.at:0,go:!!b.go};});return o;}
+function nameOf(uid){if(uid==='quick')return '시험 모드';var p=D.players[uid];return p&&p.name?p.name:'친구';}
 function ev(t,txt){events.unshift({t:t,txt:txt,at:Date.now()});events=events.slice(0,8);drawTicker();if(!pinned){focus=t;autoT=0;dirty=true;}}
 var gotT=false,gotS=false;
 function diff(){if(!gotT||!gotS)return;var cur=snap();if(!prev){prev=cur;return;}
@@ -138,13 +140,16 @@ b.dead.forEach(function(k){if(a.dead.indexOf(k)<0){var by=(st(t,'boss').dead||{}
 if(b.go&&!a.go)ev(t,'⚔️ '+n+' 보스전 시작!');
 if(b.fin&&b.fin!==a.fin)ev(t,'🔥 '+n+' 최종전 시작! 공 피하기 서바이벌');
 if(b.fout&&b.fout!==a.fout)ev(t,b.fout==='win'?'🏆 '+n+' 최종전 승리! 보스 격파!':'😢 '+n+' 최종전 실패… 선생님 회복');
-if(b.boost&&b.boost!==a.boost)ev(t,'⚡ '+n+' 미니게임 승리! 이동 부스터 ×2');});
+if(b.boost&&b.boost!==a.boost)ev(t,'⚡ '+n+' 미니게임 승리! 이동 부스터 ×2');
+(b.bugs||[]).forEach(function(k){if((a.bugs||[]).indexOf(k)<0){var g=b.bugv[k]||{};ev(t,'🐞 '+n+' '+(g.name||'친구')+' · '+SE.placeName(g.place||'')+' · '+(g.k||'')+(g.t?' “'+g.t+'”':''));}});});
 prev=cur;}
 function drawTicker(){var f=$('ticker');f.textContent='';var b=document.createElement('b');b.textContent='소식';f.appendChild(b);
 if(!events.length){var s=document.createElement('span');s.className='ev';s.textContent='아직 소식이 없어요';f.appendChild(s);return;}
 events.forEach(function(e,i){var s=document.createElement('span');s.className='ev'+(i===0&&Date.now()-e.at<8000?' new':'');s.textContent=e.txt;f.appendChild(s);});}
 /* ---------- 현황판 ---------- */
-function drawBoard(){var bd=$('board');bd.textContent='';var need=SE.keysNeed(D.meta);
+function drawBugs(){var all=[];Object.keys(D.spaces).forEach(function(k){var m=/^T(\d)_(.+)$/.exec(k);if(!m)return;var bb=(D.spaces[k].state||{}).bugs||{};for(var x in bb){var g=bb[x]||{};all.push([+g.at||0,m[1],g]);}});var e=$('bugs');e.style.display=all.length?'block':'none';if(!all.length)return;all.sort(function(x,y){return y[0]-x[0];});e.textContent='';var h=document.createElement('b');h.textContent='🐞 학생 신고 '+all.length+'개';e.appendChild(h);
+all.slice(0,30).forEach(function(r){var g=r[2],d=document.createElement('div'),tm=new Date(r[0]);d.textContent=(r[0]?tm.getHours()+':'+('0'+tm.getMinutes()).slice(-2)+' ':'')+T(+r[1]).n+' '+(g.name||'친구')+' · '+SE.placeName(g.place||'')+' · '+(g.k||'')+(g.t?' “'+g.t+'”':'');e.appendChild(d);});}
+function drawBoard(){drawBugs();var bd=$('board');bd.textContent='';var need=SE.keysNeed(D.meta);
 teamNums().forEach(function(t){var tm=T(t),ms=members(t),k=keysOf(t),c=(D.teams[t]||{}).cleared||{},card=document.createElement('div');
 card.className='team'+(done(t)?' win':'')+(t===focus?' focus':'');card.style.borderLeftColor=tm.h;card.setAttribute('role','button');card.tabIndex=0;
 card.onclick=card.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;pin(t);};
@@ -178,7 +183,7 @@ else{var s=st(t,'boss'),h=bossHP(t);$('hpf').style.width=(h/MAXHP*100)+'%';$('hp
 var pe=$('parts');pe.textContent='';PARTS.forEach(function(P){var d=document.createElement('div'),by=(s.dead||{})[P[0]];d.className='part'+(by?' dead':'');d.textContent=(by?'💥 ':'')+P[1]+(by?' 격파 · '+nameOf(by):'');pe.appendChild(d);});
 var F=s.final,fe=$('final');fe.style.display=F?'block':'none';if(F){var ids=Object.keys(F.ids||{}),r=F.res||{},al=0;ids.forEach(function(k){if(r[k]==='alive')al++;});var need=Math.min(2,Math.max(1,ids.length));
 $('fh').textContent=F.out==='win'?'🏆 최종전 승리! 보스 격파!':F.out==='fail'?'😢 최종전 실패…':'🔥 최종전! 공 피하기 서바이벌';
-var left=Math.ceil((F.at+12000+80000-now())/1000);$('fs').textContent=F.out?'살아남은 친구 '+al+'명 (필요 '+need+'명)':(left>80?'곧 시작! '+(left-80)+'초':left>0?'남은 시간 '+left+'초 · 살아남기 '+need+'명 필요':'결과를 기다리는 중…');
+var GT=(F.time||80),left=Math.ceil((F.at+12000+GT*1000-now())/1000);$('fs').textContent=F.out?'살아남은 친구 '+al+'명 (필요 '+need+'명)':(left>GT?'곧 시작! '+(left-GT)+'초':left>0?'남은 시간 '+left+'초 · 살아남기 '+need+'명 필요':'결과를 기다리는 중…');
 var w=$('fw');w.textContent='';ids.forEach(function(k){var e=document.createElement('span');e.textContent=nameOf(k)+' '+(r[k]==='alive'?'🏆 생존':r[k]==='out'?'💥 아웃':'🏃 도전 중');e.style.background=r[k]==='alive'?'#2d7a46':r[k]==='out'?'#8a3a34':'#2b3466';w.appendChild(e);});}}
 var me=$('members');me.textContent='';ms.forEach(function(m){var p=m[1],d=document.createElement('div');d.className='mem';d.appendChild(document.createTextNode(p.name+' '));var sm=document.createElement('small');sm.textContent=placeTxt(p)+roomProg(t,p.place)+(p.online===false?'':'');d.appendChild(sm);me.appendChild(d);});}
 /* ---------- 연결: sessions/{방} 을 읽기만 ---------- */

@@ -375,6 +375,8 @@ function nameOf2(id){var r=(SP.roster()||{})[id];return r&&r.name?String(r.name)
 function coErr(e){toast(window.SEN?SEN.why(e):'저장하지 못했어요');}
 function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function isTest(){return CO&&SP.o('boss');}
+/* 학생 시험 모드(meta.quick): 가슴 100번(한 번에 1,000), 진 게임 회복 5번, 부위는 왼손·오른손만(배·다리는 처음부터 격파 처리), 최종전 30초·난이도 하 */
+var QUICK_DEAD=['bd','ll','rl'];function qk(){var q=CO&&SP.quick;CHEST_N=q?100:1000;TAP_DMG=q?1000:100;HEAL_TAPS=q?5:50;}
 /* 우리 팀에서 지금 접속 중인 학생 */
 function mateIds(){var ro=SP.roster()||{},a=[];for(var k in ro){var r=ro[k];if(r&&r.name&&r.team===SP.team&&(r.online||k===myId))a.push(k);}if(a.indexOf(myId)<0)a.push(myId);return a.sort();}
 function coParty(){if(!CO)return;if(SP.key!==key0){location.reload();return;}var ids=mateIds(),here=SP.here||{},ro=SP.roster()||{},e=$('party'),n=0,id;e.textContent='';
@@ -386,7 +388,7 @@ for(id in here){if(id===myId||MC[id]||!ro[id]||!ro[id].name)continue;var used={}
 MC[id]=mkT(ro[id].animal||0,sl[0],sl[1],String(ro[id].name),T.c,T.h);MC[id].slot=si;if(phase==='lobby'){sfx('join');toast(String(ro[id].name)+'(이)가 교문 앞에 도착했어요');}}
 for(id in MC){if(!here[id]){scene.remove(MC[id].g);var ti=team.indexOf(MC[id]);if(ti>=0)team.splice(ti,1);delete MC[id];}}}
 /* 시작 버튼: 이미 시작했으면 바로 합류, 아니면 모두 모였을 때만 시작 신호를 보냄 */
-function coOK(){if(ST.go){begun=true;return true;}if(!allIn){sfx('click');toast('팀 친구가 모두 교문 앞에 모여야 시작할 수 있어요');return false;}SP.ref.child('state/go').set(SEN.TS).catch(coErr);return false;}
+function coOK(){if(ST.go){begun=true;return true;}if(!allIn){sfx('click');toast('팀 친구가 모두 교문 앞에 모여야 시작할 수 있어요');return false;}var u={go:SEN.TS};if(SP.quick)QUICK_DEAD.forEach(function(k){u['dead/'+k]='quick';});SP.ref.child('state').update(u).catch(coErr);return false;}
 if(CO){TC.y='#f2b632';HOOD.y='#d99a1c';
 (function(){var me0=(SP.roster()||{})[myId]||{},T=SE.TEAMS[SP.team]||{c:'b'},o=team.pop();scene.remove(o.g);mkT(me0.animal||0,0,2.6,'나',T.c);})();
 $('backc').onclick=function(){location.replace('../corridor/');};
@@ -508,7 +510,7 @@ var u={};u['fails/'+myId]=((ST.fails&&ST.fails[myId])||0)+1;u.ev={k:'fail',by:my
 
 /* ---------- 팀 상태를 화면에 반영 ---------- */
 function applyBoss(){var D=ST.dead||{};
-PARTS.forEach(function(P){if(D[P.k]&&!P.dead){breakNow(P);if(phase==='play')toast((D[P.k]===myId?'내가':nameOf(D[P.k])+'(이)가')+' '+P.name+' 격파! 선생님 HP −20,000');}else if(!D[P.k]&&P.dead)revive(P);});
+PARTS.forEach(function(P){if(D[P.k]&&!P.dead){breakNow(P);if(phase==='play'&&D[P.k]!=='quick')toast((D[P.k]===myId?'내가':nameOf(D[P.k])+'(이)가')+' '+P.name+' 격파! 선생님 HP −20,000');}else if(!D[P.k]&&P.dead)revive(P);});
 var ev=ST.ev||null,ek=ev?String(ev.at)+'|'+ev.by+'|'+ev.k:'';
 if(evSeen===null)evSeen=ek;else if(ek&&ek!==evSeen){evSeen=ek;if(ev.k==='fail'&&phase==='play'){var P=PK[ev.p],gi=gameInfo(ev.g);sfx('ouch');banner('선생님 회복!',1200);taunt('fail');toast((ev.by===myId?'내가':nameOf(ev.by)+'(이)가')+' '+(P?P.name+' ':'')+gi[1]+'에서 졌어요. 선생님 HP +5,000 (가슴 50번 늘어남)');}}
 var bn=(ST.ban&&+ST.ban[myId])||0;if(bn>banUntil){banUntil=bn;if(banLeft()>0)showBan('',0);}
@@ -528,7 +530,7 @@ if(F&&F.out==='win'){hud();victory();return;}
 if(F&&F.out==='fail'){finFail(F);return;}
 if(F){finGo(F);return;}
 if(hpNow()>FINAL_HP)return;
-var ids={};mateIds().forEach(function(k){ids[k]=true;});var v={at:Math.round(SEN.now()),ids:ids},r=SP.ref.child('state/final');
+var ids={};mateIds().forEach(function(k){ids[k]=true;});var v={at:Math.round(SEN.now()),ids:ids,time:SP.quick?30:80,lv:SP.quick?0:1},r=SP.ref.child('state/final');
 if(r.transaction)r.transaction(function(cur){return cur||v;}).catch(coErr);else r.set(v).catch(coErr);}
 function finGo(F){if(finSeen===F.at)return;finSeen=F.at;sfx('join');shake=0.8;banner('HP 1%! 최종전!',2200);
 if(window.TT)TT.show('마지막이다! 공 피하기로 승부하자! 두 명 이상 살아남아 봐라!',3.2);
@@ -536,7 +538,7 @@ if(!F.ids||!F.ids[myId]||(F.res&&F.res[myId])){toast('팀 친구들이 최종전
 toast('🔥 팀 모두 공 피하기 서바이벌로! 80초 동안 2명 이상 살아남으면 보스 격파!');
 setTimeout(function(){sset('se_final',JSON.stringify({sid:SE.room(),at:F.at}));location.replace('../dodge-survival/');},2800);}
 function finFail(F){var h=SP.ref.child('state/final/handled');
-var go=function(){var dead=PARTS.filter(function(P){return P.dead;}),P=dead.length?dead[Math.floor(Math.random()*dead.length)]:null,alive=0,k,r=F.res||{};for(k in r)if(r[k]==='alive')alive++;
+var go=function(){var dead=PARTS.filter(function(P){return P.dead&&!(SP.quick&&QUICK_DEAD.indexOf(P.k)>=0);}),P=dead.length?dead[Math.floor(Math.random()*dead.length)]:null,alive=0,k,r=F.res||{};for(k in r)if(r[k]==='alive')alive++;
 var u={final:null,finMsg:{at:Math.round(SEN.now()),p:P?P.k:'',a:alive}};if(P)u['dead/'+P.k]=null;SP.ref.child('state').update(u).catch(coErr);};
 if(h.transaction)h.transaction(function(cur){return cur?undefined:true;},function(e,ok){if(ok)go();});else if(!F.handled)h.set(true).then(go,coErr);}
 setInterval(function(){finalCheck();if(!stReady)return;var m=ST.finMsg;if(finMsgSeen===null)finMsgSeen=(m&&m.at)||0;if(m&&m.at&&m.at!==finMsgSeen){finMsgSeen=m.at;if(phase==='play'){var P=PK[m.p];sfx('ouch');banner('최종전 실패!',1600);toast('살아남은 친구 '+(m.a||0)+'명… 선생님이 '+(P?P.name:'부위')+'을(를) 회복했어요! 다시 격파하면 또 최종전!');if(window.TT)TT.show('하하! 다시 해 봐라!',2.6);}}},700);
@@ -559,7 +561,7 @@ showCard('info','체육 선생님','"여기까지 온 걸 칭찬해 주마. 하�
 $('banok').onclick=function(){if(banLeft()<=0)$('ban').style.display='none';};
 if(CO){(function(){var seenEsc=null;SEN.ref('sessions/'+SP.sid+'/teams').on('value',function(q){var T=q.val()||{},now={};for(var t in T){if(T[t]&&T[t].cleared&&T[t].cleared.boss&&String(t)!==String(SP.team))now[t]=1;}if(seenEsc===null){seenEsc=now;return;}for(var t2 in now){if(!seenEsc[t2]){seenEsc[t2]=1;var nm=(SE.TEAMS[t2]&&SE.TEAMS[t2].n)||(t2+'팀');if(!over){banner(nm+'이 학교를 탈출했어요!',2600);toast(nm+'이 학교를 탈출했어요! 우리 팀도 끝까지 힘내요!');sfx('join');}}}},function(){});})();
 SEN.ref('sessions/'+SP.sid+'/spaces/T'+SP.team+'_corridor/state/played').on('value',function(q){PLAYED=q.val()||{};},function(){});
-if(SP.onTest)SP.onTest(function(){coParty();hud();});
+qk();if(SP.onTest)SP.onTest(function(){qk();coParty();hud();});
 SP.ref.child('state').on('value',function(q){var prevOthers=sumOf(ST.taps,0);ST=q.val()||{};
 if(firstST){firstST=false;myTaps=Math.max(myTaps,+((ST.taps||{})[myId])||0);sentTaps=myTaps;stReady=true;}
 var d=sumOf(ST.taps,0)-prevOthers,ks=Object.keys(MC);if(d>0&&ks.length&&phase==='play'){for(var b=0;b<Math.min(3,Math.ceil(d/8));b++)throwBall(MC[ks[Math.floor(Math.random()*ks.length)]]);idleT=0;}

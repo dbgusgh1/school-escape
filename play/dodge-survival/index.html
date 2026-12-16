@@ -479,7 +479,7 @@ window.addEventListener('keyup',function(e){keysDown[e.key]=0;});
 window.addEventListener('blur',function(){keysDown={};joyOff();});
 $('snd').onclick=function(){muted=!muted;$('snd').textContent=muted?'소리 끔':'소리 켬';sfx('click');};
 $('go').onclick=function(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-applyDiff(LV);timeLeft=CFG.TIME;lives=CFG.LIVES;$('hl').innerHTML=new Array(CFG.LIVES+1).join('<i>♥</i>');$('room').textContent='공 피하기 · '+DIFF[LV].name;sfx('join');$('title').style.display='none';$('top').style.display='flex';$('chips').style.display='flex';setStage(0);phase='ready';banner('준비…',900);say(null,'start');
+applyDiff(LV);if(window.SE_FINAL&&SE_FINAL.time){CFG.TIME=SE_FINAL.time;CFG.STAGES=buildStages();CFG.GIANT_AT=[];for(var s9=CFG.GIANT_FROM;s9<CFG.TIME;s9+=CFG.GIANT_EVERY)CFG.GIANT_AT.push(s9);}timeLeft=CFG.TIME;lives=CFG.LIVES;$('hl').innerHTML=new Array(CFG.LIVES+1).join('<i>♥</i>');$('room').textContent='공 피하기 · '+DIFF[LV].name;sfx('join');$('title').style.display='none';$('top').style.display='flex';$('chips').style.display='flex';setStage(0);phase='ready';banner('준비…',900);say(null,'start');
 setTimeout(function(){banner('시작!',800);phase='play';hud();$('joy').style.display='block';$('dash').style.display='block';$('note').style.display='block';$('note').textContent='왼쪽 조이스틱(방향키)으로 피하고, 대시(스페이스)로 휙!';},1000);};
 /* 난이도 고르기(문 앞 게임 기본은 중) */
 [].forEach.call(document.querySelectorAll('#lv .btn'),function(b){b.onclick=function(){LV=+b.getAttribute('data-l');[].forEach.call(document.querySelectorAll('#lv .btn'),function(x){x.className='btn'+(x===b?' gold':'');});$('lvd').textContent=DIFF[LV].desc;sfx('click');};});

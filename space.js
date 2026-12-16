@@ -21,7 +21,7 @@ if(!window.SE||!window.SEN||window.SE_BLOCKED||!SE.page)return;
 if(SE.isTeacher()&&/try/.test(String(location.hash||'')))return; /* 교사의 "해 보기"는 혼자 하는 체험판 그대로 */
 var sid=SE.room();if(!sid)return;
 var place=SE.page,uid='',base=null,team=0,roster={},gone=false,chip=null,open=false,cbs=[];
-var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);},test:false,shake:100,fitQ:10,opt:null,o:function(k){return !!S.test&&!(S.opt&&S.opt[k]===false);},onTest:function(cb){tcbs.push(cb);try{cb(S.test,S.shake);}catch(e){}}};var tcbs=[];window.SE_SPACE=S;
+var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);},test:false,quick:false,shake:100,fitQ:10,opt:null,o:function(k){return !!S.test&&!(S.opt&&S.opt[k]===false);},onTest:function(cb){tcbs.push(cb);try{cb(S.test,S.shake);}catch(e){}}};var tcbs=[];window.SE_SPACE=S;
 var isRoom=SE.isRoom(place),clRef=null,clCb=null;
 function from(p){try{sessionStorage.setItem('se_from',p);}catch(e){}}
 S.selfClear=false;
@@ -43,11 +43,11 @@ function names(){var a=[];for(var k in S.here){var r=roster[k];if(r&&r.name)a.pu
 function draw(){cbs.forEach(function(cb){try{cb();}catch(e){}});if(!chip)return;
 if(!team){chip.textContent=SEN.err||'연결하는 중…';chip.style.background='#8d93a8';chip.style.color='#fff';return;}
 var T=SE.TEAMS[team]||{n:team+'팀',h:'#8d93a8'},n=names();chip.style.background=T.h;chip.style.color=team===5?'#2f2745':'#fff';
-chip.textContent=(S.test?'[테스트 모드] ':'')+T.n+' · '+SE.placeName(place)+' · 함께 '+Math.max(1,n.length)+'명'+(open&&n.length?'\n'+n.join(', '):'');}
+chip.textContent=(S.test?'[테스트 모드] ':S.quick?'[시험 모드] ':'')+T.n+' · '+SE.placeName(place)+' · 함께 '+Math.max(1,n.length)+'명'+(open&&n.length?'\n'+n.join(', '):'');}
 function present(){if(!S.ref)return;var me=base.child('players/'+uid),sp=S.ref.child('players/'+uid);me.child('online').onDisconnect().set(false);sp.onDisconnect().remove();me.update({online:true,place:place});sp.update({at:SEN.TS});}
 function enter(t){var moved=!!team;if(S.ref){var old=S.ref.child('players/'+uid);S.ref.child('players').off();old.onDisconnect().cancel();old.remove();}
 team=t;S.team=t;S.key='T'+t+'_'+place;S.ref=base.child('spaces/'+S.key);S.here={};
-S.ref.child('players').on('value',function(s){S.here=s.val()||{};draw();});present();watchClear();
+S.ref.child('players').on('value',function(s){S.here=s.val()||{};draw();});present();watchClear();bugShow();
 S.viaG='';if(isRoom)base.child('spaces/T'+t+'_corridor/state/via/'+place).once('value').then(function(q){S.viaG=q.val()||'';}).catch(function(){});
 if(moved)say('선생님이 '+(SE.TEAMS[t]?SE.TEAMS[t].n:t+'팀')+'으로 옮겼어요');}
 function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9998;background:#2f2745;color:#fff;border:2px solid #f2b632;border-radius:999px;padding:9px 16px;font:16px Jua,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3200);}
@@ -55,10 +55,23 @@ function mount(){chip=document.createElement('button');chip.type='button';chip.i
 chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;visibility:visible;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;white-space:pre-line;text-align:left;max-width:72vw;cursor:pointer';
 chip.onclick=function(){open=!open;draw();};document.body.appendChild(chip);draw();}
 if(document.body)mount();else window.addEventListener('DOMContentLoaded',mount);
+/* 🐞 이상해요 신고: 테스트 모드·학생 시험 모드일 때만 오른쪽 아래에 보임.
+   우리 팀 공간 state/bugs/{키} = {by, name, at, place, k(종류), t(한 줄)} → 교사 빔 화면에 모임(보안 규칙 그대로: 팀 state 아래) */
+var bugBtn=null,bugBox=null;
+function bugShow(){if(!document.body)return;if(!bugBtn){bugBtn=document.createElement('button');bugBtn.type='button';bugBtn.textContent='🐞';bugBtn.setAttribute('aria-label','이상한 점 선생님께 알리기');
+bugBtn.style.cssText='position:fixed;right:10px;bottom:150px;z-index:9997;width:46px;height:46px;border-radius:50%;border:3px solid #2f2745;background:#fff;font-size:22px;box-shadow:0 3px 0 #2f2745;cursor:pointer;display:none';bugBtn.onclick=bugOpen;document.body.appendChild(bugBtn);}
+bugBtn.style.display=(S.test||S.quick)&&S.ref?'block':'none';}
+function bugOpen(){if(bugBox){bugBox.remove();bugBox=null;return;}var o=document.createElement('div');bugBox=o;o.setAttribute('role','dialog');o.setAttribute('aria-label','이상한 점 알리기');
+o.style.cssText='position:fixed;right:10px;bottom:204px;z-index:9999;width:min(300px,86vw);background:#fbf3e2;color:#2f2745;border:3px solid #2f2745;border-radius:16px;padding:10px;font:15px Jua,sans-serif;box-shadow:0 4px 0 #2f2745';
+var h=document.createElement('div');h.textContent='🐞 선생님께 알리기';h.style.cssText='font-size:17px;margin-bottom:6px';o.appendChild(h);
+var inp=document.createElement('input');inp.type='text';inp.maxLength=60;inp.placeholder='한 줄로 (안 써도 돼요)';inp.setAttribute('aria-label','무엇이 이상한지 한 줄로');inp.style.cssText='width:100%;box-sizing:border-box;font:15px Jua,sans-serif;padding:7px;border:2px solid #2f2745;border-radius:10px;margin-bottom:6px';
+['멈췄어요','넘어가지 않아요','화면이 이상해요','너무 어려워요','기타'].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.style.cssText='font:15px Jua,sans-serif;margin:3px 3px 0 0;padding:6px 10px;border:2px solid #2f2745;border-radius:999px;background:#fff;cursor:pointer';
+b.onclick=function(){if(!S.ref)return;var me=roster[uid]||{},key=Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.ref.child('state/bugs/'+key).set({by:uid,name:String(me.name||''),at:SEN.TS,place:place,k:k,t:String(inp.value||'').slice(0,60)}).then(function(){say('선생님께 알렸어요. 고마워요!');},function(){say('보내지 못했어요');});o.remove();bugBox=null;};o.appendChild(b);});
+o.insertBefore(inp,o.children[1]);document.body.appendChild(o);inp.focus();}
 SEN.onStatus(function(){if(!team)draw();});
 SEN.ready(function(err){if(err){draw();return;}uid=SEN.uid;S.uid=uid;base=SEN.ref('sessions/'+sid);
 /* 방 상태: 닫히면 첫 화면으로, 교사가 다시 모으면 대기실로 */
-base.child('meta').on('value',function(s){var m=s.val();S.test=!!(m&&m.test);S.opt=(m&&m.topt)||null;S.shake=(m&&(m.shake===1||m.shake===10))?m.shake:100;S.fitQ=(m&&m.fitq>=1&&m.fitq<=10)?Math.floor(m.fitq):10;tcbs.forEach(function(f){try{f(S.test,S.shake);}catch(e){}});if(chip)draw();if(!m||m.state==='ended'){SE.clearRoom();go('../../index.html#ended');}else if(m.state!=='playing')go('../lobby/#student');});
+base.child('meta').on('value',function(s){var m=s.val();S.test=!!(m&&m.test);S.opt=(m&&m.topt)||null;S.shake=(m&&(m.shake===1||m.shake===10))?m.shake:100;S.fitQ=(m&&m.fitq>=1&&m.fitq<=10)?Math.floor(m.fitq):10;S.quick=!!(m&&m.quick);bugShow();tcbs.forEach(function(f){try{f(S.test,S.shake);}catch(e){}});if(chip)draw();if(!m||m.state==='ended'){SE.clearRoom();go('../../index.html#ended');}else if(m.state!=='playing')go('../lobby/#student');});
 /* 명단: 내 팀이 바뀌면 그 팀의 공간으로 */
 base.child('players').on('value',function(s){roster=s.val()||{};var me=roster[uid];if(!me||!me.name||!me.team){go('../lobby/#student',400);return;}if(me.team!==team)enter(me.team);else draw();});
 SEN.onConnect(function(){if(team)present();});});

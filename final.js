@@ -12,7 +12,7 @@ function sset(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStor
 var f=null;try{f=JSON.parse(sget('se_final')||'null');}catch(e){}
 var sid=SE.room();if(!f||!sid||f.sid!==sid||!f.at)return;
 window.SE_FINAL=f;
-var LEAD=12000,GAME=80000,GRACE=25000;
+var LEAD=12000,GAME=80000,GRACE=25000;function gameMs(){return ((F&&F.time)||80)*1000;}
 var uid='',base=null,team=0,fref=null,F=null,started=false,myRes='',gone=false,names={},box=null,list=null,head=null,cd=null,btn=null;
 function now(){return SEN.now?SEN.now():Date.now();}
 function back(){if(gone)return;gone=true;sset('se_final',null);location.replace('../boss/');}
@@ -21,14 +21,14 @@ function mount(){var st=el('style');st.textContent='#title .lv,#title [data-l],#
 box=el('div','position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:9996;width:min(460px,94vw);background:rgba(23,28,54,.94);color:#fff;border:3px solid #ffd84a;border-radius:18px;padding:10px 14px;font:15px/1.45 Jua,sans-serif;text-align:center;box-shadow:0 4px 0 #0008');
 box.setAttribute('role','status');box.setAttribute('aria-live','polite');
 head=el('div','font-size:19px;color:#ffd84a','🔥 최종전! 공 피하기 서바이벌');box.appendChild(head);
-var sub=el('div','font-size:13px;opacity:.85','팀 모두 동시에 · 80초 동안 2명 이상 살아남으면 보스 격파!');box.appendChild(sub);box._sub=sub;
+var sub=el('div','font-size:13px;opacity:.85','팀 모두 동시에 · 끝까지 2명 이상 살아남으면 보스 격파!');box.appendChild(sub);box._sub=sub;
 cd=el('div','font-size:20px;margin:3px 0','');box.appendChild(cd);
 list=el('div','display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:13px');box.appendChild(list);
 btn=el('button','display:none;margin-top:8px;font:17px Jua,sans-serif;border:3px solid #2f2745;border-radius:999px;padding:8px 18px;background:#ffd84a;color:#2f2745;cursor:pointer','교문 앞으로 ▶');btn.type='button';btn.onclick=back;box.appendChild(btn);
 document.body.appendChild(box);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 function need(){var n=F&&F.ids?Object.keys(F.ids).length:1;return Math.min(2,Math.max(1,n));}
-function counts(){var ids=F&&F.ids?Object.keys(F.ids):[],r=(F&&F.res)||{},a=0,o=0,late=now()>f.at+LEAD+GAME+GRACE;ids.forEach(function(k){if(r[k]==='alive')a++;else if(r[k]==='out'||late)o++;});return {n:ids.length,a:a,o:o,p:ids.length-a-o};}
+function counts(){var ids=F&&F.ids?Object.keys(F.ids):[],r=(F&&F.res)||{},a=0,o=0,late=now()>f.at+LEAD+gameMs()+GRACE;ids.forEach(function(k){if(r[k]==='alive')a++;else if(r[k]==='out'||late)o++;});return {n:ids.length,a:a,o:o,p:ids.length-a-o};}
 function draw(){if(!list||!F)return;list.textContent='';var ids=F.ids?Object.keys(F.ids):[],r=F.res||{},h=F.here||{};
 ids.forEach(function(k){var s=r[k]==='alive'?'🏆 생존':r[k]==='out'?'💥 아웃':started||h[k]?'🏃 도전 중':'⏳ 오는 중';
 var c=r[k]==='alive'?'#3ec46d':r[k]==='out'?'#ef6a5e':'#343f7a';list.appendChild(el('span','background:'+c+';border-radius:999px;padding:3px 9px',(k===uid?'나':(names[k]||'친구'))+' '+s));});
@@ -40,7 +40,7 @@ var playing=started&&!F.out;box.style.padding=playing?'5px 10px':'10px 14px';box
 function decide(){if(!F||F.out||!fref)return;var c=counts(),res=c.a>=need()?'win':(c.a+c.p<need()?'fail':'');if(!res)return;
 var r=fref.child('out');if(r.transaction)r.transaction(function(cur){return cur||res;});else r.set(res).catch(function(){});}
 function report(v){if(myRes)return;myRes=v;if(fref)fref.child('res/'+uid).set(v).catch(function(){});}
-function startGame(){if(started)return;started=true;if(F&&F.res&&F.res[uid]){myRes=F.res[uid];var t=document.getElementById('title');if(t)t.style.display='none';draw();return;}var l=document.querySelector('[data-l="1"]');if(l)l.click();var g=document.getElementById('go');if(g)g.click();draw();}
+function startGame(){if(started)return;started=true;if(F&&F.res&&F.res[uid]){myRes=F.res[uid];var t=document.getElementById('title');if(t)t.style.display='none';draw();return;}window.SE_FINAL.time=(F&&F.time)||80;var l=document.querySelector('[data-l="'+((F&&F.lv!==undefined)?F.lv:1)+'"]');if(l)l.click();var g=document.getElementById('go');if(g)g.click();draw();}
 /* 게임이 이기면 won()/winBtns(), 지면 loseBtns() 를 부름 */
 window.SE_DOOR={final:true,
 won:function(){report('alive');fix();},
