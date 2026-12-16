@@ -105,3 +105,24 @@ if(!SE.allowed(id)){try{var st=document.createElement('style');st.textContent='h
 window.addEventListener('DOMContentLoaded',function(){if(!SE.isTeacher())return;var a=document.createElement('a');a.href='../../index.html';a.textContent='교사 화면';a.setAttribute('aria-label','교사 화면으로 돌아가기');
 a.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.72);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(a);});}
 })();
+/* 가로 화면(키 작은 폰)에서 설명·퀴즈 카드 작게 + 답 칸이 키보드에 가리지 않게 */
+(function(){if(typeof document==='undefined')return;
+var css='@media (orientation:landscape) and (max-height:540px){'+
+'#ov{padding:6px!important;align-items:center!important}#ov.top{padding-top:6px!important}'+
+'#card{max-height:calc(var(--seh,100vh) - 14px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;max-width:min(640px,94vw)!important;padding-bottom:8px!important;border-width:3px!important;border-radius:16px!important;box-shadow:0 4px 0 #2f2745!important}'+
+'#ct{font-size:15px!important;padding:6px 14px!important;border-bottom-width:3px!important}'+
+'#cb{font-size:13px!important;line-height:1.45!important;margin:6px 14px!important}'+
+'#card.clue #cb{line-height:20px!important;background:repeating-linear-gradient(transparent 0 19px,#e6d9bd 19px 20px)!important}'+
+'#stars{font-size:24px!important;letter-spacing:3px!important}'+
+'#btns{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:6px!important;padding:0 14px!important}'+
+'#btns .btn{font-size:14px!important;padding:7px 12px!important;min-height:0!important}#btns .btn b{width:22px!important;height:22px!important;font-size:12px!important}'+
+'#inrow{margin:0 14px 5px!important}#ans{font-size:16px!important;padding:5px 10px!important}#inrow .btn{font-size:14px!important;padding:6px 12px!important}'+
+'#hintbox{font-size:12px!important;line-height:1.4!important;margin:0 14px 6px!important;padding:4px 8px!important}'+
+'#panel{max-height:calc(var(--seh,100vh) - 20px)!important;bottom:6px!important;border-width:3px!important}#qq{font-size:14px!important;margin:2px 0 6px!important}#quiz{padding:0 12px 8px!important}#quiz .btn{font-size:14px!important;padding:6px 12px!important}#ph{font-size:15px!important;padding:5px 12px!important}#pp{font-size:13px!important;margin:5px 12px!important;line-height:1.4!important}#qo{display:grid;grid-template-columns:1fr 1fr;gap:5px}#qo .btn{margin:0!important;font-size:13px!important;padding:6px 10px!important}#rep{font-size:17px!important;padding:8px 22px!important;margin:2px auto 8px!important}#cnt{font-size:17px!important;margin:3px 0!important}'+
+'}';
+function add(){var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);}
+if(document.head)add();else document.addEventListener('DOMContentLoaded',add);
+function vh(){var h=window.visualViewport?visualViewport.height:innerHeight;document.documentElement.style.setProperty('--seh',Math.round(h)+'px');}
+vh();window.addEventListener('resize',vh);if(window.visualViewport)visualViewport.addEventListener('resize',function(){vh();var a=document.activeElement;if(a&&a.tagName==='INPUT')setTimeout(function(){try{a.scrollIntoView({block:'center'});}catch(e){}},60);});
+document.addEventListener('focusin',function(e){var a=e.target;if(a&&a.tagName==='INPUT')setTimeout(function(){try{a.scrollIntoView({block:'center'});}catch(er){}},300);});
+})();
