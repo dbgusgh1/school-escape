@@ -53,7 +53,12 @@ var TAB=sget('se_tab')||'';
 if(!TAB&&/(^|[#&])test($|&)/.test(String(location.hash||''))){TAB=Math.random().toString(36).slice(2,8);sput('se_tab',TAB);}
 function okSid(s){return /^[0-9]{6}$/.test(String(s||''));}
 var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,DOOR_POOL:DOOR_POOL,MINI:MINI,
-pickMini:function(){var last='';try{last=sessionStorage.getItem('se_mlast')||'';}catch(e){}var a=MINI.filter(function(g){return g!==last;});var g=a[Math.floor(Math.random()*a.length)];try{sessionStorage.setItem('se_mlast',g);}catch(e){}return g;},
+/* (41차) 한 번 한 미니게임은 다시 안 나옴: 이 기기 localStorage se_mp_{방 번호} 에 한 게임 목록. 다 해 보면 목록을 비우고 처음부터 */
+miniPlayed:function(){try{return JSON.parse(localStorage.getItem('se_mp_'+(SE.room()||'x'))||'[]');}catch(e){return [];}},
+markMini:function(g){try{var a=SE.miniPlayed();if(a.indexOf(g)<0)a.push(g);localStorage.setItem('se_mp_'+(SE.room()||'x'),JSON.stringify(a));sessionStorage.setItem('se_mlast',g);}catch(e){}},
+miniLeft:function(){var p=SE.miniPlayed();var a=MINI.filter(function(g){return p.indexOf(g)<0;});if(!a.length){try{localStorage.removeItem('se_mp_'+(SE.room()||'x'));}catch(e){}a=MINI.slice();}return a;},
+miniName:function(g){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===g)return GAMES[i][1];return g;},
+pickMini:function(){var last='';try{last=sessionStorage.getItem('se_mlast')||'';}catch(e){}var a=SE.miniLeft(),b=a.filter(function(g){return g!==last;});if(b.length)a=b;var g=a[Math.floor(Math.random()*a.length)];SE.markMini(g);return g;},
 
 isDoorGame:function(g){return DOOR_POOL.indexOf(g)>=0;},
 /* 그 문에서 고를 두 게임: 팀·방 번호·장소·이미 한 게임으로 정해지는 순서(팀원 모두 같음) */

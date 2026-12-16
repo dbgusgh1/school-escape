@@ -409,7 +409,10 @@ if(ok){WQ.n++;sfx('win');$('wqM').textContent='정답! ('+WQ.n+'/5)';}else{b.cla
 wqDots();if(WQ.n>=5){wqDone();return;}setTimeout(function(){if($('wq').style.display==='flex')wqNext();},ok?700:1500);}
 function wqBtn(t,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.onclick=fn;$('wqR').appendChild(b);return b;}
 function wqDone(){$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉';$('wqO').textContent='';$('wqR').textContent='';
-wqBtn('🎮 미니게임 하러 가기','gold',function(){if(ST.go){wqClose();return;}var g=SE.pickMini();try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;wqClose();bossMini(g);}).focus();wqBtn('여기서 기다릴래요','',wqClose);}
+/* (41차) 미니게임은 직접 고르기: 아직 안 해 본 미니게임만 버튼으로(다 해 봤으면 처음부터 다시) */
+$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉 하고 싶은 미니게임을 골라요';var left=SE.miniLeft?SE.miniLeft():[SE.pickMini()],first=null;
+left.forEach(function(g){var b=wqBtn('🎮 '+(SE.miniName?SE.miniName(g):g),'gold',function(){if(ST.go){wqClose();return;}if(SE.markMini)SE.markMini(g);try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;wqClose();bossMini(g);});if(!first)first=b;});
+if(first)first.focus();wqBtn('여기서 기다릴래요','',wqClose);}
 function wqOpen(){$('wq').style.display='flex';if(WQ.n>=5)wqDone();else{wqNext();wqBtn('닫기','',wqClose);}}
 function wqClose(){$('wq').style.display='none';}
 /* 미니게임은 이 화면 위에 겹친 창(iframe)으로 → 전체 화면 유지, 교문 앞 자리도 그대로(이 화면이 계속 접속해 있음). 보스전이 시작되면 저절로 닫힘 */
