@@ -51,6 +51,7 @@ header .sp{flex:1}
 #final .who{display:flex;flex-wrap:wrap;gap:.6vw;justify-content:center;margin-top:1vh}
 #final .who span{border-radius:999px;padding:.5vh 1vw;font-size:2.2vh;background:var(--card2)}
 #board{overflow:auto}
+.okb{font:inherit;font-size:1.9vh;border:0;border-radius:999px;padding:.5vh 1vw;background:#3ec46d;color:#fff;cursor:pointer;margin-left:.6vw;animation:okp 1.2s ease-in-out infinite}@keyframes okp{50%{filter:brightness(1.25)}}
 #solo{margin-top:1vh;background:#222a52;border-radius:1.6vh;padding:1vh 1vw;font-size:2vh;display:flex;align-items:center;gap:1vw;flex-wrap:wrap}
 #solo .st{border-radius:999px;padding:.3vh 1vw;background:#5a5f7a}#solo.on .st{background:#2d7a46}
 #solo button{font:inherit;font-size:1.9vh;border:0;border-radius:999px;padding:.6vh 1.2vw;background:var(--gold,#f2b632);color:#2f2745;cursor:pointer}
@@ -168,7 +169,10 @@ card.onclick=card.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter'&&
 var r1=document.createElement('div');r1.className='t1';var nm=document.createElement('span');nm.textContent=tm.n;nm.style.color=tm.h;r1.appendChild(nm);
 var ky=document.createElement('span');ky.className='keys';ky.textContent='🔑'.repeat(Math.min(k,need))+'·'.repeat(Math.max(0,need-k));r1.appendChild(ky);
 var s=document.createElement('span');s.className='st';var bst=st(t,'boss');
-s.textContent=done(t)?'탈출 성공 '+rankOf(t)+'등 · '+fmtT((+bst.doneAt||0)-(+D.meta.startedAt||0)):bst.final&&!bst.final.out?'🔥 최종전 중':inBoss(t)?'보스 HP '+Math.ceil(bossHP(t)/MAXHP*100)+'%':k>=need?'교문으로!':'열쇠 '+k+'/'+need;r1.appendChild(s);card.appendChild(r1);
+s.textContent=done(t)?'탈출 성공 '+rankOf(t)+'등 · '+fmtT((+bst.doneAt||0)-(+D.meta.startedAt||0)):bst.final&&!bst.final.out?(bst.final.start?'🔥 최종전 중':'🔥 최종전 대기'):inBoss(t)?'보스 HP '+Math.ceil(bossHP(t)/MAXHP*100)+'%':k>=need?'교문으로!':'열쇠 '+k+'/'+need;r1.appendChild(s);
+var FF=bst.final;if(FF&&!FF.out&&!FF.start){var fi=Object.keys(FF.ids||{}),fh=fi.filter(function(k){return (FF.here||{})[k];}).length,ab=document.createElement('button');ab.type='button';ab.className='okb';ab.textContent='✅ 최종전 승인 ('+fh+'/'+fi.length+'명)';ab.title='못 들어온 친구가 있어도 온 친구끼리 시작해요';
+ab.onclick=function(e){e.stopPropagation();if(!confirm(tm.n+' 최종전을 지금 온 '+fh+'명으로 시작할까요?'))return;SEN.ref('sessions/'+sid+'/spaces/T'+t+'_boss/state/final/ok').set(true).catch(function(){alert('승인하지 못했어요. 다시 눌러 주세요.');});};ab.onkeydown=function(e){e.stopPropagation();};r1.appendChild(ab);}
+card.appendChild(r1);
 var r2=document.createElement('div');r2.className='t2';var where={};ms.forEach(function(m){var w=placeTxt(m[1]);where[w]=(where[w]||0)+1;});
 var wt=Object.keys(where).map(function(w){return w+' '+where[w]+'명';}).join(' · ');r2.appendChild(document.createTextNode((ms.length?ms.length+'명 · ':'팀원 없음')+wt));
 var br=document.createElement('div');Object.keys(c).filter(function(x){return c[x]&&SE.isRoom(x);}).forEach(function(x){var ch=document.createElement('span');ch.className='chip';ch.textContent='✔ '+SE.placeName(x);br.appendChild(ch);});r2.appendChild(br);card.appendChild(r2);bd.appendChild(card);});}
@@ -195,7 +199,7 @@ else{var s=st(t,'boss'),h=bossHP(t);$('hpf').style.width=(h/MAXHP*100)+'%';$('hp
 var pe=$('parts');pe.textContent='';PARTS.forEach(function(P){var d=document.createElement('div'),by=(s.dead||{})[P[0]];d.className='part'+(by?' dead':'');d.textContent=(by?'💥 ':'')+P[1]+(by?' 격파 · '+nameOf(by):'');pe.appendChild(d);});
 var F=s.final,fe=$('final');fe.style.display=F?'block':'none';if(F){var ids=Object.keys(F.ids||{}),r=F.res||{},al=0;ids.forEach(function(k){if(r[k]==='alive')al++;});var need=Math.min(2,Math.max(1,ids.length));
 $('fh').textContent=F.out==='win'?'🏆 최종전 승리! 보스 격파!':F.out==='fail'?'😢 최종전 실패…':'🔥 최종전! 공 피하기 서바이벌';
-var GT=(F.time||80),left=Math.ceil((F.at+12000+GT*1000-now())/1000);$('fs').textContent=F.out?'살아남은 친구 '+al+'명 (필요 '+need+'명)':(left>GT?'곧 시작! '+(left-GT)+'초':left>0?'남은 시간 '+left+'초 · 살아남기 '+need+'명 필요':'결과를 기다리는 중…');
+var GT=(F.time||80),left=F.start?Math.ceil((F.start+GT*1000-now())/1000):GT+99;$('fs').textContent=!F.start&&!F.out?'모두 모이면 시작 · '+Object.keys(F.ids||{}).filter(function(k){return (F.here||{})[k];}).length+'/'+Object.keys(F.ids||{}).length+'명 도착':F.out?'살아남은 친구 '+al+'명 (필요 '+need+'명)':(left>GT?'곧 시작! '+(left-GT)+'초':left>0?'남은 시간 '+left+'초 · 살아남기 '+need+'명 필요':'결과를 기다리는 중…');
 var w=$('fw');w.textContent='';ids.forEach(function(k){var e=document.createElement('span');e.textContent=nameOf(k)+' '+(r[k]==='alive'?'🏆 생존':r[k]==='out'?'💥 아웃':'🏃 도전 중');e.style.background=r[k]==='alive'?'#2d7a46':r[k]==='out'?'#8a3a34':'#2b3466';w.appendChild(e);});}}
 var me=$('members');me.textContent='';ms.forEach(function(m){var p=m[1],d=document.createElement('div');d.className='mem';d.appendChild(document.createTextNode(p.name+' '));var sm=document.createElement('small');sm.textContent=placeTxt(p)+roomProg(t,p.place)+(p.online===false?'':'');d.appendChild(sm);me.appendChild(d);});}
 /* ---------- 학생 혼자 게임하기: 선생님 비밀번호로 열면 meta/solo=true, QR(solo/?r=방) 표시 ---------- */

@@ -1,7 +1,8 @@
 /* 학교탈출 — 보스 최종전: 공 피하기 서바이벌 (play/dodge-survival 에서 door.js 뒤에 붙임)
    보스 HP 가 1% 가 되면 보스전 화면이 우리 팀 spaces/T{팀}_boss/state/final 을 만듦:
      final = { at: 만든 시각(서버 기준 ms), ids: {uid:true…} 그때 접속 중인 팀원, here/{uid}, res/{uid}: 'alive'|'out', out: 'win'|'fail' }
-   팀원 모두 이 화면으로 와서 같은 시각(at + 12초)에 난이도 '중'으로 함께 시작.
+   (24차) 팀원 모두(ids, 접속 여부와 상관없이 팀 전원)가 이 화면에 와야(here) 시작 시각 start = 지금+6초 를 정하고 함께 시작.
+   랙 등으로 못 오는 친구가 있으면 교사가 교사 화면·빔 화면의 「최종전 승인」을 눌러 final/ok=true → 온 사람끼리 시작.
    80초를 버틴 사람(alive)이 min(2, 팀원 수) 명 이상이면 out='win' → 보스 격파.
    더 이상 그 수를 채울 수 없으면 out='fail' → 보스전 화면이 부위 하나를 회복시키고 final 을 지움.
    sessionStorage se_final = {sid, at} 가 없으면(교사 "게임 해 보기"·문 앞 게임) 아무것도 안 함. */
@@ -12,7 +13,7 @@ function sset(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStor
 var f=null;try{f=JSON.parse(sget('se_final')||'null');}catch(e){}
 var sid=SE.room();if(!f||!sid||f.sid!==sid||!f.at)return;
 window.SE_FINAL=f;
-var LEAD=12000,GAME=80000,GRACE=25000;function gameMs(){return ((F&&F.time)||80)*1000;}
+var LEAD=6000,GAME=80000,GRACE=25000;function gameMs(){return ((F&&F.time)||80)*1000;}
 var uid='',base=null,team=0,fref=null,F=null,started=false,myRes='',gone=false,names={},box=null,list=null,head=null,cd=null,btn=null;
 function now(){return SEN.now?SEN.now():Date.now();}
 function back(){if(gone)return;gone=true;sset('se_final',null);location.replace('../boss/');}
@@ -29,14 +30,14 @@ box.style.cursor='pointer';box.addEventListener('pointerdown',function(e){e.stop
 document.body.appendChild(box);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 var mini=false,miniT=0,lastKey='';
-function need(){var n=F&&F.ids?Object.keys(F.ids).length:1;return Math.min(2,Math.max(1,n));}
-function counts(){var ids=F&&F.ids?Object.keys(F.ids):[],r=(F&&F.res)||{},a=0,o=0,late=now()>f.at+LEAD+gameMs()+GRACE;ids.forEach(function(k){if(r[k]==='alive')a++;else if(r[k]==='out'||late)o++;});return {n:ids.length,a:a,o:o,p:ids.length-a-o};}
+function need(){var ids=F&&F.ids?Object.keys(F.ids):[],n=ids.length||1;if(F&&F.start&&F.ok){var h=F.here||{};n=ids.filter(function(k){return h[k];}).length||1;}return Math.min(2,Math.max(1,n));}
+function counts(){var ids=F&&F.ids?Object.keys(F.ids):[],r=(F&&F.res)||{},a=0,o=0,late=!!(F&&F.start)&&now()>F.start+gameMs()+GRACE;ids.forEach(function(k){if(r[k]==='alive')a++;else if(r[k]==='out'||late)o++;});return {n:ids.length,a:a,o:o,p:ids.length-a-o};}
 function draw(){if(!list||!F)return;list.textContent='';var ids=F.ids?Object.keys(F.ids):[],r=F.res||{},h=F.here||{};
 ids.forEach(function(k){var s=r[k]==='alive'?'🏆 생존':r[k]==='out'?'💥 아웃':started||h[k]?'🏃 도전 중':'⏳ 오는 중';
 var c=r[k]==='alive'?'#3ec46d':r[k]==='out'?'#ef6a5e':'#343f7a';list.appendChild(el('span','background:'+c+';border-radius:999px;padding:3px 9px',(k===uid?'나':(names[k]||'친구'))+' '+s));});
-var c=counts();if(F.out==='win'){head.textContent='🎉 최종전 승리! 보스 격파!';cd.textContent='살아남은 친구 '+c.a+'명';btn.style.display='inline-block';}
+var c=counts();if(F.out&&box._sub)box._sub.textContent='팀 모두 동시에 · 끝까지 2명 이상 살아남으면 보스 격파!';if(F.out==='win'){head.textContent='🎉 최종전 승리! 보스 격파!';cd.textContent='살아남은 친구 '+c.a+'명';btn.style.display='inline-block';}
 else if(F.out==='fail'){head.textContent='😢 최종전 실패…';cd.textContent='살아남은 친구 '+c.a+'명 (필요 '+need()+'명) · 선생님이 부위 하나를 회복해요';btn.style.display='inline-block';}
-else if(!started){var s=Math.ceil((f.at+LEAD-now())/1000);cd.textContent=s>0?s+'초 뒤 함께 시작!':'시작!';}
+else if(!started){var ids0=F.ids?Object.keys(F.ids):[],hn=ids0.filter(function(k){return h[k];}).length;if(!F.start){cd.textContent='친구 기다리는 중 '+hn+'/'+ids0.length+'명 · 모두 와야 시작!';if(box._sub)box._sub.textContent='못 오는 친구가 있으면 선생님께 「최종전 승인」을 부탁하세요 🙋';}else{var s=Math.ceil((F.start-now())/1000);cd.textContent=s>0?s+'초 뒤 함께 시작!'+(F.ok&&hn<ids0.length?' (선생님 승인)':''):'시작!';if(box._sub)box._sub.textContent='팀 모두 동시에 · 끝까지 2명 이상 살아남으면 보스 격파!';}}
 else cd.textContent='살아남기 '+need()+'명 필요 · 생존 확정 '+c.a+'명';
 var playing=started&&!F.out;
 if(playing){var key=c.a+'|'+c.o;if(key!==lastKey){lastKey=key;mini=false;clearTimeout(miniT);miniT=setTimeout(function(){mini=true;draw();},4000);}}else mini=false;
@@ -44,7 +45,7 @@ var sm=playing&&mini;head.style.display=sm?'none':'block';list.style.display=sm?
 if(sm)cd.textContent='🔥 생존 '+c.a+'/'+need()+'명 ▾';else if(playing)cd.textContent=cd.textContent+' · 터치하면 접혀요';
 box.style.width=sm?'auto':'min(460px,94vw)';box.style.top='52px';box.style.borderWidth=sm?'2px':'3px';box.style.borderRadius=sm?'999px':'18px';
 box.style.padding=sm?'3px 12px':playing?'5px 10px':'10px 14px';box.style.opacity=playing?'0.88':'1';if(box._sub)box._sub.style.display=playing?'none':'block';head.style.fontSize=playing?'15px':'19px';cd.style.fontSize=sm?'13px':playing?'14px':'20px';cd.style.margin=sm?'0':'3px 0';}
-function decide(){if(!F||F.out||!fref)return;var c=counts(),res=c.a>=need()?'win':(c.a+c.p<need()?'fail':'');if(!res)return;
+function decide(){if(!F||F.out||!fref||!F.start)return;var c=counts(),res=c.a>=need()?'win':(c.a+c.p<need()?'fail':'');if(!res)return;
 var r=fref.child('out');if(r.transaction)r.transaction(function(cur){return cur||res;});else r.set(res).catch(function(){});}
 function report(v){if(myRes)return;myRes=v;if(fref)fref.child('res/'+uid).set(v).catch(function(){});}
 function startGame(){if(started)return;started=true;if(F&&F.res&&F.res[uid]){myRes=F.res[uid];var t=document.getElementById('title');if(t)t.style.display='none';draw();return;}window.SE_FINAL.time=(F&&F.time)||80;var l=document.querySelector('[data-l="'+((F&&F.lv!==undefined)?F.lv:1)+'"]');if(l)l.click();var g=document.getElementById('go');if(g)g.click();draw();}
@@ -62,5 +63,6 @@ var pm=base.child('players/'+uid);pm.child('online').onDisconnect().set(false);p
 if(me.team===team)return;team=me.team;if(fref)fref.off('value');
 fref=base.child('spaces/T'+team+'_boss/state/final');fref.child('here/'+uid).set(true).catch(function(){});
 fref.on('value',function(q){var v=q.val();if(!v||v.at!==f.at){if(F&&F.out)return;back();return;}F=v;draw();decide();});draw();});});
-setInterval(function(){if(!F||F.at!==f.at)return;if(!started&&now()>=f.at+LEAD)startGame();draw();decide();},250);
+setInterval(function(){if(!F||F.at!==f.at)return;if(!started&&!F.start&&fref&&F.ids){var ks=Object.keys(F.ids),h=F.here||{},all=ks.every(function(k){return h[k];});if(all||F.ok){var st0=Math.round(now())+LEAD,r=fref.child('start');if(r.transaction)r.transaction(function(cur){return cur||st0;});else r.set(st0).catch(function(){});}}
+if(!started&&F.start&&now()>=F.start)startGame();draw();decide();},250);
 })();

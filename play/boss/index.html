@@ -540,12 +540,12 @@ if(F&&F.out==='win'){hud();victory();return;}
 if(F&&F.out==='fail'){finFail(F);return;}
 if(F){finGo(F);return;}
 if(hpNow()>FINAL_HP)return;
-var ids={};mateIds().forEach(function(k){ids[k]=true;});var v={at:Math.round(SEN.now()),ids:ids,time:SP.quick?30:80,lv:SP.quick?0:1},r=SP.ref.child('state/final');
+var ids={},ro=SP.roster()||{};for(var rk in ro){var rr=ro[rk];if(rr&&rr.name&&rr.team===SP.team)ids[rk]=true;}ids[myId]=true;var v={at:Math.round(SEN.now()),ids:ids,time:SP.quick?30:80,lv:SP.quick?0:1},r=SP.ref.child('state/final');
 if(r.transaction)r.transaction(function(cur){return cur||v;}).catch(coErr);else r.set(v).catch(coErr);}
 function finGo(F){if(finSeen===F.at)return;finSeen=F.at;sfx('join');shake=0.8;banner('HP 1%! 최종전!',2200);
 if(window.TT)TT.show('마지막이다! 공 피하기로 승부하자! 두 명 이상 살아남아 봐라!',3.2);
 if(!F.ids||!F.ids[myId]||(F.res&&F.res[myId])){toast('팀 친구들이 최종전 중이에요! 응원해 주세요 📣');return;}
-toast('🔥 팀 모두 공 피하기 서바이벌로! 80초 동안 2명 이상 살아남으면 보스 격파!');
+toast('🔥 팀 모두 공 피하기 서바이벌로! 모두 모이면 시작 · 2명 이상 살아남으면 보스 격파!');
 setTimeout(function(){sset('se_final',JSON.stringify({sid:SE.room(),at:F.at}));location.replace('../dodge-survival/');},2800);}
 function finFail(F){var h=SP.ref.child('state/final/handled');
 var go=function(){var dead=PARTS.filter(function(P){return P.dead&&!(SP.quick&&QUICK_DEAD.indexOf(P.k)>=0);}),P=dead.length?dead[Math.floor(Math.random()*dead.length)]:null,alive=0,k,r=F.res||{};for(k in r)if(r[k]==='alive')alive++;
