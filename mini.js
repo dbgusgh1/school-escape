@@ -18,7 +18,8 @@ window.SE_MINI=m;
 var gone=false,chip=null,uid='',base=null,team=0,spRef=null,goRef=null,goCb=null,won=false,BOOST_SEC=30;
 function back(){if(gone)return;gone=true;if(INF){try{window.parent.postMessage({se:'mini-close'},location.origin);}catch(e){}return;}sset('se_mini',null);if(spRef){try{spRef.onDisconnect().cancel();spRef.remove();}catch(e){}}location.replace(m.from==='boss'?'../boss/':'../corridor/');}
 function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9998;background:#2f2745;color:#fff;border:2px solid #f2b632;border-radius:999px;padding:9px 16px;font:16px Jua,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3600);}
-function mount(){chip=document.createElement('button');chip.type='button';chip.id='seMini';
+function mount(){if(INF)return; /* 겹친 창이면 바깥(복도·보스전)이 「돌아가기」 버튼을 보여 줌 */
+chip=document.createElement('button');chip.type='button';chip.id='seMini';
 chip.textContent='🎮 미니게임 · '+(m.from==='boss'?'교문 앞으로 ◀':'복도로 ◀');chip.setAttribute('aria-label',m.from==='boss'?'보스전 교문 앞으로 돌아가기':'복도로 돌아가기');
 chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;background:#ffd84a;color:#2f2745;max-width:72vw;cursor:pointer';
 chip.onclick=back;document.body.appendChild(chip);}
