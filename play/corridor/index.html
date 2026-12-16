@@ -85,10 +85,11 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="ov"><div id="card"><h2 id="ct"></h2><div id="stars"></div><p id="cb"></p><div id="btns"></div></div></div>
 <div id="title"><h1>학교 <b>탈출</b></h1><p>좀비 복도 체험판 · 4층에서 1층까지</p><button class="btn gold" id="go">시작하기</button></div>
 <style>
-#mini{position:absolute;right:10px;top:58px;width:170px;height:132px;background:rgba(251,243,226,.92);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);pointer-events:none;display:none}
+#mini{position:absolute;right:10px;top:58px;width:250px;height:194px;background:rgba(251,243,226,.94);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);pointer-events:auto;cursor:pointer;display:none;z-index:6}
+#mini.big{width:min(92vw,620px);height:auto;aspect-ratio:480/372;right:50%;transform:translateX(50%);top:calc(60px + env(safe-area-inset-top));z-index:30}
 #act{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);display:none;font-size:19px;padding:12px 24px;white-space:nowrap}
 #joy{position:absolute;left:calc(22px + env(safe-area-inset-left) + 60px);top:auto;bottom:calc(26px + env(safe-area-inset-bottom));width:120px;height:120px;margin:0 0 0 -60px;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(255,255,255,.16);pointer-events:none;display:none;opacity:.8}
-@media (max-width:540px){#top{padding:calc(6px + env(safe-area-inset-top)) 6px 6px;gap:4px}#top>div{gap:4px}#room{font-size:14px;padding:4px 9px;border-radius:11px}#hud{font-size:12px;gap:6px;padding:4px 8px;border-radius:11px}#hz{display:none}#top .btn{font-size:13px;padding:5px 9px;min-height:0}#mini{width:112px;height:87px;top:calc(48px + env(safe-area-inset-top));right:6px}#lookHint{display:none!important}#note{bottom:calc(156px + env(safe-area-inset-bottom));font-size:12px}#act{bottom:calc(40px + env(safe-area-inset-bottom));left:auto;right:12px;transform:none;font-size:17px;padding:10px 16px}#wb{bottom:calc(100px + env(safe-area-inset-bottom))!important;right:8px!important;font-size:13px;padding:5px 9px}#hint{top:64px}#toast{top:64px}}
+@media (max-width:540px){#top{padding:calc(6px + env(safe-area-inset-top)) 6px 6px;gap:4px}#top>div{gap:4px}#room{font-size:14px;padding:4px 9px;border-radius:11px}#hud{font-size:12px;gap:6px;padding:4px 8px;border-radius:11px}#hz{display:none}#top .btn{font-size:13px;padding:5px 9px;min-height:0}#mini{width:168px;height:130px;top:calc(48px + env(safe-area-inset-top));right:6px}#mini.big{width:94vw;height:auto;right:50%;top:calc(52px + env(safe-area-inset-top))}#lookHint{display:none!important}#note{bottom:calc(156px + env(safe-area-inset-bottom));font-size:12px}#act{bottom:calc(40px + env(safe-area-inset-bottom));left:auto;right:12px;transform:none;font-size:17px;padding:10px 16px}#wb{bottom:calc(100px + env(safe-area-inset-bottom))!important;right:8px!important;font-size:13px;padding:5px 9px}#hint{top:64px}#toast{top:64px}}
 #joy.on{opacity:1;background:rgba(255,255,255,.26)}
 #lookHint{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));font-size:13px;color:#fff;background:rgba(47,39,69,.6);padding:4px 10px;border-radius:999px;pointer-events:none;display:none}
 #knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(242,182,50,.9);border:3px solid var(--ink)}
@@ -102,7 +103,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #jbtn{font-size:24px;padding:18px 40px;border-radius:22px}
 #danger{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 30px rgba(239,106,94,0);transition:box-shadow .3s}
 </style>
-<canvas id="mini" width="340" height="264"></canvas>
+<canvas id="mini" width="480" height="372" title="누르면 크게 보기"></canvas>
 <div id="danger"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div><div id="lookHint">← 끌어서 방향 돌리기 →</div>
 <button class="btn gold" id="act"></button><button class="btn" id="wb" style="position:absolute;right:10px;bottom:14px;display:none">호루라기 0</button>
@@ -436,7 +437,7 @@ function toastOff(){toastT=0;var e=$('toast');e.style.opacity=0;e.className='';}
 function toast(s){var e=$('toast');e.textContent=s;e.style.opacity=1;e.className='on';if(!e._tap){e._tap=1;e.setAttribute('role','status');e.title='눌러서 닫기';['pointerdown','touchstart','mousedown'].forEach(function(n){e.addEventListener(n,function(ev){ev.stopPropagation();},{passive:true});});e.addEventListener('click',function(ev){ev.stopPropagation();toastOff();});}toastT=2.8;}
 function banner(s,ms){var e=$('banner');e.textContent=s;e.style.display='none';void e.offsetWidth;e.style.display='block';setTimeout(function(){e.style.display='none';},ms||1600);}
 function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','#8f74dc','#ffffff'];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cs[i%cs.length];e.style.animationDuration=(2.2+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*0.9)+'s';f.appendChild(e);}setTimeout(function(){f.textContent='';},6000);}
-var floorN=4,keys=1,caught=0,clock=0,started=false,done=false,safeT=0,elevCD=0,jailed=false,reps=0,near=null,dist={},pcell='',trail=[],beatT=0,speedT=0,freezeT=0,rushT=0,darkT=0,evT=45,whistles=0,ITEMS=[];
+var floorN=4,keys=1,caught=0,shield=0,clock=0,started=false,done=false,safeT=0,elevCD=0,jailed=false,reps=0,near=null,dist={},pcell='',trail=[],beatT=0,speedT=0,freezeT=0,rushT=0,darkT=0,evT=45,whistles=0,ITEMS=[];
 var doneT=signT('완료','#4cb87a','#fff');
 /* 길 안내: 복도에서 한동안 진행이 없으면(30초) 할 일을 알려 줌. ❓ 버튼으로 언제든 볼 수 있음 */
 var hintT=0,hintSig='',hintN=0,hintHide=null;
@@ -460,7 +461,7 @@ function showHint(auto,head){var h=hintPick(),e=$('hint');e.innerHTML='';var b=d
 function hintTick(dt){var sig=floorN+'|'+keys+'|'+Object.keys(OPEN).length;if(sig!==hintSig){hintSig=sig;hintT=0;$('hint').style.display='none';return;}hintT+=dt;if(hintT>=(hintN?45:30)){hintN++;showHint(true);}}
 $('hint').onclick=function(ev){if(ev)ev.stopPropagation();$('hint').style.display='none';};['pointerdown','touchstart','mousedown'].forEach(function(n){$('hint').addEventListener(n,function(ev){ev.stopPropagation();},{passive:true});});
 $('hintBtn').onclick=function(){if(phase!=='play'||jailed){toast('지금은 볼 수 없어요');return;}showHint(false);};
-function hud(){$('room').textContent=floorN+'층';$('hk').textContent='열쇠 '+keys+'/'+NEEDK;$('hz').textContent='잡힌 횟수 '+caught;var s=Math.floor(clock);$('ht').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+function hud(){$('room').textContent=floorN+'층';$('hk').textContent='열쇠 '+keys+'/'+NEEDK+(shield>0?' · 🛡️'+shield:'');$('hz').textContent='잡힌 횟수 '+caught;var s=Math.floor(clock);$('ht').textContent=Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
 function stairOn(s){return true;}
 function bfs(){dist={};var pc=[cellOf(player.pos.x),cellOf(player.pos.z)];if(!isC(pc[0],pc[1]))return;var q=[pc];dist[ck(pc[0],pc[1])]=0;
 while(q.length){var c=q.shift(),d0=dist[ck(c[0],c[1])];[[0,-1],[0,1],[1,0],[-1,0]].forEach(function(v){var a=c[0]+v[0],b=c[1]+v[1];if(isC(a,b)&&dist[ck(a,b)]===undefined){dist[ck(a,b)]=d0+1;q.push([a,b]);}});}}
@@ -489,7 +490,9 @@ if(a.length)toast(a[0]+(a.length>1?' 외 '+(a.length-1)+'명':'')+'(이)가 교�
 function coBegin(){var fr=sget('se_from'),f=4,x=16,z=-48,yw=Math.PI/2,st=null;var sc0=FEAT.filter(function(q){return q.type==='room'&&q.id==='science';})[0];if(sc0){x=sc0.at[0];z=sc0.at[1];yw=sc0.g.rotation.y;}sset('se_from',null);
 var d=fr?FEAT.filter(function(q){return q.type==='room'&&q.id===fr;})[0]:null;
 /* (13차) 체력 단련실(play/fitness)에서 풀려나 돌아옴 → 그 층 체력 단련실 문 앞, 5초 무적 */
-var jo=null,ja=null;try{jo=JSON.parse(sget('se_jailout')||'null');}catch(e){}sset('se_jailout',null);caught=parseInt(sget('se_caught')||'0',10)||0;
+var jo=null,ja=null;try{jo=JSON.parse(sget('se_jailout')||'null');}catch(e){}sset('se_jailout',null);caught=parseInt(sget('se_caught')||'0',10)||0;shield=parseInt(sget('se_shield')||'0',10)||0;
+/* (36차) 방어 카드: 체력 단련실에 3번째(6·9번째…) 끌려갔다 돌아오면 1장. 다음에 좀비에게 닿으면 카드 1장으로 막고 3초 무적. sessionStorage se_shield, se_shgot(마지막으로 받은 잡힌 횟수) */
+if(jo&&caught>0&&caught%3===0&&String(caught)!==sget('se_shgot')){sset('se_shgot',String(caught));shield++;sset('se_shield',String(shield));setTimeout(function(){toast('🛡️ 방어 카드 1장 획득! 다음에 좀비에게 닿으면 한 번 막아 줘요');},2200);}
 if(!d&&jo&&FL[jo.f])ja=FEAT.filter(function(q){return q.type==='jail'&&q.floor===jo.f;})[0]||null;
 if(ja){f=jo.f;x=ja.at[0];z=ja.at[1];yw=(ja.g&&ja.g.rotation)?ja.g.rotation.y:yw;}else
 if(d){f=d.floor;x=d.at[0];z=d.at[1];yw=d.g.rotation.y;d.seen=true;}
@@ -532,6 +535,7 @@ function jailExit(){if(!jailed)return;jailed=false;$('jail').style.display='none
 var jStage=0,jOk=0,jBag=[],JQN=5;
 function jShow(st){jStage=st;$('jbar').style.display=st===1?'':'none';$('jn').style.display=st===1?'':'none';$('jbtn').style.display=st===1?'':'none';$('jq').style.display=st===2?'block':'none';$('jdoor').style.display=st===3?'':'none';}
 function goJail(){
+if(CO&&shield>0&&!jailed){shield--;sset('se_shield',String(shield));safeT=3;sfx('ding');toast('🛡️ 방어 카드로 막았다! 3초 무적 (남은 카드 '+shield+'장)');hud();return;}
 /* (13차) 협동판: 좀비에게 잡히면 따로 만든 체력 단련실 화면(play/fitness)으로 끌려감. 거기서 흔들기 + 체육퀴즈 10개 → [문 열기] → 이 층 체력 단련실 앞으로 돌아와 5초 무적 */
 if(CO){if(jailed)return;jailed=true;caught++;joyOff();sfx('caught');hud();sset('se_caught',String(caught));sset('se_jail',JSON.stringify({f:floorN,at:Date.now()}));banner('잡혔다!',900);leave('../fitness/');return;}
 jailed=true;caught++;reps=0;jOk=0;joyOff();sfx('caught');hud();jShow(1);var n=shakeNeed();$('jp').textContent='좀비에게 잡혔습니다! 1단계: 폰을 '+n+'번 흔드세요. (흔들기가 안 되는 기기는 아래 버튼)';$('jfill').style.width='0%';$('jn').textContent='0 / '+n;$('jail').style.display='flex';}
@@ -581,13 +585,20 @@ renderer.domElement.addEventListener('pointerup',pup);renderer.domElement.addEve
 setInterval(joyShow,300);
 window.addEventListener('keydown',function(e){keysDown[e.key]=1;if(e.key===' '||e.key==='Enter'){if(jailed)rep();else act(near);}});window.addEventListener('keyup',function(e){keysDown[e.key]=0;});
 var mc=$('mini').getContext('2d');
-function mini(){var g=mc,w=340,h=264,s=17,ox=w/2,oz=h/2;g.clearRect(0,0,w,h);g.fillStyle='#6c5a9a';CL().forEach(function(c){g.fillRect(ox+c[0]*s-s/2,oz+c[1]*s-s/2,s+0.5,s+0.5);});
+function mini(){var g=mc,w=480,h=372,s=24,ox=w/2,oz=h/2;g.clearRect(0,0,w,h);g.fillStyle='#6c5a9a';CL().forEach(function(c){g.fillRect(ox+c[0]*s-s/2,oz+c[1]*s-s/2,s+0.5,s+0.5);});
 FEAT.forEach(function(x){if(x.floor!==floorN||!x.seen||x.type==='quiz'||x.type==='friend')return;var px=ox+x.at[0]/CS*s,pz=oz+x.at[1]/CS*s;
-g.fillStyle=x.type==='room'?(x.done?'#4cb87a':'#f2b632'):x.type==='gate'?'#ffffff':x.type==='stair'?'#9af0c0':x.type==='elev'?'#7fd0ff':'#ef6a5e';g.beginPath();g.arc(px,pz,6,0,7);g.fill();g.strokeStyle='#2f2745';g.lineWidth=2;g.stroke();});
-zombies.forEach(function(z){if(z.pos.distanceTo(player.pos)<CS*4){g.fillStyle='#e03a2e';g.beginPath();g.arc(ox+z.pos.x/CS*s,oz+z.pos.z/CS*s,4.5,0,7);g.fill();}});
-if(CO)for(var mk in MATES){var mm=MATES[mk];if(mm.fl!==floorN)continue;g.fillStyle=mm.col;g.beginPath();g.arc(ox+mm.pos.x/CS*s,oz+mm.pos.z/CS*s,5,0,7);g.fill();g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke();}
-var px=ox+player.pos.x/CS*s,pz=oz+player.pos.z/CS*s;g.strokeStyle='#ffffff';g.lineWidth=4;g.beginPath();g.moveTo(px,pz);g.lineTo(px+Math.sin(yaw)*16,pz+Math.cos(yaw)*16);g.stroke();
-g.fillStyle='#fff';g.beginPath();g.arc(px,pz,5.5,0,7);g.fill();g.strokeStyle='#2f2745';g.lineWidth=3;g.stroke();}
+g.fillStyle=x.type==='room'?(x.done?'#4cb87a':'#f2b632'):x.type==='gate'?'#ffffff':x.type==='stair'?'#9af0c0':x.type==='elev'?'#7fd0ff':'#ef6a5e';g.beginPath();g.arc(px,pz,8,0,7);g.fill();g.strokeStyle='#2f2745';g.lineWidth=2.5;g.stroke();});
+zombies.forEach(function(z){if(z.pos.distanceTo(player.pos)<CS*4){g.fillStyle='#e03a2e';g.beginPath();g.arc(ox+z.pos.x/CS*s,oz+z.pos.z/CS*s,6.5,0,7);g.fill();}});
+if(CO)for(var mk in MATES){var mm=MATES[mk];if(mm.fl!==floorN)continue;g.fillStyle=mm.col;g.beginPath();g.arc(ox+mm.pos.x/CS*s,oz+mm.pos.z/CS*s,7,0,7);g.fill();g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke();}
+/* 내 위치(36차): 퍼지는 빨간 고리 + 보는 쪽으로 뾰족한 노란 화살표 + 「나」 */
+var K=$('mini').classList.contains('big')?1:(innerWidth<=540?1.9:1.4),px=ox+player.pos.x/CS*s,pz=oz+player.pos.z/CS*s,ph=(performance.now()/900)%1,sy=Math.sin(yaw)*K,cy=Math.cos(yaw)*K;
+g.strokeStyle='rgba(255,59,48,'+(1-ph).toFixed(2)+')';g.lineWidth=5*K;g.beginPath();g.arc(px,pz,(10+ph*26)*K,0,7);g.stroke();
+g.fillStyle='rgba(255,216,74,.35)';g.beginPath();g.moveTo(px,pz);g.arc(px,pz,46*K,Math.atan2(cy,sy)-0.5,Math.atan2(cy,sy)+0.5);g.closePath();g.fill();
+g.beginPath();g.moveTo(px+sy*24,pz+cy*24);g.lineTo(px+cy*12-sy*10,pz-sy*12-cy*10);g.lineTo(px-sy*4,pz-cy*4);g.lineTo(px-cy*12-sy*10,pz+sy*12-cy*10);g.closePath();
+g.fillStyle='#ffd84a';g.fill();g.strokeStyle='#2f2745';g.lineWidth=4*Math.min(K,1.5);g.stroke();
+g.fillStyle='#ff3b30';g.beginPath();g.arc(px,pz,7*K,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+g.font='bold '+Math.round(22*K)+'px Jua,sans-serif';g.textAlign='center';g.textBaseline='bottom';g.lineWidth=5*K;g.strokeStyle='#2f2745';var ly=pz-28*K>24*K?pz-28*K:pz+50*K;g.strokeText('나',px,ly);g.fillStyle='#fff';g.fillText('나',px,ly);}
+$('mini').addEventListener('click',function(e){e.stopPropagation();this.classList.toggle('big');});['pointerdown','touchstart'].forEach(function(ev){$('mini').addEventListener(ev,function(e){e.stopPropagation();});});
 function norm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
 function step(o,dt,t,speed){var dx=o.target.x-o.pos.x,dz=o.target.z-o.pos.z,d=Math.sqrt(dx*dx+dz*dz),walking=d>0.08;
 if(walking){var st=Math.min(d,speed*dt);o.pos.x+=dx/d*st;o.pos.z+=dz/d*st;o.face+=norm(Math.atan2(dx,dz)-o.face)*Math.min(1,dt*7);o.wp=(o.wp||0)+st*5.2;}
@@ -634,7 +645,7 @@ $('danger').style.boxShadow='inset 0 0 90px 30px rgba(239,106,94,'+(nearest<20?M
 player.g.visible=false;
 near=null;var nd=4.4;FEAT.forEach(function(x){if(x.floor!==floorN||x.used)return;var d=Math.hypot(x.at[0]-p.x,x.at[1]-p.z);if(d<17)x.seen=true;if(d<nd){nd=d;near=x;}});
 var ab=$('act');if(near){ab.style.display='block';ab.textContent=near.type==='quiz'?'물음표 상자 열기':near.type==='friend'?'친구에게 말 걸기':near.type==='room'?(near.done?near.name+' (완료)':near.name+' 들어가기'):near.type==='mini'?'🎮 미니게임 하기':near.type==='stair'&&near.multi?(floorN===4?'3층으로 내려가기':floorN===1?'2층으로 올라가기':'큰 계단 (위·아래)'):near.type==='stair'?(stairOn(near)?(near.top===floorN?(floorN-1)+'층으로 내려가기':(floorN+1)+'층으로 올라가기'):'계단 (공사 중)'):near.type==='elev'?(elevCD>0?'엘리베이터 ('+Math.ceil(elevCD)+'초)':'엘리베이터 타기'):near.type==='gate'?'교문 열기':'체력 단련실';}else ab.style.display='none';
-tick+=dt;if(tick>0.2){tick=0;mini();hud();}}
+tick+=dt;if(tick>0.1){tick=0;mini();hud();}}
 else{$('act').style.display='none';if(phase==='title'||phase==='done')zombies.forEach(function(z){step(z,dt,t,0);zUpd(z,dt,t);});}
 var tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.12)*45,tall?100:72,(tall?100:78)+Math.cos(t*0.12)*8);tl.set(0,0,0);}

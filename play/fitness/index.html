@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script src="../../config.js"></script><script src="../../gate.js"></script><script src="../../firebase-config.js"></script><script src="../../net.js"></script><script src="../../space.js"></script>
+<script src="../../config.js"></script><script src="../../gate.js"></script><script src="../../firebase-config.js"></script><script src="../../net.js"></script><script src="../../space.js"></script><script src="../../quiz.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>체력 단련실</title>
@@ -212,8 +212,11 @@ if(stage===3){$('ph').textContent='통과! 문이 열렸다';$('pp').textContent
 function rep(){if(stage!==1)return;audio();reps++;meJ=0.3;sfx('rep');idleT=0;var n=need();if(Math.random()<0.12||reps===Math.floor(n/2))say(pickT(TAUNT.rep));draw();
 if(reps>=n){stage=2;sfx('step');say('운동은 됐다. 이제 머리를 써 봐라!');nextQ();draw();}}
 /* ---------- 2단계: 퀴즈 10개 ---------- */
-function nextQ(){if(!bag.length){bag=QZ.slice();for(var k=bag.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),t=bag[k];bag[k]=bag[r];bag[r]=t;}}
-var q=bag.pop(),os=[[q[1],1],[q[2],0],[q[3],0]];for(var k2=os.length-1;k2>0;k2--){var r2=Math.floor(Math.random()*(k2+1)),t2=os[k2];os[k2]=os[r2];os[r2]=t2;}cur={q:q,os:os};lock=false;
+/* (35차) 문제 은행은 quiz.js(SE_QZ, 165개)를 씀. 이 폰에서 이미 본 문제는 localStorage se_qseen 에 적어 두고 안 본 문제부터 냄(남은 게 적으면 처음부터). */
+function qSeen(){try{return JSON.parse(localStorage.getItem('se_qseen')||'[]');}catch(e){return [];}}
+function qMark(t){try{var a=qSeen();if(a.indexOf(t)<0){a.push(t);if(a.length>400)a=a.slice(-400);localStorage.setItem('se_qseen',JSON.stringify(a));}}catch(e){}}
+function nextQ(){var BANK=(window.SE_QZ&&SE_QZ.length>QZ.length)?SE_QZ:QZ;if(!bag.length){var seen=qSeen(),fresh=BANK.filter(function(q){return seen.indexOf(q[0])<0;});if(fresh.length<Math.max(QN||10,10)){try{localStorage.removeItem('se_qseen');}catch(e){}fresh=BANK.slice();}bag=fresh;for(var k=bag.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),t=bag[k];bag[k]=bag[r];bag[r]=t;}}
+var q=bag.pop(),os=[[q[1],1],[q[2],0],[q[3],0]];for(var k2=os.length-1;k2>0;k2--){var r2=Math.floor(Math.random()*(k2+1)),t2=os[k2];os[k2]=os[r2];os[r2]=t2;}cur={q:q,os:os};lock=false;qMark(q[0]);
 $('qq').textContent=q[0];$('qa').textContent=isTest()?'('+(TRY?'체험판':'테스트 모드')+') 정답: '+q[1]:'';var box2=$('qo');box2.textContent='';
 os.forEach(function(o,i){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=(i+1)+'. '+o[0];b.onclick=function(){answer(i,b);};box2.appendChild(b);});draw();}
 function answer(i,b){if(lock||stage!==2)return;audio();lock=true;idleT=0;var ok=cur.os[i][1]===1;b.className='btn '+(ok?'ok':'no');
