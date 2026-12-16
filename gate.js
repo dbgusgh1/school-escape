@@ -24,7 +24,8 @@ var GAMES=[
 ['snowball-fight','눈싸움 대작전','우리 반 3명 vs 체육 선생님들','미니게임'],
 ['ball-collect','공을 피하고 넣기','80초 안에 바구니에 골인','미니게임'],
 ['tag-teacher','술래 선생님 피하기','80초 동안 안 잡히기','미니게임'],
-['bean-shop','붕어빵 타이쿤 (팥붕 가게)','붕어빵 굽고 팔기','미니게임']];
+['bean-shop','붕어빵 타이쿤 (팥붕 가게)','붕어빵 굽고 팔기','미니게임'],
+['zombie-hall','좀비 복도 피하기','60초 · 열쇠 조각 3개 · 잡히면 끝','미니게임']];
 /* 팀이 출발할 수 있는 방 (방탈출 방이 늘어나면 여기에 추가) */
 var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],['cafeteria','급식실'],['music','음악실']];
 /* 방 문 앞 스포츠 게임 (6단계): 방 → 그 문 앞에서 이겨야 하는 게임. 바꾸려면 오른쪽 이름만 GAMES 에 있는 것으로 고치면 됨.
@@ -38,7 +39,7 @@ var KEYS_NEED=3;
    비치 배구는 넣지 않음(사용자 결정). 위의 DOORS 는 더 이상 쓰지 않음(예전 기록용). */
 var DOOR_POOL=['volleyball','dodgeball','curling','tennis','soccer','bobsled','penalty','archery','sprint','freethrow','hurdles','dodge-survival','snow-zone','climbing'];
 /* 미니게임: 복도 아케이드 벽·보스전 대기 퀴즈에서 무작위로 하나 (문 앞·보스전 부위 게임에는 안 나옴) */
-var MINI=['hellfire-seesaw','snowball-fight','ball-collect','tag-teacher','bean-shop'];
+var MINI=['hellfire-seesaw','snowball-fight','ball-collect','tag-teacher','bean-shop','zombie-hall'];
 var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
