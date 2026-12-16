@@ -109,6 +109,8 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="jail"><div id="jbox"><h2>체력 단련실</h2><p id="jp"></p><div id="jbar"><div id="jfill"></div></div><div id="jn">0 / 3</div><button class="btn gold" id="jbtn">하나, 둘!</button><div id="jq"></div><button class="btn gold" id="jdoor" style="display:none">문 열기</button></div></div>
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
 <script>
 function boot(){
 var wrap=document.getElementById('c');
@@ -397,6 +399,19 @@ function savePos(){var v={f:floorN,x:Math.round(player.pos.x*10)/10,z:Math.round
 var zombies=[];for(var zi=0;zi<6;zi++){var z=makeChar(['p','g','r','b'][zi%4],0,0,5,[6,0,7,10][zi%4]);z.sh.visible=false;var u=z.model.userData;
 u.eyes[0].material.color.set('#f4f7e8');u.eyes[2].material.color.set('#f4f7e8');u.eyes[1].material.color.set('#3a2a22');u.eyes[3].material.color.set('#3a2a22');
 u.arms.forEach(function(a){a.forEach(function(m){m.userData.b.z+=0.22;m.userData.b.y+=0.14;});});z.tc=[0,0];zombies.push(z);}
+/* 3D 좀비 모델(30차): 앞 4마리 = 큰 좀비(models/bigzombie.glb, 걷기 동작), 뒤 2마리 = 로봇 유령(둥둥). models/*.glb, 불러오기 전·실패하면 원래 좀비 그대로.
+   마릿수 바꾸기: Z_HULK(헐크 수), 나머지는 유령. 크기: Z_SIZE */
+var Z_HULK=4,Z_SIZE={hulk:1.45,ghost:1.25},ZM={},ZH0=0;
+function zModels(){if(!THREE.GLTFLoader)return;var b=new THREE.Box3().setFromObject(zombies[0].model);ZH0=Math.max(0.6,b.max.y-b.min.y);var L=new THREE.GLTFLoader();
+['hulk','ghost'].forEach(function(k){L.load('../../models/'+(k==='hulk'?'bigzombie':k)+'.glb',function(g){var bx=new THREE.Box3().setFromObject(g.scene);g.h=bx.max.y-bx.min.y||1;g.y0=bx.min.y;ZM[k]=g;zAttach();},undefined,function(){});});}
+function zAttach(){zombies.forEach(function(z,i){var k=i<Z_HULK?'hulk':'ghost',G=ZM[k];if(z.cm||!G)return;
+var obj=(k==='hulk'&&THREE.SkeletonUtils)?THREE.SkeletonUtils.clone(G.scene):G.scene.clone(true),sc=ZH0*Z_SIZE[k]/G.h;
+obj.scale.setScalar(sc);obj.position.y=-G.y0*sc;obj.traverse(function(m){if(m.isMesh){m.frustumCulled=false;if(m.material&&m.material.map)m.material.map.anisotropy=2;}});
+var w=new THREE.Group();w.add(obj);z.g.add(w);z.cm=w;z.zk=k;z.model.visible=false;
+if(k==='hulk'&&G.animations&&G.animations.length){z.mix=new THREE.AnimationMixer(obj);var ac=z.mix.clipAction(G.animations[0]);ac.time=Math.random()*4;ac.play();}});}
+function zUpd(z,dt,t){if(!z.cm)return;z.model.visible=false;z.cm.rotation.y=z.face;
+if(z.mix)z.mix.update(dt*(0.35+(z.amp||0)*0.9));else{z.cm.position.y=0.28+Math.sin(t*2.1+z.ph)*0.12;z.cm.rotation.z=Math.sin(t*1.4+z.ph)*0.07;}}
+setTimeout(zModels,300);
 var AC=null,muted=false;
 function tone(f,t0,d,type,v){if(!AC||muted)return;try{var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(v||0.12,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+0.03);}catch(e){}}
 function sfx(n){if(n==='click')tone(720,0,0.06,'square',0.04);
@@ -608,14 +623,14 @@ var nearest=99;zombies.forEach(function(z,i){var zc=[cellOf(z.pos.x),cellOf(z.po
 var arrived=Math.abs(z.pos.x-z.target.x)+Math.abs(z.pos.z-z.target.z)<0.15;
 if(chase){if(dz0===0)z.target.copy(p);else if(arrived||z.mode!=='c'){var best=null,bd=dz0;[[0,-1],[0,1],[1,0],[-1,0]].forEach(function(v){var d1=dist[ck(zc[0]+v[0],zc[1]+v[1])];if(d1!==undefined&&d1<bd){bd=d1;best=[zc[0]+v[0],zc[1]+v[1]];}});if(best){z.tc=best;z.target.set(best[0]*CS+Math.sin(i*2.3)*2.4,0,best[1]*CS+Math.cos(i*1.7)*2.4);}}z.mode='c';}
 else{if(arrived||z.mode==='c'){var opts=[];[[0,-1],[0,1],[1,0],[-1,0]].forEach(function(v){if(isC(zc[0]+v[0],zc[1]+v[1]))opts.push([zc[0]+v[0],zc[1]+v[1]]);});var o2=opts.filter(function(c){return !(z.pc&&c[0]===z.pc[0]&&c[1]===z.pc[1]);});if(!o2.length)o2=opts;var c2=o2[Math.floor(Math.random()*o2.length)];z.pc=zc;z.tc=c2;z.target.set(c2[0]*CS+Math.sin(i*2.3)*2.4,0,c2[1]*CS+Math.cos(i*1.7)*2.4);}z.mode='w';}
-step(z,dt,t,freezeT>0?0:chase?(rushT>0?5.4:4.1):2.0);var dd=z.pos.distanceTo(p);if(dd<nearest)nearest=dd;if(dd<1.0&&safeT<=0&&!jailed)goJail();});
+step(z,dt,t,freezeT>0?0:chase?(rushT>0?5.4:4.1):2.0);zUpd(z,dt,t);var dd=z.pos.distanceTo(p);if(dd<nearest)nearest=dd;if(dd<1.0&&safeT<=0&&!jailed)goJail();});
 beatT-=dt;if(nearest<24&&beatT<=0){sfx('beat');beatT=nearest<11?0.38:0.7;}
 $('danger').style.boxShadow='inset 0 0 90px 30px rgba(239,106,94,'+(nearest<20?Math.min(0.55,(20-nearest)/20*0.6).toFixed(2):0)+')';
 player.g.visible=false;
 near=null;var nd=4.4;FEAT.forEach(function(x){if(x.floor!==floorN||x.used)return;var d=Math.hypot(x.at[0]-p.x,x.at[1]-p.z);if(d<17)x.seen=true;if(d<nd){nd=d;near=x;}});
 var ab=$('act');if(near){ab.style.display='block';ab.textContent=near.type==='quiz'?'물음표 상자 열기':near.type==='friend'?'친구에게 말 걸기':near.type==='room'?(near.done?near.name+' (완료)':near.name+' 들어가기'):near.type==='mini'?'🎮 미니게임 하기':near.type==='stair'&&near.multi?(floorN===4?'3층으로 내려가기':floorN===1?'2층으로 올라가기':'큰 계단 (위·아래)'):near.type==='stair'?(stairOn(near)?(near.top===floorN?(floorN-1)+'층으로 내려가기':(floorN+1)+'층으로 올라가기'):'계단 (공사 중)'):near.type==='elev'?(elevCD>0?'엘리베이터 ('+Math.ceil(elevCD)+'초)':'엘리베이터 타기'):near.type==='gate'?'교문 열기':'체력 단련실';}else ab.style.display='none';
 tick+=dt;if(tick>0.2){tick=0;mini();hud();}}
-else{$('act').style.display='none';if(phase==='title'||phase==='done')zombies.forEach(function(z){step(z,dt,t,0);});}
+else{$('act').style.display='none';if(phase==='title'||phase==='done')zombies.forEach(function(z){step(z,dt,t,0);zUpd(z,dt,t);});}
 var tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.12)*45,tall?100:72,(tall?100:78)+Math.cos(t*0.12)*8);tl.set(0,0,0);}
 else{tp.set(p.x,1.55+Math.abs(Math.sin(player.wp||0))*0.05*(player.amp||0),p.z);tl.set(p.x+Math.sin(yaw)*10,1.3,p.z+Math.cos(yaw)*10);}
@@ -623,7 +638,7 @@ if(phase==='title'){var k=Math.min(1,dt*2);cp.lerp(tp,k);cl.lerp(tl,k);}else{cp.
 dl.position.set(p.x-14,18,p.z+7);dl.target.position.set(p.x,0,p.z);
 renderer.render(scene,cam);requestAnimationFrame(loop);}
 /* 점검용: 주소 끝에 #dbg 를 붙이면 window.__cor 로 상태를 보고 문을 눌러 볼 수 있음 */
-if(/dbg/.test(String(location.hash||'')))window.__cor={mini:function(g){openMini(g||'ball-collect');},jail:function(){goJail();return {jailed:jailed,se_jail:sget('se_jail'),caught:caught};},info:function(){return {co:CO,phase:phase,floor:floorN,keys:keys,need:NEEDK,esc:ESC,x:Math.round(player.pos.x*10)/10,z:Math.round(player.pos.z*10)/10,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,hud:$('hk').textContent,
+if(/dbg/.test(String(location.hash||'')))window.__cor={zinfo:function(){return zombies.map(function(z){return (z.zk||'old')+(z.mix?'+anim':'');});},zview:function(i){var z=zombies[i||0];freezeT=999;safeT=999;var a=Math.atan2(1,0.3),d=3.2;player.pos.set(z.pos.x+Math.sin(a)*d,0,z.pos.z+Math.cos(a)*d);player.target.copy(player.pos);yaw=Math.atan2(z.pos.x-player.pos.x,z.pos.z-player.pos.z);z.face=Math.atan2(player.pos.x-z.pos.x,player.pos.z-z.pos.z);return [z.pos.x,z.pos.z];},mini:function(g){openMini(g||'ball-collect');},jail:function(){goJail();return {jailed:jailed,se_jail:sget('se_jail'),caught:caught};},info:function(){return {co:CO,phase:phase,floor:floorN,keys:keys,need:NEEDK,esc:ESC,x:Math.round(player.pos.x*10)/10,z:Math.round(player.pos.z*10)/10,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,hud:$('hk').textContent,
 doors:FEAT.filter(function(x){return x.type==='room';}).map(function(x){return x.name+':'+(x.done?'완료':x.id?(OPEN[x.id]?'열림':'잠김'):'준비 중');}),
 mates:Object.keys(MATES).map(function(k){var m=MATES[k];return nameOf(k)+'@'+m.fl+'F,'+m.target.x+','+m.target.z+(m.g.visible?'':' (안 보임)');}).sort()};},
 door:function(name){var x=FEAT.filter(function(q){return (q.type==='room'||q.type==='gate')&&q.name===name;})[0];if(!x)return false;if(x.floor!==floorN)setFloor(x.floor);player.pos.set(x.at[0],0,x.at[1]);player.target.copy(player.pos);safeT=30;act(x);return true;},
