@@ -90,7 +90,14 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #joy{position:absolute;left:22px;bottom:22px;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(47,39,69,.35);display:none;touch-action:none;-webkit-user-select:none;user-select:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;border-radius:50%;background:rgba(242,182,50,.9);border:3px solid var(--ink)}
 #pad{position:absolute;right:16px;bottom:22px;display:none;flex-direction:column;gap:10px;align-items:flex-end}
-#pad{gap:8px}#pad .prow{display:flex;gap:10px;align-items:flex-end;justify-content:flex-end}
+#pad{gap:8px}
+/* (44차) 세로 폰: 버튼 작게, 서브 안내·세기 막대는 버튼에 안 가리게 위로. 가로 추천 안내 */
+.landTip{display:none;background:#ffe08a;color:#2f2745;border:3px solid #2f2745;border-radius:16px;padding:8px 14px;font-size:16px;line-height:1.45;margin:0}
+@media (orientation:portrait){body:not(.rot) .landTip{display:block}
+body:not(.rot) #pad .big{width:82px;height:82px;font-size:18px}body:not(.rot) #pad .sb{width:58px;height:58px;font-size:15px}body:not(.rot) #pad .xs{width:48px;height:48px;font-size:13px}
+body:not(.rot) #pad{right:10px;bottom:calc(14px + env(safe-area-inset-bottom));gap:6px}body:not(.rot) #pad .prow{gap:7px}body:not(.rot) #pad .lobc{margin-right:8px}
+body:not(.rot) #note{bottom:auto;top:calc(128px + env(safe-area-inset-top));font-size:13px;line-height:1.4;width:max-content;max-width:92vw;white-space:normal;border-radius:16px}
+body:not(.rot) #gauge{bottom:auto;top:calc(214px + env(safe-area-inset-top));width:min(260px,70%)}}#pad .prow{display:flex;gap:10px;align-items:flex-end;justify-content:flex-end}
 #pad .btn{padding:0;border-radius:50%;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;margin:0}
 #pad .big{width:108px;height:108px;font-size:21px}#pad .sb{width:78px;height:78px;font-size:18px}#pad .xs{width:62px;height:62px;font-size:15px}
 #pad .btn{position:relative}@media (hover:hover) and (pointer:fine){#pad .btn::after{content:attr(data-k);position:absolute;right:-4px;top:-6px;min-width:24px;height:24px;line-height:20px;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;border:2px solid #fff;box-sizing:border-box}}
@@ -107,7 +114,7 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 </style>
 <div id="warn"></div><div id="tech"></div><div id="gauge"><i id="gz"></i><i id="gr"></i><b id="gf"></b><span id="gl"></span></div><div id="joy"><div id="knob"></div></div>
 <div id="pad"><div class="prow"><button class="btn sb lobc" id="lob" data-k="Z">로브</button></div><div class="prow"><button class="btn xs" id="dsh" data-k="C">대시</button><button class="btn sb drpc" id="drp" data-k="X">드롭</button><button class="btn gold big" id="thr" data-k="V">드라이브</button></div></div>
-<div id="title"><h1>테<b>니</b>스</h1><p>복식 2 대 2 · 한 게임을 먼저 따면 방 문이 열립니다</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button></div>
+<div id="title"><h1>테<b>니</b>스</h1><p>복식 2 대 2 · 한 게임을 먼저 따면 방 문이 열립니다</p><p class="landTip">📱 테니스는 <b>가로 화면</b>을 추천해요!<br>폰을 옆으로 돌리거나 「화면 돌리기」를 눌러 보세요</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 function boot(){
@@ -318,7 +325,7 @@ function place(p,x,z){p.o.pos.set(x,0,z);p.o.target.set(x,0,z);p.home=[x,z];p.sw
 function resetPoint(){faults=0;toServe();}
 function toServe(){serveSide=((pts[0]+pts[1])%2===0)?1:-1;place(human,serveSide*2.2,CD+0.5);place(friend,-serveSide*2.8,4.2);place(PL[2],-serveSide*3,-CD-0.2);place(PL[3],serveSide*2.8,-4.2);
 ball.held=human;ball.live=false;ball.vel.set(0,0,0);ball.b=0;ball.last=-1;rallyN=0;state='serve';stT=0;markR.material.opacity=0;hud();
-charging=false;gaugeT=0;$('gauge').style.display='block';$('gf').style.width='0%';$('gl').textContent=faults?'세컨드 서브':'서브 세기';$('note').style.display='block';$('note').textContent='서브 버튼(V 또는 스페이스)을 누르고 있다가 놓으면 서브합니다. 초록 칸에서 놓으면 강한 서브!';}
+charging=false;gaugeT=0;$('gauge').style.display='block';$('gf').style.width='0%';$('gl').textContent=faults?'세컨드 서브':'서브 세기';$('note').style.display='block';$('note').textContent='서브 버튼(V 또는 스페이스)을 누르고 있다가 놓으면 서브합니다. 초록 칸에서 놓으면 강한 서브!';if(!window.__landTip&&!ROT&&window.innerHeight>window.innerWidth){window.__landTip=1;toast('📱 테니스는 가로 화면을 추천해요! 「화면 돌리기」를 눌러 보세요');}}
 var ROT=false;function VW(){return ROT?window.innerHeight:window.innerWidth;}function VH(){return ROT?window.innerWidth:window.innerHeight;}
 var stam=100,dashT=0,faults=0,charging=false,chargeT=0,gaugeT=0,swType='drive',swPow=0,techT=0,STAT={},serveBall=false;
 function tech(name,grade,foe){var e=$('tech');e.textContent=name+(grade?' · '+grade:'');e.className=foe?'foe':grade==='완벽!'?'best':'';e.style.opacity=1;techT=1.3;if(!foe)STAT[name]=(STAT[name]||0)+1;}
