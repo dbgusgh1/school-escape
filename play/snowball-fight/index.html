@@ -121,7 +121,7 @@ var TEST=location.hash.indexOf('test')>=0;
    CAM_WIDE(가로 화면)·CAM_TALL(세로 폰)·CAM_SHORT(낮은 가로 폰): [카메라 높이, 뒤로 거리, 바라보는 곳 z, 좌우로 따라가는 정도, 앞뒤로 따라가는 정도] */
 var CFG={TIME:150,ROUNDS:[3,4,5],BREAK_T:2.6,W0:10,D0:12,W1:6,D1:7.5,GAP:1.2,SHRINK_FROM:16,SHRINK_EVERY:9,SHRINK_STEPS:3,SHRINK_WARN:3,SHRINK_T:2.2,STORM_DPS:0.4,
 SPEED:5.4,CARRY_MAX:3,PICK_T:0.28,PICK_R:1.35,PILE_SCOOPS:4,PILE_REGEN:3.0,
-CHARGE_T:1.2,CHARGE_SLOW:0.45,ASSIST:1.0,THROW_MIN:3,THROW_MAX:20,FLY_BASE:0.45,FLY_K:0.03,ARC:0.2,
+CHARGE_T:1.2,CHARGE_SLOW:0.45,ASSIST:0,STEER:2.6,THROW_MIN:3,THROW_MAX:20,FLY_BASE:0.45,FLY_K:0.03,ARC:0.2,
 S_HP:3,REVIVE:1,HEAL:1,MATE_THINK:[2.4,3.6],MATE_ERR:0.9,
 T_HP:3,HIT_R:0.62,CROUCH_R:0.42,P_HIT_R:0.5,P_HIT_H:1.1,INV_HIT:1.1,STUN:0.3,
 BOMB_NEED:5,BOMB_R:1.8,LAUNCH:[0,2.7],LAUNCH_R:1.7,BOMB_FLY:1.35,
@@ -471,7 +471,9 @@ function bombMode(){return LCH.n>=CFG.BOMB_NEED&&inLaunch(ME());}
 function aimOrigin(){var s=ME();return aimBomb?TMPV.set(LCH.x,1.6,LCH.z-0.6):TMPV.set(s.pos.x,1.45,s.pos.z);}
 function chargeK(){return Math.min(1,chT/CFG.CHARGE_T);}
 function throwDist(){return CFG.THROW_MIN+chargeK()*(CFG.THROW_MAX+(aimBomb?2:0)-CFG.THROW_MIN);}
-function aimDir(){var o=aimOrigin(),dx=aimPt.x-o.x,dz=aimPt.z-o.z,a=Math.atan2(dx,-dz);a=Math.max(-1.35,Math.min(1.35,a));return a;}
+/* (39차) 방향은 내가 고름: 누른 곳 쪽으로 시작해서, 누른 채 손가락을 좌우로 밀면 방향이 돌아감(STEER: 화면 폭만큼 밀면 몇 라디안). 조준 도우미(ASSIST)는 끔 */
+var aimA0=0,aimSX=0,aimCX=0;function aimDir(){var a=aimA0+(aimCX-aimSX)/Math.max(320,window.innerWidth)*CFG.STEER;return Math.max(-1.35,Math.min(1.35,a));}
+function aimStart(sx){var o=aimOrigin(),dx=aimPt.x-o.x,dz=aimPt.z-o.z;aimA0=Math.max(-1.35,Math.min(1.35,Math.atan2(dx,-dz)));aimSX=aimCX=sx||0;}
 function landPt(out){var o=aimOrigin(),d=throwDist(),a=aimDir();out.set(o.x+Math.sin(a)*d,0,o.z-Math.cos(a)*d);return out;}
 var LP=new THREE.Vector3(),OP=new THREE.Vector3();
 /* 눈밭을 눌렀을 때: 친구를 누르면 고르기, 아니면 조준 시작 */
@@ -479,8 +481,8 @@ function aimDown(x,z,sx,sy){if(phase!=='play'||cardOpen||breakT>0)return false;i
 if(sx!==undefined){for(var i=0;i<SD.length;i++){var o=SD[i];if(o.ko||i===SEL)continue;var p=scr(o.pos,0.9);if(Math.hypot(p[0]-sx,p[1]-sy)<46){select(i);return false;}}}
 aimBomb=bombMode();if(!aimBomb&&s.carry<1){if(nearPile(s)){pickHeld=false;tryPick();}else toast('눈이 없어요! 하얀 눈더미 옆에서 줍기');return false;}
 if(pickT>0){pickT=0;pickTarget=null;s.squat=0;}
-aimPt.set(x,0,z);charging=true;chT=0;if(!seen.aim){seen.aim=1;toast('오래 누를수록 멀리! 노란 원이 선생님에게 닿으면 손 떼기');}return true;}
-function aimMove(x,z){if(charging)aimPt.set(x,0,z);}
+aimPt.set(x,0,z);aimStart(sx);charging=true;chT=0;if(!seen.aim){seen.aim=1;toast('누른 채 손가락을 ← → 로 밀면 방향이 바뀌어요! 오래 누를수록 멀리 · 노란 원이 초록이 되면 손 떼기');}return true;}
+function aimMove(x,z,sx){if(charging&&sx!==undefined)aimCX=sx;}
 function aimUp(){if(!charging)return;charging=false;hideAim();if(phase!=='play')return;var s=ME();if(s.ko)return;
 landPt(LP);OP.copy(aimOrigin());var b=freeBall();if(!b)return;var d=Math.hypot(LP.x-OP.x,LP.z-OP.z);
 if(!aimBomb&&CFG.ASSIST>0){var bt=null,bd2=CFG.ASSIST;aliveT().forEach(function(T){var dd=Math.hypot(T.x-LP.x,T.z-LP.z);if(dd<bd2){bd2=dd;bt=T;}});if(bt){LP.x=bt.x;LP.z=bt.z;}}
@@ -639,7 +641,7 @@ JE.addEventListener('pointerup',jend);JE.addEventListener('pointercancel',jend);
 var RC=new THREE.Raycaster(),NDC=new THREE.Vector2(),GPL=new THREE.Plane(new THREE.Vector3(0,1,0),0),GH=new THREE.Vector3();
 function groundAt(cx,cy){NDC.set(cx/window.innerWidth*2-1,-(cy/window.innerHeight)*2+1);RC.setFromCamera(NDC,cam);return RC.ray.intersectPlane(GPL,GH);}
 wrap.addEventListener('pointerdown',function(e){if(aimId!==null)return;var g=groundAt(e.clientX,e.clientY);if(!g)return;e.preventDefault();if(aimDown(g.x,g.z,e.clientX,e.clientY)){aimId=e.pointerId;try{wrap.setPointerCapture(e.pointerId);}catch(er){}}});
-wrap.addEventListener('pointermove',function(e){if(e.pointerId!==aimId)return;var g=groundAt(e.clientX,e.clientY);if(g)aimMove(g.x,g.z);});
+wrap.addEventListener('pointermove',function(e){if(e.pointerId!==aimId)return;aimMove(0,0,e.clientX);});
 function wEnd(e){if(e.pointerId!==aimId)return;aimId=null;aimUp();}
 wrap.addEventListener('pointerup',wEnd);wrap.addEventListener('pointercancel',wEnd);wrap.addEventListener('lostpointercapture',wEnd);
 var PB=$('pick');PB.addEventListener('pointerdown',function(e){e.preventDefault();try{PB.setPointerCapture(e.pointerId);}catch(er){}pickDown();});
