@@ -89,7 +89,7 @@ window.SE=SE;
    아이폰 Safari 는 전체 화면을 지원하지 않음 → 홈 화면에 추가해서 열면 주소창 없이 열리도록 메타 태그만 붙임. 교사(시험용 탭 아님)에게는 하지 않음. */
 (function(){try{
 var head=document.head||document.documentElement;[['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','black-translucent']].forEach(function(m){var e=document.createElement('meta');e.name=m[0];e.content=m[1];head.appendChild(e);});
-if(SE.isTeacher()||/\/watch\//.test(location.pathname))return;
+if(SE.isTeacher()||/\/watch\//.test(location.pathname))return;try{if(window.parent!==window)return;}catch(e){return;}
 var D=document,de=D.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen);
 function isFS(){return !!(D.fullscreenElement||D.webkitFullscreenElement);}
 SE.fullscreen=function(){if(!can||isFS())return;try{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){});}catch(e){}};

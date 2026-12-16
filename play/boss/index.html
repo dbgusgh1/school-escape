@@ -404,9 +404,14 @@ if(ok){WQ.n++;sfx('win');$('wqM').textContent='정답! ('+WQ.n+'/5)';}else{b.cla
 wqDots();if(WQ.n>=5){wqDone();return;}setTimeout(function(){if($('wq').style.display==='flex')wqNext();},ok?700:1500);}
 function wqBtn(t,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.onclick=fn;$('wqR').appendChild(b);return b;}
 function wqDone(){$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉';$('wqO').textContent='';$('wqR').textContent='';
-wqBtn('🎮 미니게임 하러 가기','gold',function(){if(ST.go){wqClose();return;}var g=SE.pickMini();try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;location.replace('../'+g+'/');}).focus();wqBtn('여기서 기다릴래요','',wqClose);}
+wqBtn('🎮 미니게임 하러 가기','gold',function(){if(ST.go){wqClose();return;}var g=SE.pickMini();try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;wqClose();bossMini(g);}).focus();wqBtn('여기서 기다릴래요','',wqClose);}
 function wqOpen(){$('wq').style.display='flex';if(WQ.n>=5)wqDone();else{wqNext();wqBtn('닫기','',wqClose);}}
 function wqClose(){$('wq').style.display='none';}
+/* 미니게임은 이 화면 위에 겹친 창(iframe)으로 → 전체 화면 유지, 교문 앞 자리도 그대로(이 화면이 계속 접속해 있음). 보스전이 시작되면 저절로 닫힘 */
+var bmBox=null;function bossMini(g){if(bmBox)return;bmBox=document.createElement('div');bmBox.style.cssText='position:fixed;inset:0;z-index:9990;background:#171c36';var f=document.createElement('iframe');f.src='../'+g+'/';f.title='미니게임';f.setAttribute('allow','fullscreen; autoplay; accelerometer; gyroscope');f.style.cssText='width:100%;height:100%;border:0;display:block';bmBox.appendChild(f);if(!SE.room()){var x=document.createElement('button');x.type='button';x.textContent='✕ 닫기';x.setAttribute('aria-label','미니게임 닫기');x.style.cssText='position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;font:15px Jua,sans-serif;border:3px solid #2f2745;border-radius:999px;padding:6px 16px;background:#ffd84a;color:#2f2745;cursor:pointer';x.onclick=function(){bossMiniClose('');};bmBox.appendChild(x);}document.body.appendChild(bmBox);}
+function bossMiniClose(msg){if(!bmBox)return;bmBox.remove();bmBox=null;try{sessionStorage.removeItem('se_mini');}catch(e){}if(msg)toast(msg);}
+window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.se==='mini-close')bossMiniClose('교문 앞으로 돌아왔어요');});
+setInterval(function(){if(bmBox&&ST.go)bossMiniClose('팀 친구가 보스전을 시작했어요!');},500);
 $('waitQ').onclick=wqOpen;
 document.querySelector('#title p').textContent='교문을 막아선 체육 선생님 · 팀 친구가 모두 모이면 시작!';
 sset('se_door',null);}

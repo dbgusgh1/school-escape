@@ -370,8 +370,16 @@ if(isT)recount();if(isT)$('tpn').textContent=m.state==='playing'?'게임 중 —
 NET.onTeams=function(t){TEAMD=t||{};teamsOK=true;checkStart();};
 /* 게임이 시작됐고 내 팀이 있으면 우리 팀 출발 장소로 이동 */
 function checkStart(){if(isT||leaving||!META||META.state!=='playing'||!teamsOK||!meP)return;var t=meP.d.t;if(!t){note('게임이 시작됐어요! 팀 원에 들어가면 바로 출발해요');return;}
-leaving=true;var place=SE.startOf(t,TEAMD);banner('게임 시작!',1900);sfx('win');confetti(120);note(TEAM[t].n+' 출발 장소: '+SE.placeName(place));
+leaving=true;var place=SE.startOf(t,TEAMD),back=resumeTo(t);
+if(back){banner('다시 왔어요!',1900);sfx('join');note(TEAM[t].n+' · 하던 곳으로 돌아가요: '+back.txt);setTimeout(function(){NET.leave();location.replace('../'+back.place+'/');},1800);return;}
+banner('게임 시작!',1900);sfx('win');confetti(120);note(TEAM[t].n+' 출발 장소: '+SE.placeName(place));
 setTimeout(function(){NET.leave();location.replace('../'+place+'/');},2000);}
+/* 게임 중에 창을 닫았다가 다시 들어온 학생: space.js 가 남긴 localStorage se_last(마지막 장소)·se_lastpos(복도 층·자리)로 하던 곳에 보냄.
+   같은 방 번호·같은 팀일 때만. 체력 단련실이었으면 복도로. 문 앞 게임·미니게임 중이었으면 se_last 가 복도/교문 앞이라 그리로. */
+function resumeTo(t){var L=null,P=null;try{L=JSON.parse(localStorage.getItem('se_last')||'null');P=JSON.parse(localStorage.getItem('se_lastpos')||'null');}catch(e){}
+var sid=SE.room();if(!L||L.sid!==sid||+L.team!==+t||!L.place||L.place==='lobby')return null;var place=L.place==='fitness'?'corridor':L.place;if(SE.index(place)<0)return null;
+var txt=SE.placeName(place);if(place==='corridor'){if(P&&P.sid===sid&&+P.team===+t&&P.f){try{sessionStorage.setItem('se_cpos',JSON.stringify({f:P.f,x:P.x,z:P.z,y:P.y}));}catch(e){}txt='복도 '+P.f+'층';}try{sessionStorage.setItem('se_resume','1');}catch(e){}}
+else if(place==='boss')txt='교문 앞 보스전';return {place:place,txt:txt};}
 NET.onStatus=function(){var t=NET.mode==='fb'?(NET.ok?(NET.ready?'이름과 캐릭터를 골라 주세요':'방에 들어가는 중…'):'서버에 연결하는 중…'):'연습 모드 — 이 기기의 탭끼리만 연결됩니다';if(NET.err)t=NET.err;$('netp').textContent=t;$('he').textContent=NET.mode==='fb'?(NET.ok?'연결됨':'끊김'):'연습 모드';$('he').style.color=NET.ok?'#22805a':'#d0453a';};
 var closed=false;NET.onKick=function(){setTimeout(function(){if(!closed)location.reload();},400);};
 /* 새로 고침했을 때: 이미 이름을 넣은 학생이면 바로 다시 들어감 */

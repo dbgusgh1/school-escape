@@ -12,10 +12,11 @@ if(window.SE_BLOCKED||!window.SE)return;
 function sget(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
 function sset(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}}
 var m=null;try{m=JSON.parse(sget('se_mini')||'null');}catch(e){}
+var INF=false;try{INF=window.parent!==window&&window.parent.location.origin===location.origin;}catch(e){}
 var sid=SE.room();if(!m||!sid||m.sid!==sid||(m.from!=='corridor'&&m.from!=='boss'))return;
 window.SE_MINI=m;
 var gone=false,chip=null,uid='',base=null,team=0,spRef=null,goRef=null,goCb=null,won=false,BOOST_SEC=30;
-function back(){if(gone)return;gone=true;sset('se_mini',null);if(spRef){try{spRef.onDisconnect().cancel();spRef.remove();}catch(e){}}location.replace(m.from==='boss'?'../boss/':'../corridor/');}
+function back(){if(gone)return;gone=true;if(INF){try{window.parent.postMessage({se:'mini-close'},location.origin);}catch(e){}return;}sset('se_mini',null);if(spRef){try{spRef.onDisconnect().cancel();spRef.remove();}catch(e){}}location.replace(m.from==='boss'?'../boss/':'../corridor/');}
 function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9998;background:#2f2745;color:#fff;border:2px solid #f2b632;border-radius:999px;padding:9px 16px;font:16px Jua,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3600);}
 function mount(){chip=document.createElement('button');chip.type='button';chip.id='seMini';
 chip.textContent='🎮 미니게임 · '+(m.from==='boss'?'교문 앞으로 ◀':'복도로 ◀');chip.setAttribute('aria-label',m.from==='boss'?'보스전 교문 앞으로 돌아가기':'복도로 돌아가기');
@@ -32,7 +33,7 @@ function fix(){[0,60,300].forEach(function(ms){setTimeout(function(){var c=docum
 t=t.replace(/방 문이 열렸습니다!?/g,'⚡ 우리 팀 모두 복도 이동 속도 ×2 부스터 '+BOOST_SEC+'초!').replace(/문은 아직 잠겨 있습니다\.?\s*다시 도전해 보세요\.?/g,'이기면 우리 팀 모두 복도 이동 속도 ×2 부스터! 다시 도전해 보세요.').replace(/다시 도전해서 이기면 방 문이 열립니다\.?/g,'이기면 우리 팀 이동 부스터 ×2!');if(t!==o)c.textContent=t;},ms);});}
 if(!window.SEN)return;
 SEN.ready(function(err){if(err)return;uid=SEN.uid;base=SEN.ref('sessions/'+sid);
-var me=base.child('players/'+uid);if(m.from!=='boss'){me.child('online').onDisconnect().set(false);me.update({online:true,place:SE.page}).catch(function(){});me.on('value',function(s){var v=s.val();if(v&&v.team&&v.team!==team){team=v.team;saveBoost();}});return;}me.child('online').onDisconnect().set(false);me.update({online:true,place:SE.page}).catch(function(){});
+var me=base.child('players/'+uid);if(m.from!=='boss'||INF){me.child('online').onDisconnect().set(false);me.update({online:true,place:SE.page}).catch(function(){});me.on('value',function(s){var v=s.val();if(v&&v.team&&v.team!==team){team=v.team;saveBoost();}});return;}me.child('online').onDisconnect().set(false);me.update({online:true,place:SE.page}).catch(function(){});
 me.on('value',function(s){var v=s.val();if(!v||!v.name||!v.team){sset('se_mini',null);gone=true;location.replace('../lobby/#student');return;}
 if(v.team===team)return;team=v.team;saveBoost();
 if(spRef){try{spRef.onDisconnect().cancel();spRef.remove();}catch(e){}}
