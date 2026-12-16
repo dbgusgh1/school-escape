@@ -265,7 +265,7 @@ $('teamHelp').textContent=playing?'게임 중입니다. 팀을 옮기면 그 학
 g.textContent='';
 for(i=1;i<=n;i++)g.appendChild(teamCard(i,P,n,playing));
 var none=P.filter(function(p){return !p.team||p.team>n;});if(none.length||!playing)g.appendChild(teamCard(0,P,n,playing));}
-var finW={},finV={};
+var finW={},finV={},helpOpen={},helpTxt={},helpFoc=0;
 function teamCard(t,P,n,playing){var T=SE.TEAMS[t],box=el('div','team'),mem=P.filter(function(p){return t?p.team===t:(!p.team||p.team>n);}),h=el('h3');
 var hn=el('span'),sw=el('i','sw');sw.style.background=t?T.h:'#9aa1b5';sw.setAttribute('aria-hidden','true');hn.appendChild(sw);hn.appendChild(document.createTextNode(t?T.n:'팀 없음'));h.appendChild(hn);h.appendChild(el('span','',mem.length+'명'));box.appendChild(h);
 if(t){var sub=el('div','sub'),lb=el('label','','출발'),sel=el('select'),cur=SE.startOf(t,teams);lb.htmlFor='st'+t;sel.id='st'+t;
@@ -277,7 +277,15 @@ if(cn.length||cl.boss)box.appendChild(el('div','where','열쇠 조각 '+cn.lengt
 if(cl.boss){var bk=sid+'/'+t,ba=bossAt[bk],bt='';if(ba===undefined){bossAt[bk]=0;SEN.ref('sessions/'+sid+'/spaces/T'+t+'_boss/state/doneAt').once('value').then(function(q){bossAt[bk]=q.val()||0;draw();});}
 else if(ba&&meta.startedAt&&ba>meta.startedAt){var bs=Math.floor((ba-meta.startedAt)/1000),rk=1;for(var ot in bossAt)if(ot.indexOf(sid+'/')===0&&bossAt[ot]&&bossAt[ot]<ba)rk++;bt=' · '+Math.floor(bs/60)+'분 '+(bs%60)+'초 ('+rk+'등)';}
 var we=el('div','where','학교 탈출 성공!'+bt);we.style.color='#ffd84a';box.appendChild(we);}
-if(playing){var fk=sid+'/'+t;if(!finW[fk]){finW[fk]=SEN.ref('sessions/'+sid+'/spaces/T'+t+'_boss/state/final');finW[fk].on('value',function(q){finV[fk]=q.val();draw();});}
+if(playing){var hp=el('div','where');hp.style.cssText='display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px';
+var hb0=el('button','btn sm','💡 도움');hb0.type='button';hb0.title='이 팀이 너무 못 찾을 때: 힌트·쪽지 위치·정답·메시지';hb0.style.cssText='background:#ffd84a;color:#171c36;padding:3px 10px;font-size:13px';hp.appendChild(hb0);
+var hw=el('span');hw.style.cssText='display:'+(helpOpen[t]?'contents':'none');
+function hset(k,sec,lab){var b2=el('button','btn sm',lab);b2.type='button';b2.style.cssText='padding:3px 9px;font-size:12px';b2.onclick=function(){if(k==='ans'&&!confirm((SE.TEAMS[t]||{}).n+'에게 지금 자물쇠 정답을 1분 동안 보여 줄까요?'))return;SEN.ref('sessions/'+sid+'/teams/'+t+'/help/'+k).set(Math.round(SEN.now()+sec*1000)).then(function(){tnote((SE.TEAMS[t]||{}).n+' · '+lab+' 보냈어요',true);}).catch(function(e){tnote(SEN.why(e));});};hw.appendChild(b2);}
+hset('hint',180,'힌트 모두 열기 (3분)');hset('clue',180,'쪽지 위치 (3분)');hset('ans',60,'정답 보이기 (1분)');
+var mi=el('input');mi.type='text';mi.maxLength=40;mi.placeholder='팀에게 한마디';mi.value=helpTxt[t]||'';mi.oninput=function(){helpTxt[t]=mi.value;};mi.onfocus=function(){helpFoc=t;};mi.onblur=function(){if(helpFoc===t)helpFoc=0;};if(helpFoc===t)setTimeout(function(){try{mi.focus();mi.setSelectionRange(mi.value.length,mi.value.length);}catch(e){}},0);mi.style.cssText='font:13px inherit;padding:3px 8px;border-radius:999px;border:0;width:130px';var ms=el('button','btn sm','📣 보내기');ms.type='button';ms.style.cssText='padding:3px 9px;font-size:12px';
+var msend=function(){var v=String(mi.value||'').trim();if(!v)return;helpTxt[t]='';SEN.ref('sessions/'+sid+'/teams/'+t+'/help/msg').set({t:v,at:Math.round(SEN.now())}).then(function(){mi.value='';tnote((SE.TEAMS[t]||{}).n+'에게 보냈어요: '+v,true);}).catch(function(e){tnote(SEN.why(e));});};ms.onclick=msend;mi.onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing)msend();};hw.appendChild(mi);hw.appendChild(ms);
+hb0.onclick=function(){helpOpen[t]=!helpOpen[t];hw.style.display=helpOpen[t]?'contents':'none';};hp.appendChild(hw);box.appendChild(hp);
+var fk=sid+'/'+t;if(!finW[fk]){finW[fk]=SEN.ref('sessions/'+sid+'/spaces/T'+t+'_boss/state/final');finW[fk].on('value',function(q){finV[fk]=q.val();draw();});}
 var FF=finV[fk];if(FF&&!FF.out&&!FF.start){var fi=Object.keys(FF.ids||{}),fh=fi.filter(function(k){return (FF.here||{})[k];}).length,fr=el('div','where','🔥 최종전 대기 · '+fh+'/'+fi.length+'명 도착 ');fr.style.color='#ffd84a';
 var ab=el('button','btn sm','✅ 최종전 승인');ab.type='button';ab.style.cssText='background:#3ec46d;color:#fff;margin-left:6px;padding:3px 10px;font-size:13px';ab.title='못 들어온 친구가 있어도 온 친구끼리 시작해요';
 ab.onclick=function(){if(!confirm((SE.TEAMS[t]||{}).n+' 최종전을 지금 온 '+fh+'명으로 시작할까요?'))return;finW[fk].child('ok').set(true).catch(function(e){tnote(SEN.why(e));});};fr.appendChild(ab);box.appendChild(fr);}
