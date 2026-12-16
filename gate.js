@@ -24,7 +24,7 @@ var GAMES=[
 ['snowball-fight','눈싸움 대작전','우리 반 3명 vs 체육 선생님들','미니게임'],
 ['ball-collect','공을 피하고 넣기','80초 안에 바구니에 골인','미니게임'],
 ['tag-teacher','술래 선생님 피하기','80초 동안 안 잡히기','미니게임'],
-['bean-shop','후끈후끈 팥붕 가게','붕어빵 굽고 팔기','미니게임']];
+['bean-shop','붕어빵 타이쿤 (팥붕 가게)','붕어빵 굽고 팔기','미니게임']];
 /* 팀이 출발할 수 있는 방 (방탈출 방이 늘어나면 여기에 추가) */
 var PLACES=[['science','과학실'],['gym','체육관'],['library','도서관'],['cafeteria','급식실'],['music','음악실']];
 /* 방 문 앞 스포츠 게임 (6단계): 방 → 그 문 앞에서 이겨야 하는 게임. 바꾸려면 오른쪽 이름만 GAMES 에 있는 것으로 고치면 됨.
@@ -57,6 +57,14 @@ var SE={GAMES:GAMES,PLACES:PLACES,TEAMS:TEAMS,DOORS:DOORS,KEYS_NEED:KEYS_NEED,DO
 miniPlayed:function(){try{return JSON.parse(localStorage.getItem('se_mp_'+(SE.room()||'x'))||'[]');}catch(e){return [];}},
 markMini:function(g){try{var a=SE.miniPlayed();if(a.indexOf(g)<0)a.push(g);localStorage.setItem('se_mp_'+(SE.room()||'x'),JSON.stringify(a));sessionStorage.setItem('se_mlast',g);}catch(e){}},
 miniLeft:function(){var p=SE.miniPlayed();var a=MINI.filter(function(g){return p.indexOf(g)<0;});if(!a.length){try{localStorage.removeItem('se_mp_'+(SE.room()||'x'));}catch(e){}a=MINI.slice();}return a;},
+miniUnplayed:function(){var p=SE.miniPlayed();return MINI.filter(function(g){return p.indexOf(g)<0;});},
+sportPlayed:function(){try{return JSON.parse(localStorage.getItem('se_sp_'+(SE.room()||'x'))||'[]');}catch(e){return [];}},
+markSport:function(g){try{var a=SE.sportPlayed();if(a.indexOf(g)<0)a.push(g);localStorage.setItem('se_sp_'+(SE.room()||'x'),JSON.stringify(a));}catch(e){}},
+/* (43차) 보스전 대기에서 고를 게임 2개: 안 해 본 미니게임 먼저, 모자라면 안 해 본 스포츠 게임(DOOR_POOL)으로 채움. 스포츠까지 다 했으면 스포츠 목록을 비우고 처음부터 */
+waitChoices:function(n){n=n||2;function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var m=sh(SE.miniUnplayed()).slice(0,n).map(function(g){return {g:g,k:'mini'};});if(m.length>=n)return m;
+var sp=SE.sportPlayed(),sl=DOOR_POOL.filter(function(g){return sp.indexOf(g)<0;});if(sl.length<n-m.length){try{localStorage.removeItem('se_sp_'+(SE.room()||'x'));}catch(e){}sl=DOOR_POOL.slice();}
+return m.concat(sh(sl).slice(0,n-m.length).map(function(g){return {g:g,k:'sport'};}));},
 miniName:function(g){for(var i=0;i<GAMES.length;i++)if(GAMES[i][0]===g)return GAMES[i][1];return g;},
 pickMini:function(){var last='';try{last=sessionStorage.getItem('se_mlast')||'';}catch(e){}var a=SE.miniLeft(),b=a.filter(function(g){return g!==last;});if(b.length)a=b;var g=a[Math.floor(Math.random()*a.length)];SE.markMini(g);return g;},
 

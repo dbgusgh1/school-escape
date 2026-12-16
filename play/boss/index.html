@@ -409,9 +409,11 @@ if(ok){WQ.n++;sfx('win');$('wqM').textContent='정답! ('+WQ.n+'/5)';}else{b.cla
 wqDots();if(WQ.n>=5){wqDone();return;}setTimeout(function(){if($('wq').style.display==='flex')wqNext();},ok?700:1500);}
 function wqBtn(t,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.onclick=fn;$('wqR').appendChild(b);return b;}
 function wqDone(){$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉';$('wqO').textContent='';$('wqR').textContent='';
-/* (41차) 미니게임은 직접 고르기: 아직 안 해 본 미니게임만 버튼으로(다 해 봤으면 처음부터 다시) */
-$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉 하고 싶은 미니게임을 골라요';var left=SE.miniLeft?SE.miniLeft():[SE.pickMini()],first=null;
-left.forEach(function(g){var b=wqBtn('🎮 '+(SE.miniName?SE.miniName(g):g),'gold',function(){if(ST.go){wqClose();return;}if(SE.markMini)SE.markMini(g);try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;wqClose();bossMini(g);});if(!first)first=b;});
+/* (43차) 고를 게임 2개(SE.waitChoices): 안 해 본 미니게임 먼저, 5개 다 했으면 스포츠 게임. 스포츠는 체험으로만(문·보스 부위 기록 안 함 → se_door·se_boss 지우고 열기) */
+$('wqQ').textContent='5문제를 모두 맞혔어요! 🎉 하고 싶은 게임을 골라요';var ch=SE.waitChoices?SE.waitChoices(2):[{g:SE.pickMini(),k:'mini'}],first=null;
+ch.forEach(function(c){var b=wqBtn((c.k==='mini'?'🎮 ':'🏆 ')+(SE.miniName?SE.miniName(c.g):c.g)+(c.k==='sport'?' (스포츠)':''),'gold',function(){if(ST.go){wqClose();return;}
+if(c.k==='mini'){if(SE.markMini)SE.markMini(c.g);}else{if(SE.markSport)SE.markSport(c.g);try{sessionStorage.removeItem('se_door');sessionStorage.removeItem('se_boss');}catch(e){}}
+try{sessionStorage.setItem('se_mini',JSON.stringify({from:'boss',sid:SE.room()||''}));}catch(e){}WQ.n=0;wqClose();bossMini(c.g);});if(!first)first=b;});
 if(first)first.focus();wqBtn('여기서 기다릴래요','',wqClose);}
 function wqOpen(){$('wq').style.display='flex';if(WQ.n>=5)wqDone();else{wqNext();wqBtn('닫기','',wqClose);}}
 function wqClose(){$('wq').style.display='none';}
