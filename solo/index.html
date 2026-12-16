@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>학교탈출 · 혼자 게임하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<script src="../config.js"></script>
+<script src="../gate.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="../net.js"></script>
+<!-- 학생 혼자 체험판 목록
+     빔 화면(watch)에서 선생님이 비밀번호로 「혼자 게임하기」를 열면 sessions/{방}/meta/solo = true.
+     학생은 빔 화면 QR(solo/?r=방)로 들어와 이 목록에서 게임을 골라 혼자 해 본다.
+     열려 있을 때만 sessionStorage se_solo={sid} 를 남김 → gate.js SE.isSolo()/SE.trial() → 팀 기록·문 열기 없이 체험판으로 돎.
+     학교탈출 첫 화면(index.html)에 들어가면 se_solo 는 지워짐. -->
+<style>
+:root{--ink:#2f2745;--gold:#f2b632}
+*{box-sizing:border-box}
+body{margin:0;font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#171c36;color:#f2f4ff;line-height:1.45;padding:calc(14px + env(safe-area-inset-top)) 14px 30px}
+h1{font-weight:400;font-size:24px;margin:0}h1 b{color:var(--gold);font-weight:400}
+h2{font-weight:400;font-size:18px;margin:18px 0 0;color:#ffd84a}
+.note{font-size:14px;color:#b9c0e6;margin:6px 0 0}
+.pill{display:inline-block;background:#2b3466;border-radius:999px;padding:3px 12px;font-size:14px;margin-left:6px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:9px}
+.card{background:#222a52;border-radius:18px;padding:11px 14px;text-decoration:none;color:#f2f4ff;display:block;border:2px solid transparent}
+.card:active{border-color:var(--gold)}
+.card b{font-size:17px;display:block;font-weight:400}.card span{font-size:12px;color:#b9c0e6}
+#wait{margin-top:40px;text-align:center;font-size:19px;color:#dfe3ff}
+#wait i{display:block;font-style:normal;font-size:50px}
+</style>
+</head>
+<body>
+<h1>🎮 혼자 <b>게임하기</b><span class="pill" id="rm">방 ------</span></h1>
+<p class="note">연습용 체험판이에요. 여기서 한 게임은 팀 기록에 남지 않아요. 게임 안에서 왼쪽 「🎮 게임 목록」을 누르면 여기로 돌아와요.</p>
+<div id="wait"><i>⏳</i>확인하는 중…</div>
+<div id="list" style="display:none"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+var m=/[?&#]r=([0-9]{6})/.exec(location.search+location.hash),sid=m?m[1]:SE.soloRoom();
+$('rm').textContent=sid?'방 '+sid:'방 없음';
+function wait(t,ic){$('wait').style.display='block';$('wait').textContent='';$('wait').appendChild(el('i','',ic||'🔒'));$('wait').appendChild(document.createTextNode(t));$('list').style.display='none';}
+var drawn=false;
+function draw(){if(drawn)return;drawn=true;var box=$('list'),groups=[];
+SE.GAMES.forEach(function(q){if(q[0]!=='lobby'&&groups.indexOf(q[3])<0)groups.push(q[3]);});
+groups.forEach(function(gn){box.appendChild(el('h2','',gn));var g=el('div','grid');box.appendChild(g);
+SE.GAMES.forEach(function(q){if(q[3]!==gn||q[0]==='lobby')return;var a=el('a','card');a.href='../play/'+q[0]+'/#solo';a.appendChild(el('b','',q[1]));a.appendChild(el('span','',q[2]));g.appendChild(a);});});}
+function show(open){if(open){SE.setSolo(sid);draw();$('wait').style.display='none';$('list').style.display='block';}
+else{SE.setSolo(null);wait('아직 열리지 않았어요.\n선생님이 「혼자 게임하기」를 열면 바로 보여요.');$('wait').style.whiteSpace='pre-line';}}
+if(!sid){wait('방 번호가 없어요. 빔 화면의 QR을 다시 찍어 주세요.');return;}
+SEN.ready(function(err){if(err){wait('연결이 안 돼요. 잠시 뒤 다시 들어와 주세요.','📶');return;}
+SEN.ref('sessions/'+sid+'/meta').on('value',function(s){var v=s.val();if(!v){SE.setSolo(null);wait('방이 닫혔어요 (방 '+sid+')');return;}show(v.solo===true);},function(){wait('연결이 안 돼요. 잠시 뒤 다시 들어와 주세요.','📶');});});
+})();
+</script>
+</body>
+</html>

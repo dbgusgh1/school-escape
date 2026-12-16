@@ -9,6 +9,7 @@
 <script src="../gate.js"></script>
 <script src="../firebase-config.js"></script>
 <script src="../net.js"></script>
+<script src="../lib/qrcode.js"></script>
 <style>
 /* 교사 빔 화면: 전체 팀 현황판 · 한 팀 크게 보기(자동으로 돌아가며 / 눌러서 고정) · 실시간 알림 띠 · 보스전·최종전 중계
    데이터만 읽음(쓰지 않음). 화면은 데이터로 다시 그린 것(학생 폰 화면 영상이 아님). */
@@ -50,6 +51,15 @@ header .sp{flex:1}
 #final .who{display:flex;flex-wrap:wrap;gap:.6vw;justify-content:center;margin-top:1vh}
 #final .who span{border-radius:999px;padding:.5vh 1vw;font-size:2.2vh;background:var(--card2)}
 #board{overflow:auto}
+#solo{margin-top:1vh;background:#222a52;border-radius:1.6vh;padding:1vh 1vw;font-size:2vh;display:flex;align-items:center;gap:1vw;flex-wrap:wrap}
+#solo .st{border-radius:999px;padding:.3vh 1vw;background:#5a5f7a}#solo.on .st{background:#2d7a46}
+#solo button{font:inherit;font-size:1.9vh;border:0;border-radius:999px;padding:.6vh 1.2vw;background:var(--gold,#f2b632);color:#2f2745;cursor:pointer}
+#solo button.gray{background:#3a4377;color:#fff}
+#solo input{font:inherit;font-size:2vh;width:12vw;min-width:110px;padding:.5vh .8vw;border-radius:1vh;border:2px solid #f2b632;background:#fff;color:#2f2745}
+#soloQ{display:none;width:100%;align-items:center;gap:1.4vw}#solo.on #soloQ{display:flex}
+#soloQ .qr{width:20vh;height:20vh;background:#fff;border-radius:1.2vh;padding:1vh;flex:none}#soloQ .qr svg{width:100%;height:100%;display:block}
+#soloQ p{margin:0;font-size:2.1vh;line-height:1.5}#soloQ small{opacity:.75;font-size:1.6vh;word-break:break-all}
+#soloE{color:#ffb3a8;font-size:1.8vh}
 .team{background:var(--card2);border-radius:1.8vh;padding:1.2vh 1vw;margin-bottom:1.1vh;border-left:1vh solid #888;cursor:pointer}
 .team .t1{display:flex;align-items:baseline;gap:.8vw;font-size:2.7vh}
 .team .t1 .st{margin-left:auto;font-size:2vh;color:var(--mut)}
@@ -84,7 +94,9 @@ footer .ev.new{color:var(--gold)}
     <div id="members"></div>
    </div>
   </section>
-  <section class="panel" aria-label="전체 팀 현황판"><h2>전체 팀 현황</h2><div id="board"></div><div id="bugs" aria-label="학생 신고 모음"></div></section>
+  <section class="panel" aria-label="전체 팀 현황판"><h2>전체 팀 현황</h2><div id="board"></div><div id="bugs" aria-label="학생 신고 모음"></div>
+<div id="solo" aria-label="학생 혼자 게임하기"><span>🎮 혼자 게임하기</span><span class="st" id="soloSt">미오픈</span><span id="soloBox"><button type="button" id="soloOpen">열기</button></span><span id="soloE"></span>
+<div id="soloQ"><div class="qr" id="soloQr"></div><p>QR을 찍으면 여러 게임을 <b>혼자 체험</b>해 볼 수 있어요.<br>팀 기록에는 남지 않아요.<br><small id="soloU"></small></p></div></div></section>
  </div>
  <footer id="ticker" aria-live="polite"><b>소식</b><span class="ev">아직 소식이 없어요</span></footer>
 </div>
@@ -186,12 +198,24 @@ $('fh').textContent=F.out==='win'?'🏆 최종전 승리! 보스 격파!':F.out=
 var GT=(F.time||80),left=Math.ceil((F.at+12000+GT*1000-now())/1000);$('fs').textContent=F.out?'살아남은 친구 '+al+'명 (필요 '+need+'명)':(left>GT?'곧 시작! '+(left-GT)+'초':left>0?'남은 시간 '+left+'초 · 살아남기 '+need+'명 필요':'결과를 기다리는 중…');
 var w=$('fw');w.textContent='';ids.forEach(function(k){var e=document.createElement('span');e.textContent=nameOf(k)+' '+(r[k]==='alive'?'🏆 생존':r[k]==='out'?'💥 아웃':'🏃 도전 중');e.style.background=r[k]==='alive'?'#2d7a46':r[k]==='out'?'#8a3a34':'#2b3466';w.appendChild(e);});}}
 var me=$('members');me.textContent='';ms.forEach(function(m){var p=m[1],d=document.createElement('div');d.className='mem';d.appendChild(document.createTextNode(p.name+' '));var sm=document.createElement('small');sm.textContent=placeTxt(p)+roomProg(t,p.place)+(p.online===false?'':'');d.appendChild(sm);me.appendChild(d);});}
+/* ---------- 학생 혼자 게임하기: 선생님 비밀번호로 열면 meta/solo=true, QR(solo/?r=방) 표시 ---------- */
+var soloOn=false,soloQrDone='';
+function soloUrl(){return location.href.split('#')[0].split('?')[0].replace(/watch\/(index\.html)?$/,'')+'solo/?r='+sid;}
+function soloSet(v){$('soloE').textContent='';SEN.ref('sessions/'+sid+'/meta/solo').set(v).catch(function(){$('soloE').textContent='바꾸지 못했어요. 방을 만든 교사 화면과 같은 기기·브라우저에서 열어 주세요.';});}
+function soloAsk(){var bx=$('soloBox');bx.textContent='';var i=document.createElement('input');i.type='password';i.placeholder='교사 비밀번호';i.setAttribute('aria-label','교사 비밀번호');i.autocomplete='off';
+var ok=document.createElement('button');ok.type='button';ok.textContent='확인';var no=document.createElement('button');no.type='button';no.className='gray';no.textContent='취소';
+function go(){if(!SE.teacherIn(i.value)){$('soloE').textContent='비밀번호가 달라요.';i.value='';i.focus();return;}soloSet(true);}
+ok.onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go();};no.onclick=function(){$('soloE').textContent='';soloShow(soloOn,true);};bx.appendChild(i);bx.appendChild(ok);bx.appendChild(no);i.focus();}
+function soloShow(on,force){if(on===soloOn&&!force&&$('soloBox').firstChild)return;soloOn=on;var box=$('solo');box.className=on?'on':'';$('soloSt').textContent=on?'오픈':'미오픈';var bx=$('soloBox');bx.textContent='';
+var b=document.createElement('button');b.type='button';if(on){b.className='gray';b.textContent='닫기';b.onclick=function(){soloSet(false);};}else{b.textContent='열기';b.onclick=soloAsk;}bx.appendChild(b);
+if(on){var u=soloUrl();$('soloU').textContent=u;if(soloQrDone!==u&&window.qrcode){try{var q=qrcode(0,'M');q.addData(u);q.make();$('soloQr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});soloQrDone=u;}catch(e){}}}dirty=true;}
+soloShow(false,true);
 /* ---------- 연결: sessions/{방} 을 읽기만 ---------- */
 mkMaps();
 SEN.onStatus&&SEN.onStatus(function(){if(SEN.ok===undefined)return;$('conn').textContent=SEN.ok?'연결됨':'연결 끊김';});
 SEN.ready(function(err){if(err){msg('서버에 연결하지 못했어요. 새로 고침해 주세요.');return;}$('conn').textContent='연결됨';
 var b=SEN.ref('sessions/'+sid);
-b.child('meta').on('value',function(s){var v=s.val();if(!v){msg('방이 닫혔어요 (방 '+sid+')');return;}D.meta=v;$('need').textContent='필요한 열쇠 '+SE.keysNeed(v)+'개';if(!focus)focus=1;dirty=true;});
+b.child('meta').on('value',function(s){var v=s.val();if(!v){msg('방이 닫혔어요 (방 '+sid+')');return;}D.meta=v;soloShow(v.solo===true);$('need').textContent='필요한 열쇠 '+SE.keysNeed(v)+'개';if(!focus)focus=1;dirty=true;});
 b.child('teams').on('value',function(s){var v=s.val()||{},o={};if(Array.isArray(v))v.forEach(function(x,i){if(x)o[i]=x;});else o=v;D.teams=o;gotT=true;diff();dirty=true;});
 b.child('players').on('value',function(s){D.players=s.val()||{};dirty=true;});
 b.child('spaces').on('value',function(s){var v=s.val()||{};delete v.lobby;D.spaces=v;gotS=true;diff();dirty=true;});});

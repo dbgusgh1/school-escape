@@ -19,7 +19,7 @@
    게임 쪽 코드는 고치지 않음: 이길 때 부르는 SE_DOOR.won(), 질 때 결과 카드에 쓰는 SE_DOOR.loseBtns() 를 그대로 받아서 씀. */
 (function(){
 if(!window.SE||!window.SEN||window.SE_BLOCKED||!SE.page)return;
-if(SE.isTeacher()&&/try/.test(String(location.hash||'')))return;
+if(SE.trial())return;
 var b=null;try{b=JSON.parse(sessionStorage.getItem('se_boss')||'null');}catch(e){}
 var PN={bd:'배',lh:'왼손',rh:'오른손',ll:'왼다리',rl:'오른다리'};
 var sid=SE.room();if(!sid||!b||!PN[b.part]||b.game!==SE.page||!SE.isDoorGame(SE.page))return;
@@ -66,7 +66,7 @@ SEN.onConnect(present);});
 
 (function(){
 if(!window.SE||!window.SEN||window.SE_BLOCKED||!SE.page)return;
-if(SE.isTeacher()&&/try/.test(String(location.hash||'')))return;
+if(SE.trial())return;
 if(window.SE_BOSSMODE)return;
 var d=null;try{d=JSON.parse(sessionStorage.getItem('se_door')||'null');}catch(e){}
 var sid=SE.room();if(!sid||!d||!d.place||!SE.isRoom(d.place)||d.game!==SE.page||!SE.isDoorGame(SE.page))return;

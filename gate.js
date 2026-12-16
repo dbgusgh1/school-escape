@@ -82,7 +82,13 @@ startOf:function(team,teams){var s=teams&&teams[team]&&teams[team].start;if(s&&S
 josa:function(w,a,b){var c=String(w||'').charCodeAt(String(w||'').length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;return b;},
 /* 이 방에 들어오기 직전에 우리 팀이 이긴 문 앞 게임 이름(없으면 ''). 팀의 첫 방이거나 체험판이면 '' */
 viaName:function(){var S=window.SE_SPACE,g=(S&&S.viaG)||'';if(!g&&S){try{var l=JSON.parse(sessionStorage.getItem('se_via')||'null');if(l&&l.place===SE.page&&l.sid===S.sid)g=l.game;}catch(e){}}var k=g?SE.index(g):-1;return k<0?'':GAMES[k][1];},
-allowed:function(id){if(SE.index(id)<0)return false;return SE.isTeacher()||!!SE.room();}};
+allowed:function(id){if(SE.index(id)<0)return false;return SE.isTeacher()||SE.isSolo()||!!SE.room();},
+/* 학생 혼자 체험판: 빔 화면에서 선생님이 연 뒤 QR(solo/?r=방) 로 들어온 탭 */
+isSolo:function(){var v=sget('se_solo');return !!(v&&okSid(v.sid));},
+soloRoom:function(){var v=sget('se_solo');return v&&okSid(v.sid)?v.sid:'';},
+setSolo:function(sid){sput('se_solo',sid?{sid:sid}:null);},
+/* 혼자 하는 체험판인가(교사 해 보기 #try 또는 학생 혼자 체험판) → 팀 기록·문 열기 같은 것을 하지 않음 */
+trial:function(){return (SE.isTeacher()&&/try/.test(String(location.hash||'')))||SE.isSolo();}};
 window.SE=SE;
 /* 학생 전체 화면(2026-12-16): 학생 화면(첫 화면·게임 화면)에서 처음 화면을 누르는 순간 전체 화면으로 바꿈(브라우저는 누르기 없이 바꾸는 것을 막음).
    페이지를 옮기면 브라우저가 전체 화면을 풀기 때문에 화면마다 첫 누르기에서 다시 켬(학생이 껐어도 다음 화면에서 다시 켜짐).
@@ -97,12 +103,16 @@ if(!can)return;
 function first(){SE.fullscreen();}
 D.addEventListener('pointerup',first,{capture:true,once:true});
 }catch(e){}})();
+/* 학교탈출 첫 화면(학생 입장)에 오면 혼자 체험판 표시를 지움 */
+if(/school-escape\/?(index\.html)?$/.test(location.pathname)||/^\/(index\.html)?$/.test(location.pathname))SE.setSolo(null);
 /* 게임 화면에서만: 방 번호 없이 들어오면 첫 화면으로 돌려보냄 */
 var parts=location.pathname.split('/').filter(Boolean),last=parts[parts.length-1]||'',at=/\.html?$/i.test(last)?parts.length-2:parts.length-1;
 if(at>=1&&parts[at-1]==='play'){var id=parts[at];SE.page=id;
 if(!SE.allowed(id)){try{var st=document.createElement('style');st.textContent='html{display:none!important}';document.documentElement.appendChild(st);}catch(e){}window.SE_BLOCKED=true;location.replace('../../index.html#closed');return;}
 /* 교사에게만: 교사 화면으로 돌아가는 버튼 */
-window.addEventListener('DOMContentLoaded',function(){if(!SE.isTeacher())return;var a=document.createElement('a');a.href='../../index.html';a.textContent='교사 화면';a.setAttribute('aria-label','교사 화면으로 돌아가기');
+window.addEventListener('DOMContentLoaded',function(){if(SE.isSolo()&&!SE.isTeacher()){var sb=document.createElement('a');sb.href='../../solo/?r='+SE.soloRoom();sb.textContent='🎮 게임 목록';sb.setAttribute('aria-label','혼자 게임하기 목록으로');
+sb.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.78);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(sb);return;}
+if(!SE.isTeacher())return;var a=document.createElement('a');a.href='../../index.html';a.textContent='교사 화면';a.setAttribute('aria-label','교사 화면으로 돌아가기');
 a.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.72);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(a);});}
 })();
 /* 가로 화면(키 작은 폰)에서 설명·퀴즈 카드 작게 + 답 칸이 키보드에 가리지 않게 */

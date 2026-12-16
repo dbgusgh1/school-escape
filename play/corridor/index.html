@@ -507,7 +507,7 @@ else if(x.type==='jail'){toast('체력 단련실이에요. 좀비에게 잡히�
 else if(x.type==='gate'){if(keys<8){showCard('info','잠긴 교문','열쇠 조각이 8개 있어야 보스방에 들어갈 수 있습니다. 지금 '+keys+'개입니다. 다른 층의 방을 더 돌아보세요.',[['알겠어요',null,1]]);return;}
 done=true;phase='done';sfx('win');confetti(90);banner('보스방 도착!',2400);setTimeout(function(){var s=Math.floor(clock);showCard('win','교문 앞 보스방','열쇠 '+keys+'개를 모아 1층 교문에 도착했습니다.\n걸린 시간 '+Math.floor(s/60)+'분 '+(s%60)+'초 · 잡힌 횟수 '+caught+'번\n\n실제 게임에서는 모둠 전원이 여기에 모이면 체육 선생님과의 보스전이 시작됩니다.',[['확인',null,1]]);},2500);}}
 $('act').onclick=function(){act(near);};
-function shakeNeed(){return CO?(SPC.shake===1?1:100):NEED;}
+function shakeNeed(){return CO?(SPC.shake===1?1:SPC.shake===50?50:100):NEED;}
 function jailExit(){if(!jailed)return;jailed=false;$('jail').style.display='none';sfx('free');var a=FEAT.filter(function(x){return x.type==='jail'&&x.floor===floorN;})[0].at;player.pos.set(a[0],0,a[1]);player.target.copy(player.pos);trail=[];buddy.pos.set(a[0]+1.2,0,a[1]);buddy.target.copy(buddy.pos);safeT=5;spawnZ();toast('체력 단련실에서 나왔어요! 5초 동안은 좀비가 못 잡아요');}
 var jStage=0,jOk=0,jBag=[],JQN=5;
 function jShow(st){jStage=st;$('jbar').style.display=st===1?'':'none';$('jn').style.display=st===1?'':'none';$('jbtn').style.display=st===1?'':'none';$('jq').style.display=st===2?'block':'none';$('jdoor').style.display=st===3?'':'none';}
