@@ -116,7 +116,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 function boot(){
 var wrap=document.getElementById('c');
 var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+var MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;renderer.setPixelRatio(Math.min(window.devicePixelRatio,MOB?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap; /* (38차) 폰은 해상도 1.5배·가벼운 그림자로 프레임 확보 */
 wrap.appendChild(renderer.domElement);
 var scene=new THREE.Scene();scene.background=new THREE.Color('#2a2340');
 var cam=new THREE.PerspectiveCamera(50,1,0.1,320);
@@ -439,7 +439,7 @@ function toastOff(){toastT=0;var e=$('toast');e.style.opacity=0;e.className='';}
 function toast(s){var e=$('toast');e.textContent=s;e.style.opacity=1;e.className='on';if(!e._tap){e._tap=1;e.setAttribute('role','status');e.title='눌러서 닫기';['pointerdown','touchstart','mousedown'].forEach(function(n){e.addEventListener(n,function(ev){ev.stopPropagation();},{passive:true});});e.addEventListener('click',function(ev){ev.stopPropagation();toastOff();});}toastT=2.8;}
 function banner(s,ms){var e=$('banner');e.textContent=s;e.style.display='none';void e.offsetWidth;e.style.display='block';setTimeout(function(){e.style.display='none';},ms||1600);}
 function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','#8f74dc','#ffffff'];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cs[i%cs.length];e.style.animationDuration=(2.2+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*0.9)+'s';f.appendChild(e);}setTimeout(function(){f.textContent='';},6000);}
-var floorN=4,keys=1,caught=0,shield=0,autoQ=null,clock=0,started=false,done=false,safeT=0,elevCD=0,jailed=false,reps=0,near=null,dist={},pcell='',trail=[],beatT=0,speedT=0,freezeT=0,rushT=0,darkT=0,evT=45,whistles=0,ITEMS=[];
+var floorN=4,keys=1,caught=0,shield=0,autoQ=null,sNo=null,sBlk=0,clock=0,started=false,done=false,safeT=0,elevCD=0,jailed=false,reps=0,near=null,dist={},pcell='',trail=[],beatT=0,speedT=0,freezeT=0,rushT=0,darkT=0,evT=45,whistles=0,ITEMS=[];
 var doneT=signT('완료','#4cb87a','#fff');
 /* 길 안내: 복도에서 한동안 진행이 없으면(30초) 할 일을 알려 줌. ❓ 버튼으로 언제든 볼 수 있음 */
 var hintT=0,hintSig='',hintN=0,hintHide=null;
@@ -468,7 +468,11 @@ function stairOn(s){return true;}
 function bfs(){dist={};var pc=[cellOf(player.pos.x),cellOf(player.pos.z)];if(!isC(pc[0],pc[1]))return;var q=[pc];dist[ck(pc[0],pc[1])]=0;
 while(q.length){var c=q.shift(),d0=dist[ck(c[0],c[1])];[[0,-1],[0,1],[1,0],[-1,0]].forEach(function(v){var a=c[0]+v[0],b=c[1]+v[1];if(isC(a,b)&&dist[ck(a,b)]===undefined){dist[ck(a,b)]=d0+1;q.push([a,b]);}});}}
 function spawnZ(){bfs();var far=CL().filter(function(c){return (dist[ck(c[0],c[1])]||0)>=4;});if(!far.length)far=CL().filter(function(c){return Math.hypot(c[0]*CS-player.pos.x,c[1]*CS-player.pos.z)>CS*4;});if(!far.length)far=CL();zombies.forEach(function(z){var c=far[Math.floor(Math.random()*far.length)];z.pos.set(c[0]*CS,0,c[1]*CS);z.target.copy(z.pos);z.tc=[c[0],c[1]];z.g.position.copy(z.pos);});}
-function setFloor(f,msg){floorN=f;[4,3,2,1].forEach(function(k){FL[k].g.visible=k===f;});FEAT.forEach(function(x){if(x.type==='friend')x.o.g.visible=x.floor===f&&!x.used;});pcell='';
+function stairCard(x){if(!x.multi&&!stairOn(x)){toast('이 계단은 공사 중이라 막혀 있어요. 다른 계단을 찾아보세요');return;}var bs=[];
+if(x.multi){if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);}
+else{var to=x.top===floorN?floorN-1:floorN+1;bs.push([(to<floorN?'⬇ ':'⬆ ')+to+'층으로 '+(to<floorN?'내려가기':'올라가기'),function(){goFloor(to);},1]);}
+bs.push(['그대로 있기']);showCard('info',x.multi?'큰 계단':'계단','지금 '+floorN+'층이에요. 어느 층으로 갈까요?',bs);}
+function setFloor(f,msg){sNo=null;sBlk=performance.now()+1200;floorN=f;[4,3,2,1].forEach(function(k){FL[k].g.visible=k===f;});FEAT.forEach(function(x){if(x.type==='friend')x.o.g.visible=x.floor===f&&!x.used;});pcell='';
 spawnZ();safeT=4;trail=[];buddy.pos.copy(player.pos);buddy.target.copy(player.pos);hud();if(msg)banner(f+'층',1400);}
 function goFloor(f){joyOff();var fd=$('fade');fd.textContent=f+'층';fd.style.opacity=1;sfx('floor');phase='move';setTimeout(function(){setFloor(f);setTimeout(function(){fd.style.opacity=0;phase='play';},450);},420);}
 var soonT=signT('준비 중','#c9c4d6');
@@ -650,19 +654,22 @@ beatT-=dt;if(nearest<24&&beatT<=0){sfx('beat');beatT=nearest<11?0.38:0.7;}
 $('danger').style.boxShadow='inset 0 0 90px 30px rgba(239,106,94,'+(nearest<20?Math.min(0.55,(20-nearest)/20*0.6).toFixed(2):0)+')';
 player.g.visible=false;
 near=null;var nd=4.4;FEAT.forEach(function(x){if(x.floor!==floorN||x.used)return;var d=Math.hypot(x.at[0]-p.x,x.at[1]-p.z);if(d<17)x.seen=true;if(d<nd){nd=d;near=x;}});
+/* (38차) 계단: 가까이(3.5m) 가면 누르지 않아도 「어느 층으로?」 카드가 바로 뜸. 층을 옮긴 직후·그만두기 뒤에는 계단에서 멀어졌다 다시 와야 또 뜸(sArm) */
+if(performance.now()<sBlk){if(near&&near.type==='stair')sNo=near;}
+if(near&&near.type==='stair'){if(near!==sNo&&nd<3.5&&!cardOpen&&!jailed&&!miniOpen){sNo=near;stairCard(near);}}else sNo=null;
 /* (37차) 물음표 상자는 가까이 지나가면 저절로 열림 */
 if(near&&near.type==='quiz'&&!cardOpen&&!jailed&&!miniOpen&&near!==autoQ&&nd<3.2){autoQ=near;act(near);}
 var ab=$('act');if(near){ab.style.display='block';ab.textContent=near.type==='quiz'?'물음표 상자 열기':near.type==='friend'?'친구에게 말 걸기':near.type==='room'?(near.done?near.name+' (완료)':near.name+' 들어가기'):near.type==='mini'?'🎮 미니게임 하기':near.type==='stair'&&near.multi?(floorN===4?'3층으로 내려가기':floorN===1?'2층으로 올라가기':'큰 계단 (위·아래)'):near.type==='stair'?(stairOn(near)?(near.top===floorN?(floorN-1)+'층으로 내려가기':(floorN+1)+'층으로 올라가기'):'계단 (공사 중)'):near.type==='elev'?(elevCD>0?'엘리베이터 ('+Math.ceil(elevCD)+'초)':'엘리베이터 타기'):near.type==='gate'?'교문 열기':'체력 단련실';}else ab.style.display='none';
-tick+=dt;if(tick>0.1){tick=0;mini();hud();}}
+tick+=dt;if(tick>0.14){tick=0;mini();hud();}}
 else{$('act').style.display='none';if(phase==='title'||phase==='done')zombies.forEach(function(z){step(z,dt,t,0);zUpd(z,dt,t);});}
 var tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.12)*45,tall?100:72,(tall?100:78)+Math.cos(t*0.12)*8);tl.set(0,0,0);}
-else{tp.set(p.x,1.55+Math.abs(Math.sin(player.wp||0))*0.05*(player.amp||0),p.z);tl.set(p.x+Math.sin(yaw)*10,1.3,p.z+Math.cos(yaw)*10);}
+else{tp.set(p.x,1.55+(1-Math.cos((player.wp||0)*0.35))*0.014*(player.amp||0),p.z); /* (38차) 걸을 때 화면 흔들림: 예전 |sin| 초당 약 12번 → 덜덜 떨림. 초당 약 2번, 부드러운 곡선으로 */tl.set(p.x+Math.sin(yaw)*10,1.3,p.z+Math.cos(yaw)*10);}
 if(phase==='title'){var k=Math.min(1,dt*2);cp.lerp(tp,k);cl.lerp(tl,k);}else{cp.copy(tp);cl.copy(tl);}cam.position.copy(cp);cam.lookAt(cl);
-dl.position.set(p.x-14,18,p.z+7);dl.target.position.set(p.x,0,p.z);
+var stx=60/1024,sx0=Math.round(p.x/stx)*stx,sz0=Math.round(p.z/stx)*stx;dl.position.set(sx0-14,18,sz0+7);dl.target.position.set(sx0,0,sz0); /* 그림자 깜빡임 줄이기: 그림자 한 칸 단위로 맞춤 */
 renderer.render(scene,cam);requestAnimationFrame(loop);}
 /* 점검용: 주소 끝에 #dbg 를 붙이면 window.__cor 로 상태를 보고 문을 눌러 볼 수 있음 */
-if(/dbg/.test(String(location.hash||'')))window.__cor={qbox:function(){var q=FEAT.filter(function(x){return x.type==='quiz'&&x.floor===floorN&&!x.used;})[0];if(!q)return null;freezeT=999;safeT=999;player.pos.set(q.at[0]+1.5,0,q.at[1]);player.target.copy(player.pos);return q.at;},zfeet:function(){return zombies.map(function(z){if(!z.cm||!z.mix)return null;var hb=null,v=new THREE.Vector3();z.cm.traverse(function(b){if(!hb&&b.isBone&&/Head/i.test(b.name))hb=b;});hb.getWorldPosition(v);return [+zFoot(z).toFixed(3),+(v.y-z.g.position.y).toFixed(2)];});},zinfo:function(){return zombies.map(function(z){return (z.zk||'old')+(z.mix?'+anim':'')+(z.wsp&&z.wsp.visible?'+warn':'')+'@'+z.pos.distanceTo(player.pos).toFixed(1);});},zview:function(i){var z=zombies[i||0];freezeT=999;safeT=999;var a=Math.atan2(1,0.3),d=3.2;player.pos.set(z.pos.x+Math.sin(a)*d,0,z.pos.z+Math.cos(a)*d);player.target.copy(player.pos);yaw=Math.atan2(z.pos.x-player.pos.x,z.pos.z-player.pos.z);z.face=Math.atan2(player.pos.x-z.pos.x,player.pos.z-z.pos.z);return [z.pos.x,z.pos.z];},mini:function(g){openMini(g||'ball-collect');},jail:function(){goJail();return {jailed:jailed,se_jail:sget('se_jail'),caught:caught};},info:function(){return {co:CO,phase:phase,floor:floorN,keys:keys,need:NEEDK,esc:ESC,x:Math.round(player.pos.x*10)/10,z:Math.round(player.pos.z*10)/10,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,hud:$('hk').textContent,
+if(/dbg/.test(String(location.hash||'')))window.__cor={stair:function(m){var q=FEAT.filter(function(x){return x.type==='stair'&&x.floor===floorN&&(m===undefined||!!x.multi===m);})[0];if(!q)return null;freezeT=999;safeT=999;player.pos.set(q.at[0],0,q.at[1]);player.target.copy(player.pos);return [q.at,!!q.multi];},fl:function(){return [floorN,sNo?(sNo.type+(sNo.multi?'M':'')):null,Math.round(sBlk-performance.now()),cardOpen,player.pos.x.toFixed(1),player.pos.z.toFixed(1)];},qbox:function(){var q=FEAT.filter(function(x){return x.type==='quiz'&&x.floor===floorN&&!x.used;})[0];if(!q)return null;freezeT=999;safeT=999;player.pos.set(q.at[0]+1.5,0,q.at[1]);player.target.copy(player.pos);return q.at;},zfeet:function(){return zombies.map(function(z){if(!z.cm||!z.mix)return null;var hb=null,v=new THREE.Vector3();z.cm.traverse(function(b){if(!hb&&b.isBone&&/Head/i.test(b.name))hb=b;});hb.getWorldPosition(v);return [+zFoot(z).toFixed(3),+(v.y-z.g.position.y).toFixed(2)];});},zinfo:function(){return zombies.map(function(z){return (z.zk||'old')+(z.mix?'+anim':'')+(z.wsp&&z.wsp.visible?'+warn':'')+'@'+z.pos.distanceTo(player.pos).toFixed(1);});},zview:function(i){var z=zombies[i||0];freezeT=999;safeT=999;var a=Math.atan2(1,0.3),d=3.2;player.pos.set(z.pos.x+Math.sin(a)*d,0,z.pos.z+Math.cos(a)*d);player.target.copy(player.pos);yaw=Math.atan2(z.pos.x-player.pos.x,z.pos.z-player.pos.z);z.face=Math.atan2(player.pos.x-z.pos.x,player.pos.z-z.pos.z);return [z.pos.x,z.pos.z];},mini:function(g){openMini(g||'ball-collect');},jail:function(){goJail();return {jailed:jailed,se_jail:sget('se_jail'),caught:caught};},info:function(){return {co:CO,phase:phase,floor:floorN,keys:keys,need:NEEDK,esc:ESC,x:Math.round(player.pos.x*10)/10,z:Math.round(player.pos.z*10)/10,card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,hud:$('hk').textContent,
 doors:FEAT.filter(function(x){return x.type==='room';}).map(function(x){return x.name+':'+(x.done?'완료':x.id?(OPEN[x.id]?'열림':'잠김'):'준비 중');}),
 mates:Object.keys(MATES).map(function(k){var m=MATES[k];return nameOf(k)+'@'+m.fl+'F,'+m.target.x+','+m.target.z+(m.g.visible?'':' (안 보임)');}).sort()};},
 door:function(name){var x=FEAT.filter(function(q){return (q.type==='room'||q.type==='gate')&&q.name===name;})[0];if(!x)return false;if(x.floor!==floorN)setFloor(x.floor);player.pos.set(x.at[0],0,x.at[1]);player.target.copy(player.pos);safeT=30;act(x);return true;},
