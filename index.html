@@ -151,6 +151,8 @@ a.card:hover{background:#2d3668}
 <div class="row" style="margin:2px 0"><label for="tMode">테스트 모드</label><select id="tMode" aria-label="테스트 모드"><option value="0">끄기 (학생 수업)</option><option value="1">켜기 (교사 점검)</option></select></div><div id="tOpts" style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 8px;font-size:14px;line-height:1.6"><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="ans" checked> 정답·힌트 보기</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="clue" checked> 쪽지 위치 보기</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="note" checked> 쪽지 제한 없애기 (혼자서도 4장·친구 차례)</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="inv" checked> 복도 좀비 무적</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="door" checked> 문 앞 게임 건너뛰기</label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-k="boss" checked> 보스전 혼자 시작·규칙 완화</label></div>
 <div class="row" style="margin:2px 0"><label for="tShake">좀비 풀려나기</label><select id="tShake" aria-label="좀비에게 잡혔을 때 흔들기 횟수"><option value="100">폰 100번 흔들기</option><option value="50">폰 50번 흔들기</option><option value="10">폰 10번 탭 (학생 시험용)</option><option value="1">폰 1번 흔들기</option></select></div><div class="row" style="margin:2px 0"><label for="tFitQ">체력 단련실 퀴즈</label><select id="tFitQ" aria-label="체력 단련실에서 맞혀야 하는 퀴즈 수"><option value="10">10개 맞히기 (기본)</option><option value="5">5개 맞히기</option><option value="1">1개 맞히기 (학생 시험용)</option></select></div>
 <div class="row" style="margin:4px 0;gap:6px;flex-wrap:wrap"><button id="qOn" class="btn" type="button" style="background:#7ef0ff;color:#171c36" title="필요한 열쇠 1개 · 짧은 보스전(가슴 100번·부위 2개) · 최종전 30초 · 체력 단련실 10번 탭·퀴즈 1개 · 🐞 신고 버튼">🧪 학생 시험 모드 켜기</button><button id="qOff" class="btn" type="button" title="필요한 열쇠 3개 · 테스트 모드 끄기 · 체력 단련실 100번 흔들기·퀴즈 10개 · 보스전·최종전 원래대로">↩ 수업용으로 되돌리기</button></div><p id="qNote" class="note" style="margin:0 0 4px;font-size:13px"></p>
+<div class="row" style="margin:8px 0 4px;gap:6px;flex-wrap:wrap"><button id="botGo" class="btn" type="button" style="background:#c9a8ff;color:#171c36" title="연습용 가상 학생(봇) 10명. 팀을 나눠 주면 같은 팀 학생을 따라 복도·보스전·최종전에 함께 다님">🤖 가상 학생 10명 넣기</button></div>
+<p id="botNote" class="note" style="margin:0 0 6px;font-size:13px"></p>
 <p id="tNote" class="note" style="margin:0;font-size:13px">테스트 모드를 켜면 이 방에서 정답·힌트가 보이고, 혼자서도 보스전을 할 수 있어요. 학생 수업에서는 꼭 끄세요.</p>
 <button id="closeGo" class="btn red" type="button">방 닫기</button>
 <p id="copyMsg" class="msg ok" style="min-height:0;margin:0;font-size:14px;word-break:break-all"></p>
@@ -332,6 +334,41 @@ if(h)try{history.replaceState(null,'',base());}catch(e){}
 if(m){show(false);$('code').value=m[1];enterRoom(m[1]);}
 else if(SE.isTeacher())show(true);
 else{show(false);if(h==='#closed')smsg('방 번호를 먼저 넣어 주세요.');else if(h==='#ended'){smsg('방이 닫혔어요. 새 방 번호를 넣어 주세요.');}else if(SE.room())enterRoom(SE.room(),true);}
+
+/* ================= 🤖 가상 학생(봇) 10명 (32차) =================
+   방 주인(교사) 탭에서만 움직임 — 교사는 방 전체를 쓸 수 있어 봇 대신 기록함. 이 탭을 닫으면 봇은 접속 끊김(online:false).
+   players/bot01~bot10 = {name,animal,team,online,bot:true,place}. 팀은 진짜 학생처럼 교사가 나눔(자동 배정 버튼 가능).
+   진행 중: 같은 팀의 진짜 학생(리더)을 따라감 — 리더가 복도면 복도에서 리더 발자취를 줄줄이 따라 걷고({x,z,f}),
+   리더가 방·문 앞 게임·미니게임이면 복도에서 기다림(방 안에는 안 들어감 → 방 쪽지·친구 차례 규칙에 영향 없음),
+   리더가 보스전이면 교문 앞 도착(spaces/T_boss/players) + 보스전 시작 뒤 가슴 터치(state/taps), 최종전이면 here 도착 → 끝나면 80% 생존. */
+var BOT_N=10,BOTNM=['봇하늘','봇바다','봇구름','봇별','봇솔','봇달','봇숲','봇봄','봇빛','봇눈'],botOn=false,botT=0,BW={},BST={},BTRAIL={},BL={};
+function botIds(){var a=[];for(var i=1;i<=BOT_N;i++)a.push('bot'+(i<10?'0':'')+i);return a;}
+function botsExist(){return botIds().some(function(id){return players[id]&&players[id].bot;});}
+function botBtn(){var n=botIds().filter(function(id){return players[id]&&players[id].bot;}).length;$('botGo').textContent=n?'🤖 가상 학생 빼기 ('+n+'명)':'🤖 가상 학생 10명 넣기';
+$('botNote').textContent=n?'🤖 가상 학생이 이 탭에서 움직여요(이 탭을 닫으면 멈춤). 팀을 나눠 주면 같은 팀 학생을 따라 복도·교문 앞·보스전·최종전에 함께 다녀요. 방 문제·문 앞 게임은 사람이 풀어야 해요.':'';}
+$('botGo').onclick=function(){if(!sid)return;var b=SEN.ref('sessions/'+sid);if(botsExist()){var u={};botIds().forEach(function(id){u['players/'+id]=null;u['spaces/lobby/players/'+id]=null;for(var t=1;t<=5;t++){u['spaces/T'+t+'_corridor/players/'+id]=null;u['spaces/T'+t+'_boss/players/'+id]=null;}try{b.child('players/'+id+'/online').onDisconnect().cancel();}catch(e){}});botOn=false;b.update(u).then(botBtn).catch(function(e){tnote(SEN.why(e));});return;}
+var u={};botIds().forEach(function(id,i){u['players/'+id]={name:BOTNM[i],animal:i%5,team:0,online:true,bot:true,place:'lobby',updatedAt:SEN.TS};u['spaces/lobby/players/'+id]={x:Math.round((Math.random()*10-5)*10)/10,z:Math.round((Math.random()*6-3)*10)/10};});
+b.update(u).then(function(){botStart();botBtn();}).catch(function(e){tnote(SEN.why(e));});};
+function botStart(){if(botOn||!sid)return;botOn=true;var b=SEN.ref('sessions/'+sid);botIds().forEach(function(id){try{b.child('players/'+id+'/online').onDisconnect().set(false);}catch(e){}if(players[id])b.child('players/'+id+'/online').set(true).catch(function(){});});}
+function bWatch(t){if(BW[t]||!sid)return;var b=SEN.ref('sessions/'+sid+'/spaces/');BW[t]=1;
+b.child('T'+t+'_corridor/players').on('value',function(q){BW['c'+t]=q.val()||{};});b.child('T'+t+'_boss/state').on('value',function(q){BST[t]=q.val()||{};});}
+function bSet(path,v){SEN.ref('sessions/'+sid+'/'+path).set(v).catch(function(){});}
+function botTick(){if(!botOn||!sid||!meta)return;var now=SEN.now(),ids=botIds(),play=meta.state==='playing';botT++;
+var byTeam={};ids.forEach(function(id){var p=players[id];if(!p||!p.bot)return;(byTeam[p.team||0]=byTeam[p.team||0]||[]).push(id);});
+Object.keys(byTeam).forEach(function(tk){var t=+tk,list=byTeam[tk];
+list.forEach(function(id,k){var p=players[id],L=BL[id]=BL[id]||{tap:0,sent:0};
+if(!play||!t){if(p.place!=='lobby')bSet('players/'+id+'/place','lobby');if(botT%3===k%3){L.x=Math.max(-6,Math.min(6,(L.x||0)+(Math.random()-.5)*1.6));L.z=Math.max(-4,Math.min(4,(L.z||0)+(Math.random()-.5)*1.2));bSet('spaces/lobby/players/'+id,{x:Math.round(L.x*10)/10,z:Math.round(L.z*10)/10});}return;}
+bWatch(t);var hum=Object.keys(players).filter(function(u){var q=players[u];return q&&!q.bot&&q.team===t&&q.online!==false;}),ld=hum[0]||'',lp=ld?(players[ld].place||''):'',S=BST[t]||{},F=S.final;
+if(F&&!F.out){if(p.place!=='dodge-survival')bSet('players/'+id+'/place','dodge-survival');var base='spaces/T'+t+'_boss/state/final/';if(F.ids&&F.ids[id]){if(!(F.here||{})[id])bSet(base+'here/'+id,true);
+if(F.start&&!(F.res||{})[id]){if(L.fz!==F.start){L.fz=F.start;L.fout=Math.random()<0.2?F.start+(5+Math.random()*((F.time||80)-10))*1000:0;}var end=F.start+(F.time||80)*1000+800;if(L.fout&&now>L.fout)bSet(base+'res/'+id,'out');else if(now>end)bSet(base+'res/'+id,'alive');}}return;}
+if(lp==='boss'||lp==='dodge-survival'||S.go){if(p.place!=='boss'){bSet('players/'+id+'/place','boss');bSet('spaces/T'+t+'_corridor/players/'+id,null);}if(!L.atB){L.atB=1;bSet('spaces/T'+t+'_boss/players/'+id,{at:SEN.TS});}
+if(S.go&&!S.doneAt){var mine=(S.taps||{})[id]||0;if(L.tap<mine)L.tap=mine;L.tap+=2+Math.floor(Math.random()*3);if(now-L.sent>1400){L.sent=now;bSet('spaces/T'+t+'_boss/state/taps/'+id,L.tap);}}return;}
+L.atB=0;if(p.place!=='corridor')bSet('players/'+id+'/place','corridor');
+var cp=(BW['c'+t]||{})[ld],tr=BTRAIL[t]=BTRAIL[t]||[];if(cp&&typeof cp.x==='number'){var lt=tr[tr.length-1];if(!lt||Math.abs(lt.x-cp.x)+Math.abs(lt.z-cp.z)>0.5||lt.f!==cp.f)tr.push({x:cp.x,z:cp.z,f:cp.f||4});if(tr.length>60)tr.shift();}
+if(!tr.length)return;var g=tr[Math.max(0,tr.length-1-(k+1)*2)],o=0.35*((k%2)?1:-1);if(L.cf!==g.f){L.cx=g.x;L.cz=g.z;L.cf=g.f;}
+var dx=g.x+o-(L.cx===undefined?g.x:L.cx),dz=g.z-o-(L.cz===undefined?g.z:L.cz),d=Math.hypot(dx,dz),st=Math.min(d,3.4*0.7);L.cx=(L.cx===undefined?g.x:L.cx)+(d?dx/d*st:0);L.cz=(L.cz===undefined?g.z:L.cz)+(d?dz/d*st:0);
+var key=Math.round(L.cx*10)+','+Math.round(L.cz*10)+','+L.cf;if(key!==L.ck){L.ck=key;bSet('spaces/T'+t+'_corridor/players/'+id,{x:Math.round(L.cx*100)/100,z:Math.round(L.cz*100)/100,f:L.cf});}});});}
+setInterval(function(){if(!botOn&&sid&&SE.isTeacher()&&botsExist())botStart();if($('botGo'))botBtn();botTick();},700);
 })();
 </script>
 </body>
