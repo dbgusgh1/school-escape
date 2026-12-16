@@ -110,6 +110,9 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 <div id="pad"><div class="prow"><button class="btn sb lobc" id="lob" data-k="Z">로브</button></div><div class="prow"><button class="btn xs" id="dsh" data-k="C">대시</button><button class="btn sb drpc" id="drp" data-k="X">드롭</button><button class="btn gold big" id="thr" data-k="V">드라이브</button></div></div>
 <div id="title"><h1>배<b>구</b></h1><p>5 대 5 · 7점을 먼저 따면 방 문이 열립니다</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script>
 function boot(){
 var wrap=document.getElementById('c');
@@ -288,7 +291,8 @@ btns.forEach(function(q){var e=document.createElement('button');e.className='btn
 function toast(s){var e=$('toast');e.textContent=s;e.style.opacity=1;toastT=2.4;}
 function banner(s,ms){var e=$('banner');e.textContent=s;e.style.display='none';void e.offsetWidth;e.style.display='block';setTimeout(function(){e.style.display='none';},ms||1500);}
 function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','#8f74dc','#ffffff'];for(var i=0;i<n;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cs[i%cs.length];e.style.animationDuration=(2.2+Math.random()*2.4)+'s';e.style.animationDelay=(Math.random()*0.9)+'s';f.appendChild(e);}setTimeout(function(){f.textContent='';},6000);}
-function humanT(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
+function humanT(){var g=humanT0.apply(this,arguments);return window.SE_T3D?SE_T3D.wrap(g):g;} /* 46차: 3D 선생님 모델로 (lib/teacher3d.js) */
+function humanT0(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
 [-1,1].forEach(function(sg){var L=new THREE.Group();L.position.set(sg*0.13,1.14,0);g.add(L);tadd(L,S,NV,0,-0.3,0,0.125,0.34,0.13);tadd(L,S,NV,0,-0.76,0,0.1,0.32,0.105);tadd(L,box(0.02,0.9,0.06),'#ffffff',sg*0.118,-0.5,0,1,1,1,true);tadd(L,S,'#ffffff',0,-1.08,0.07,0.1,0.065,0.19);legs.push(L);});
 tadd(g,S,NV,0,1.14,0,0.26,0.16,0.17);
 tadd(g,S,RD,0,1.48,0,0.29,0.36,0.19);tadd(g,S,RD,0,1.72,0,0.37,0.17,0.2);

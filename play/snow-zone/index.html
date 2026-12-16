@@ -117,6 +117,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div class="row"><span class="lab">화질</span><span class="row" id="ql"><button type="button" class="btn" data-q="high">높음</button><button type="button" class="btn" data-q="low">보통</button></span></div>
 <button class="btn gold" id="go">시작하기</button><div id="pc">PC: WASD 이동 · 마우스 끌어 둘러보기 · 스페이스 꾹 던지기</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script>
 /*SIM-START*/
 /* ================= 3인칭 눈싸움: 규칙(화면과 상관없는 계산만) =================
@@ -721,7 +724,7 @@ function hearts(hurt){var e=$('hl'),s='';for(var i=0;i<S.D.P_HP;i++)s+='<i class
 function kills(){var e=$('hk'),s='<span>체육샘</span>';S.T.forEach(function(T){s+='<i class="'+(T.alive?'':'off')+'"></i>';});e.innerHTML=s;}
 function ammoUI(nw){var e=$('ammo'),s='';for(var i=0;i<CFG.AMMO_MAX;i++)s+='<i class="'+(i<S.P.ammo?(i===0&&S.P.big?'big':''):'off')+(nw&&i===S.P.ammo-1?' new':'')+'"></i>';e.innerHTML=s;}
 function newGame(){S=makeSim(LV,Math.random);
-TV.forEach(function(V){scene.remove(V.root);});TV=[];S.T.forEach(function(T,i){var V=makeHuman(TEACH[i%TEACH.length]);V.body.scale.setScalar(1.08);V.root.position.set(T.x,0,T.z);V.root.rotation.y=T.yaw;scene.add(V.root);V.splats=[];
+TV.forEach(function(V){scene.remove(V.root);});TV=[];S.T.forEach(function(T,i){var V=makeHuman(TEACH[i%TEACH.length]);if(window.SE_T3D)SE_T3D.wrap(V.body); /* 46차 3D 선생님 */V.body.scale.setScalar(1.08);V.root.position.set(T.x,0,T.z);V.root.rotation.y=T.yaw;scene.add(V.root);V.splats=[];
 V.bang=new THREE.Sprite(new THREE.SpriteMaterial({map:BANG,depthTest:false,transparent:true}));V.bang.scale.set(0.55,0.55,1);V.bang.position.y=2.25;V.bang.visible=false;V.bang.renderOrder=8;V.root.add(V.bang);
 V.pip=new THREE.Sprite(new THREE.SpriteMaterial({map:pipTex(T.hp,S.D.T_HP),depthTest:false,transparent:true}));V.pip.scale.set(0.7,0.2,1);V.pip.position.y=2.05;V.pip.visible=false;V.pip.renderOrder=8;V.root.add(V.pip);V.pipT=0;V.downT=-1;
 TV.push(V);});

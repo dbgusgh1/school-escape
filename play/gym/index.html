@@ -99,6 +99,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="ov"><div id="card"><h2 id="ct"></h2><div id="stars"></div><p id="cb"></p><div id="hintbox"><div id="hints"></div><div id="hintT"></div></div><div id="inrow"><input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 써 주세요" aria-label="답"><button class="btn gold" id="ok">확인</button></div><div id="err"></div><div id="btns"></div></div></div>
 <div id="title"><h1>학교 <b>탈출</b></h1><p>마지막 수행평가 · 체육관 체험판</p><button class="btn gold" id="go">시작하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script src="../../talk.js"></script>
 <script>
 function boot(){
@@ -389,7 +392,8 @@ o.model=critter(color,kind,outfit);o.g.add(o.model);scene.add(o.g);return o;}
 var player=makeChar('b',0,5,0,0);player.face=Math.PI;
 var npcs=[makeChar('b',-3,4.5,3,10),makeChar('b',3,5,1,7),makeChar('b',1.5,6.6,2,8)];
 var teacher=makeChar('r',0,-8.2,2,0);teacher.face=0;teacher.g.scale.set(1,1,1);
-function humanT(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
+function humanT(){var g=humanT0.apply(this,arguments);return window.SE_T3D?SE_T3D.wrap(g):g;} /* 46차: 3D 선생님 모델로 (lib/teacher3d.js) */
+function humanT0(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
 [-1,1].forEach(function(sg){var L=new THREE.Group();L.position.set(sg*0.13,1.14,0);g.add(L);tadd(L,S,NV,0,-0.3,0,0.125,0.34,0.13);tadd(L,S,NV,0,-0.76,0,0.1,0.32,0.105);tadd(L,box(0.02,0.9,0.06),'#ffffff',sg*0.118,-0.5,0,1,1,1,true);tadd(L,S,'#ffffff',0,-1.08,0.07,0.1,0.065,0.19);legs.push(L);});
 tadd(g,S,NV,0,1.14,0,0.26,0.16,0.17);
 tadd(g,S,RD,0,1.48,0,0.29,0.36,0.19);tadd(g,S,RD,0,1.72,0,0.37,0.17,0.2);

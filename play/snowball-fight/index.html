@@ -101,6 +101,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="lv" role="group" aria-label="난이도"><button type="button" class="btn" data-l="0">하</button><button type="button" class="btn gold" data-l="1">중</button><button type="button" class="btn" data-l="2">상</button></div><p id="lvd">판이 갈수록 선생님이 빨라지고 큰 눈덩이도 던져요</p>
 <button class="btn gold" id="go">시작하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script>
 function boot(){
 var TEST=location.hash.indexOf('test')>=0;
@@ -346,7 +349,7 @@ var exM=new THREE.SpriteMaterial({map:ctex(128,128,function(g){g.fillStyle='#ef4
 var HPT=[];for(var hi2=0;hi2<=3;hi2++)HPT.push((function(n){return new THREE.SpriteMaterial({map:ctex(160,40,function(g){g.fillStyle='#2f2745';rr(g,2,4,156,32,10);g.fill();for(var i=0;i<3;i++){g.fillStyle=i<n?'#ef4f5f':'#6b6380';rr(g,8+i*50,10,44,20,6);g.fill();}}),depthTest:false,transparent:true});})(hi2));
 var HATC=['#2f6fd0','#f2b632','#4cb87a','#8f74dc','#ff8a3d'];
 var TS=[];
-function mkTeacher(i,x,z){var g=new THREE.Group(),bd=new THREE.Group(),ap=new THREE.Group();g.add(bd);bd.add(TT.body.clone());ap.position.set(TT.ax,TT.ay,TT.az);ap.rotation.z=TT.arz;ap.add(TT.arm.clone());bd.add(ap);
+function mkTeacher(i,x,z){var g=new THREE.Group(),bd=new THREE.Group(),ap=new THREE.Group();g.add(bd);bd.add(TT.body.clone());ap.position.set(TT.ax,TT.ay,TT.az);ap.rotation.z=TT.arz;ap.add(TT.arm.clone());bd.add(ap);if(window.SE_T3D)SE_T3D.wrap(g); /* 46차 3D 선생님 */
 var hat=new THREE.Group();hat.position.set(0,2.0,0);bd.add(hat);tadd(hat,domeG,HATC[i%5],0,0.2,-0.01,0.175,0.15,0.18);tadd(hat,bandG,'#fbf3e2',0,0.2,-0.01,0.18,0.05,0.185,true,true);tadd(hat,S,'#fbf3e2',0,0.37,-0.02,0.06,0.06,0.06);
 var hb=tadd(ap,ballGeo,'#ffffff',0,-0.95,0.05,0.2,0.2,0.2,false,false,true);hb.visible=false;
 var sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-PI/2;sh.position.y=0.03;sh.scale.setScalar(0.8);g.add(sh);

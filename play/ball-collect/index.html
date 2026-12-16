@@ -100,6 +100,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="lv" role="group" aria-label="난이도"><button type="button" class="btn" data-l="0">하</button><button type="button" class="btn gold" data-l="1">중</button><button type="button" class="btn" data-l="2">상</button></div><p id="lvd">33점 넣기 · 바구니가 옮겨 다니고 거대 선생님도 와요</p>
 <button class="btn gold" id="go">시작하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script>
 function boot(){
 var wrap=document.getElementById('c');
@@ -251,7 +254,8 @@ var LITE=false,critter0=critter;critter=function(c,k,o){return LITE?lite(c,k):cr
 function tag(o,text,col){var t=ctex(256,80,function(g){g.fillStyle=col;rr(g,6,8,244,62,31);g.fill();g.strokeStyle='#2f2745';g.lineWidth=6;g.stroke();g.fillStyle=col==='#f2b632'?'#2f2745':'#fff';g.font='38px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,41);});
 var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(1.3,0.4,1);sp.position.y=2.25;sp.renderOrder=5;o.g.add(sp);return sp;}
 /* 체육 선생님: 인상 쓴 7등신 사람(빨간 체육복, 호루라기) — 곰으로 그리면 안 됨 */
-function humanT(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
+function humanT(){var g=humanT0.apply(this,arguments);return window.SE_T3D?SE_T3D.wrap(g):g;} /* 46차: 3D 선생님 모델로 (lib/teacher3d.js) */
+function humanT0(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
 [-1,1].forEach(function(sg){var L=new THREE.Group();L.position.set(sg*0.13,1.14,0);g.add(L);tadd(L,S,NV,0,-0.3,0,0.125,0.34,0.13);tadd(L,S,NV,0,-0.76,0,0.1,0.32,0.105);tadd(L,box(0.02,0.9,0.06),'#ffffff',sg*0.118,-0.5,0,1,1,1,true);tadd(L,S,'#ffffff',0,-1.08,0.07,0.1,0.065,0.19);legs.push(L);});
 tadd(g,S,NV,0,1.14,0,0.26,0.16,0.17);
 tadd(g,S,RD,0,1.48,0,0.29,0.36,0.19);tadd(g,S,RD,0,1.72,0,0.37,0.17,0.2);
@@ -342,7 +346,7 @@ q.v.set((vx||0)*0.08+(Math.random()-0.5)*(gold?2.4:0.6),ice?(Math.random()-0.5)*
 function ptStep(dt){PTS.forEach(function(q){if(q.life<=0)return;q.life-=dt;if(q.life<=0){q.s.visible=false;return;}var a=q.life/q.max;q.s.position.addScaledVector(q.v,dt);q.s.scale.setScalar(q.k*(1.6-a));q.s.material.opacity=a;});}
 var lineGeo=new THREE.PlaneGeometry(0.46,1);lineGeo.translate(0,0.5,0);lineGeo.rotateX(PI/2);
 var TS=[];
-function mkTeacher(ang,solo){var g=new THREE.Group(),ap=new THREE.Group();g.add(TT.body.clone());ap.position.set(TT.ax,TT.ay,TT.az);ap.rotation.z=TT.arz;ap.add(TT.arm.clone());g.add(ap);
+function mkTeacher(ang,solo){var g=new THREE.Group(),ap=new THREE.Group();g.add(TT.body.clone());ap.position.set(TT.ax,TT.ay,TT.az);ap.rotation.z=TT.arz;ap.add(TT.arm.clone());g.add(ap);if(window.SE_T3D)SE_T3D.wrap(g); /* 46차 3D 선생님 */
 var hb=new THREE.Mesh(S,ballMat);hb.scale.setScalar(0.25);hb.position.set(0,-1.0,0.05);hb.visible=false;ap.add(hb);
 var sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-PI/2;sh.position.y=0.03;sh.scale.setScalar(0.75);g.add(sh);
 var ex=new THREE.Sprite(exM);ex.scale.set(1.25,1.25,1);ex.position.y=3.2;ex.visible=false;ex.renderOrder=6;g.add(ex);

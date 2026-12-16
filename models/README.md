@@ -6,3 +6,6 @@
 | ghost.glb | 복도 좀비 뒤 4마리(로봇 유령, 뼈대 + 「Menacing Ghost Hover」 동작) | 선생님이 줄여서 준 robotic-ghost-optimized 그대로(0.8MB·약 8.8천 면, 앞이 +Z) |
 - 읽기: lib/GLTFLoader.js · lib/SkeletonUtils.js (three.js r128 examples, MIT).
 - 마릿수·크기: play/corridor/index.html 의 `Z_N`(전체 수)·`Z_HULK`(큰 좀비 수, 나머지는 유령)·`Z_SIZE`.
+
+| teacher.glb | 모든 게임의 체육 선생님(46차) — 걷기(Walk)·달리기(Run)·가만히(Idle) 동작 | 선생님이 준 pe-teacher-all.glb 그대로(1.05MB·약 1.1만 면) |
+- 선생님 바꿔 끼우기: lib/teacher3d.js (`SE_T3D.wrap(g)`) — 상자 선생님을 숨기고 모델을 붙여 움직인 속도로 동작을 고름.

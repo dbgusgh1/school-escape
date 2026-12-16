@@ -96,6 +96,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <div id="lv" role="group" aria-label="난이도"><button type="button" class="btn" data-l="0">하</button><button type="button" class="btn gold" data-l="1">중</button><button type="button" class="btn" data-l="2">상</button></div><p id="lvd">체육샘이 꽤 똑똑해요 · 운석·불기둥이 가끔</p>
 <button class="btn gold" id="go">시작하기</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script>
 /*SIM-START*/
 /* ================= 지옥불 시소: 규칙(화면과 상관없는 계산만) =================
@@ -231,7 +234,8 @@ tadd(hd,new THREE.CylinderGeometry(0.505,0.505,0.08,24,1,true),tc,0,1.24,0,1,1,1
 eyes.forEach(function(m){m.userData.sy=m.scale.y;});
 g.userData={head:hd,eyes:eyes,ears:ears,feet:feet,arms:arms,bl:Math.random()*4};return g;}
 /* 체육 선생님: 사람(빨간 체육복, 호루라기) — 곰으로 그리면 안 됨 */
-function humanT(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],e;
+function humanT(){var g=humanT0.apply(this,arguments);return window.SE_T3D?SE_T3D.wrap(g):g;} /* 46차: 3D 선생님 모델로 (lib/teacher3d.js) */
+function humanT0(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],e;
 [-1,1].forEach(function(sg){var L=new THREE.Group();L.position.set(sg*0.13,1.14,0);g.add(L);tadd(L,S0,NV,0,-0.3,0,0.125,0.34,0.13);tadd(L,S0,NV,0,-0.76,0,0.1,0.32,0.105);tadd(L,box(0.02,0.9,0.06),'#ffffff',sg*0.118,-0.5,0,1,1,1,true);tadd(L,S0,'#ffffff',0,-1.08,0.07,0.1,0.065,0.19);legs.push(L);});
 tadd(g,S0,NV,0,1.14,0,0.26,0.16,0.17);
 tadd(g,S0,RD,0,1.48,0,0.29,0.36,0.19);tadd(g,S0,RD,0,1.72,0,0.37,0.17,0.2);

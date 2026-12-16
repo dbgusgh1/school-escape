@@ -59,6 +59,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 <button class="btn gold" id="door" type="button">문 열기 ▶</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lib/GLTFLoader.js"></script>
+<script src="../../lib/SkeletonUtils.js"></script>
+<script src="../../lib/teacher3d.js"></script>
 <script>
 /* 학교탈출 — 체력 단련실 (13차, 2026-12-15 새로 만듦)
    복도(play/corridor 협동판)에서 좀비에게 잡히면 sessionStorage se_jail = {f:잡힌 층} 를 들고 여기로 온다.
@@ -145,7 +148,8 @@ add(room,box(4,0.06,2.8),'#f2b632',0,0.03,6.2);
 [[4.6,4.8],[5.2,5.4],[4.2,5.6]].forEach(function(q,i){var k=new THREE.Group();k.position.set(q[0],0,q[1]);room.add(k);add(k,S,'#2f2745',0,0.22,0,0.22,0.2,0.22);add(k,new THREE.TorusGeometry(0.12,0.035,6,16,Math.PI),'#2f2745',0,0.4,0);});
 /* 물통 정수기 */
 var wc=new THREE.Group();wc.position.set(-W/2+0.6,0,6);room.add(wc);add(wc,box(0.6,1.1,0.6),'#e8e3f0',0,0.55,0);add(wc,cyl(0.25,0.7),new THREE.MeshLambertMaterial({color:'#7fc8ff',transparent:true,opacity:0.7}),0,1.45,0);
-function humanT(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
+function humanT(){var g=humanT0.apply(this,arguments);return window.SE_T3D?SE_T3D.wrap(g):g;} /* 46차: 3D 선생님 모델로 (lib/teacher3d.js) */
+function humanT0(){var g=new THREE.Group(),SK='#dba577',RD='#c0392b',NV='#27335e',BK='#1f1a2b',eyes=[],legs=[],armsP=[],i,e;
 [-1,1].forEach(function(sg){var L=new THREE.Group();L.position.set(sg*0.13,1.14,0);g.add(L);tadd(L,S,NV,0,-0.3,0,0.125,0.34,0.13);tadd(L,S,NV,0,-0.76,0,0.1,0.32,0.105);tadd(L,box(0.02,0.9,0.06),'#ffffff',sg*0.118,-0.5,0,1,1,1,true);tadd(L,S,'#ffffff',0,-1.08,0.07,0.1,0.065,0.19);legs.push(L);});
 tadd(g,S,NV,0,1.14,0,0.26,0.16,0.17);
 tadd(g,S,RD,0,1.48,0,0.29,0.36,0.19);tadd(g,S,RD,0,1.72,0,0.37,0.17,0.2);
