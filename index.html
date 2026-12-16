@@ -140,7 +140,7 @@ a.card:hover{background:#2d3668}
 <div id="roomBox" hidden>
 <div class="note" style="margin:6px 0 0">학생에게 알려 줄 방 번호 <span id="roomState">대기 중</span></div>
 <div id="roomNo" aria-live="polite"></div>
-<button id="bigGo" class="btn gold" type="button">크게 보여 주기</button>
+<button id="bigGo" class="btn gold" type="button">크게 보여 주기</button> <button id="watchGo" class="btn" type="button" title="학생들의 플레이 현황을 빔(TV)에 띄우는 화면을 새 탭으로 엽니다">📺 빔 화면 열기</button>
 <button id="copyGo" class="btn" type="button">학생용 주소 복사</button>
 <a id="lobbyGo" class="btn" href="play/lobby/#teacher" target="_blank" rel="noopener">대기실 보기</a>
 <button id="testGo" class="btn" type="button">시험용 학생 탭 열기</button>
@@ -281,6 +281,7 @@ if(meta.state==='playing'){if(!confirm('모든 학생을 대기실로 다시 모
 else{if(!people().length&&!confirm('아직 들어온 학생이 없어요. 그래도 시작할까요?'))return;autoFill(u,false);for(var i=1;i<=(meta.teamCount||5);i++)u['teams/'+i+'/start']=SE.startOf(i,teams);u['meta/state']='playing';u['meta/startedAt']=SEN.TS;}
 SEN.ref('sessions/'+sid).update(u).then(function(){tnote('');},function(e){tnote(SEN.why(e));});};
 $('closeGo').onclick=function(){if(!sid||!confirm('방 '+sid+'을(를) 닫을까요? 학생들은 모두 첫 화면으로 돌아갑니다.'))return;var s=sid;SEN.ref('sessions/'+s).remove().then(function(){SEN.ref('teachers/'+uid+'/rooms/'+s).remove();if(sid===s)unwatch();tnote('방을 닫았어요.',true);},function(e){tnote(SEN.why(e));});};
+$('watchGo').onclick=function(){if(!sid)return;window.open('watch/?r='+sid,'se_watch');};
 $('bigGo').onclick=function(){if(!sid)return;$('bigCode').textContent=sid;$('bigUrl').textContent=base();$('bigc').style.display='flex';};
 $('bigc').onclick=function(){$('bigc').style.display='none';};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')$('bigc').style.display='none';});
