@@ -199,12 +199,15 @@ function confetti(n){var f=$('fx'),cs=['#f2b632','#ef6a5e','#4cb87a','#4c8fe6','
 /* ---------- 1단계: 흔들기 ---------- */
 var stage=1,reps=0,okN=0,bag=[],cur=null,lock=false;
 function need(){return TRY?3:(SPX.shake||100);}
-function qn(){return TRY?10:((SPX&&SPX.fitQ)||10);}
+/* (34차) 여러 번 잡힐수록 퀴즈 수 줄이기: 1번째 10개 · 2번째 7개 · 3번째 5개 · 4번째 3개 · 5번째부터 1개 (교사 설정 fitQ 보다 많아지지는 않음). 잡힌 횟수 = 복도가 늘려 둔 sessionStorage se_caught */
+function caughtN(){try{return parseInt(sessionStorage.getItem('se_caught')||'0',10)||0;}catch(e){return 0;}}
+function qByCaught(n){return n>=5?1:n===4?3:n===3?5:n===2?7:10;}
+function qn(){if(TRY)return 10;var base=(SPX&&SPX.fitQ)||10;return Math.max(1,Math.min(base,qByCaught(caughtN())));}
 function isTest(){return TRY||(CO&&SPX.o('ans'));}
 function draw(){var n=need();$('st1').style.display=stage===1?'':'none';$('quiz').style.display=stage===2?'block':'none';$('door').style.display=stage===3?'block':'none';
 $('ph').style.background=stage===3?'#4cb87a':stage===2?'#ef6a5e':'#6c5a9a';
 QN=qn();if(stage===1){$('ph').textContent='1단계 · 벌칙 운동';$('pp').textContent=(!TRY&&SPX.shake===10)?'좀비에게 잡혀 체력 단련실에 끌려왔다!\n아래 버튼을 '+n+'번 탭하세요.':'좀비에게 잡혀 체력 단련실에 끌려왔다!\n폰을 '+n+'번 흔들어 운동하세요. (흔들기가 안 되는 기기는 아래 버튼)';$('fill').style.width=Math.min(100,reps/n*100)+'%';$('cnt').textContent=Math.min(reps,n)+' / '+n;}
-if(stage===2){$('ph').textContent='2단계 · 체육 퀴즈 '+okN+' / '+QN;$('pp').textContent='체육·건강 퀴즈를 '+QN+'개 맞히면 문이 열려요. 틀려도 다음 문제로 넘어가요.';var qs=$('qs');qs.textContent='';for(var i=0;i<QN;i++){var d=document.createElement('i');if(i<okN)d.className='on';qs.appendChild(d);}}
+if(stage===2){$('ph').textContent='2단계 · 체육 퀴즈 '+okN+' / '+QN;$('pp').textContent=(!TRY&&caughtN()>=2?caughtN()+'번째 잡혀 와서 퀴즈를 '+QN+'개로 줄여 줄게요! ':'')+'체육·건강 퀴즈를 '+QN+'개 맞히면 문이 열려요. 틀려도 다음 문제로 넘어가요.';var qs=$('qs');qs.textContent='';for(var i=0;i<QN;i++){var d=document.createElement('i');if(i<okN)d.className='on';qs.appendChild(d);}}
 if(stage===3){$('ph').textContent='통과! 문이 열렸다';$('pp').textContent='퀴즈 '+QN+'개를 모두 맞혔어요. 문을 열고 복도로 나가세요.\n나가면 5초 동안은 좀비가 못 잡아요.';}}
 function rep(){if(stage!==1)return;audio();reps++;meJ=0.3;sfx('rep');idleT=0;var n=need();if(Math.random()<0.12||reps===Math.floor(n/2))say(pickT(TAUNT.rep));draw();
 if(reps>=n){stage=2;sfx('step');say('운동은 됐다. 이제 머리를 써 봐라!');nextQ();draw();}}
