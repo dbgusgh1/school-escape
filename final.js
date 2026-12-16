@@ -25,8 +25,10 @@ var sub=el('div','font-size:13px;opacity:.85','팀 모두 동시에 · 끝까지
 cd=el('div','font-size:20px;margin:3px 0','');box.appendChild(cd);
 list=el('div','display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:13px');box.appendChild(list);
 btn=el('button','display:none;margin-top:8px;font:17px Jua,sans-serif;border:3px solid #2f2745;border-radius:999px;padding:8px 18px;background:#ffd84a;color:#2f2745;cursor:pointer','교문 앞으로 ▶');btn.type='button';btn.onclick=back;box.appendChild(btn);
+box.style.cursor='pointer';box.addEventListener('pointerdown',function(e){e.stopPropagation();});box.addEventListener('click',function(e){e.stopPropagation();if(started&&F&&!F.out){mini=!mini;clearTimeout(miniT);draw();}});
 document.body.appendChild(box);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+var mini=false,miniT=0,lastKey='';
 function need(){var n=F&&F.ids?Object.keys(F.ids).length:1;return Math.min(2,Math.max(1,n));}
 function counts(){var ids=F&&F.ids?Object.keys(F.ids):[],r=(F&&F.res)||{},a=0,o=0,late=now()>f.at+LEAD+gameMs()+GRACE;ids.forEach(function(k){if(r[k]==='alive')a++;else if(r[k]==='out'||late)o++;});return {n:ids.length,a:a,o:o,p:ids.length-a-o};}
 function draw(){if(!list||!F)return;list.textContent='';var ids=F.ids?Object.keys(F.ids):[],r=F.res||{},h=F.here||{};
@@ -36,7 +38,12 @@ var c=counts();if(F.out==='win'){head.textContent='🎉 최종전 승리! 보스
 else if(F.out==='fail'){head.textContent='😢 최종전 실패…';cd.textContent='살아남은 친구 '+c.a+'명 (필요 '+need()+'명) · 선생님이 부위 하나를 회복해요';btn.style.display='inline-block';}
 else if(!started){var s=Math.ceil((f.at+LEAD-now())/1000);cd.textContent=s>0?s+'초 뒤 함께 시작!':'시작!';}
 else cd.textContent='살아남기 '+need()+'명 필요 · 생존 확정 '+c.a+'명';
-var playing=started&&!F.out;box.style.padding=playing?'5px 10px':'10px 14px';box.style.opacity=playing?'0.88':'1';if(box._sub)box._sub.style.display=playing?'none':'block';head.style.fontSize=playing?'15px':'19px';cd.style.fontSize=playing?'14px':'20px';}
+var playing=started&&!F.out;
+if(playing){var key=c.a+'|'+c.o;if(key!==lastKey){lastKey=key;mini=false;clearTimeout(miniT);miniT=setTimeout(function(){mini=true;draw();},4000);}}else mini=false;
+var sm=playing&&mini;head.style.display=sm?'none':'block';list.style.display=sm?'none':'flex';
+if(sm)cd.textContent='🔥 생존 '+c.a+'/'+need()+'명 ▾';else if(playing)cd.textContent=cd.textContent+' · 터치하면 접혀요';
+box.style.width=sm?'auto':'min(460px,94vw)';box.style.top='52px';box.style.borderWidth=sm?'2px':'3px';box.style.borderRadius=sm?'999px':'18px';
+box.style.padding=sm?'3px 12px':playing?'5px 10px':'10px 14px';box.style.opacity=playing?'0.88':'1';if(box._sub)box._sub.style.display=playing?'none':'block';head.style.fontSize=playing?'15px':'19px';cd.style.fontSize=sm?'13px':playing?'14px':'20px';cd.style.margin=sm?'0':'3px 0';}
 function decide(){if(!F||F.out||!fref)return;var c=counts(),res=c.a>=need()?'win':(c.a+c.p<need()?'fail':'');if(!res)return;
 var r=fref.child('out');if(r.transaction)r.transaction(function(cur){return cur||res;});else r.set(res).catch(function(){});}
 function report(v){if(myRes)return;myRes=v;if(fref)fref.child('res/'+uid).set(v).catch(function(){});}
