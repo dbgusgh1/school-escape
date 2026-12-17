@@ -582,13 +582,13 @@ if(!walk(player,dt,t,4.8)&&pend){var q=pend;pend=null;trigger(q);}
 [player,teacher].concat(npcs).forEach(function(o){o.g.position.y=floorY(o.pos.x,o.pos.z);});var fy=player.g.position.y;
 var p=player.pos,fx=Math.sin(player.face),fz=Math.cos(player.face),tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.16)*22,tall?26:17,(tall?36:27)+Math.cos(t*0.16)*3);tl.set(0,1.2,-2);}
-else if(phase==='intro'){tp.set(3.2,1.9,tall?3.4:1.5);tl.set(1,1.75,-2.5);/* 47차: 선생님이 2배라 뒤로 물러나 전신이 보이게 */tl.y=2.4;tp.set(tl.x+(tp.x-tl.x)*1.75,3.3,tl.z+(tp.z-tl.z)*1.75);}
+else if(phase==='intro'){tp.set(3.2,1.9,tall?3.4:1.5);tl.set(1,1.75,-2.5);/* 47차: 말하는 사람(나) 어깨 너머로 선생님을 바라보는 구도, 선생님은 나를 봄 */(function(){var T=teacher.pos,P=player.pos,dx=T.x-P.x,dz=T.z-P.z,L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;var D=tall?8.2:6.8;teacher.face+=norm(Math.atan2(-dx,-dz)-teacher.face)*Math.min(1,dt*6);tp.set(T.x-dx*D-dz*0.9,2.6,T.z-dz*D+dx*0.9);tl.set(T.x,2.5,T.z);})();}
 else if(phase==='done'){tp.set(-9.2,tall?7.6:5.8,tall?-4.2:-6.0);tl.set(-13,2.6,-11.6);}
 else if(focus){tp.set(BX,3.7,BZ+(tall?8.2:6.2));tl.set(BX,3.2,BZ);}
 else if(mode===0){tp.set(p.x,(tall?15:11.5)+fy,p.z+(tall?13:10.5));tl.set(p.x,0.5+fy,p.z-0.8);}
 else if(mode===1){tp.set(p.x-fx*4,2.7+fy,p.z-fz*4);tl.set(p.x+fx*2,1.0+fy,p.z+fz*2);}
 else{tp.set(p.x+fx*0.3,1.15+fy,p.z+fz*0.3);tl.set(p.x+fx*5,1.0+fy,p.z+fz*5);}
-player.g.visible=!(phase==='play'&&mode===2&&!focus);
+player.g.visible=!(phase==='play'&&mode===2&&!focus);if(phase==='intro'){[player].concat(typeof npcs!=='undefined'?npcs:[]).concat(typeof MATES!=='undefined'?Object.keys(MATES).map(function(k){return MATES[k];}):[]).forEach(function(o){if(o&&o.g)o.g.visible=o.g.position.distanceTo(tp)>3.2&&Math.hypot(o.g.position.x-teacher.pos.x,o.g.position.z-teacher.pos.z)<Math.hypot(tp.x-teacher.pos.x,tp.z-teacher.pos.z)-1.5;});}else if(phase==='play'||phase==='done'){[].concat(typeof npcs!=='undefined'?npcs:[]).concat(typeof MATES!=='undefined'?Object.keys(MATES).map(function(k){return MATES[k];}):[]).forEach(function(o){if(o&&o.g&&o.hid0==null){o.hid0=1;o.g.visible=true;}});}
 var k=Math.min(1,dt*(mode===2&&phase==='play'?10:3.5));cp.lerp(tp,k);cl.lerp(tl,k);cam.position.copy(cp);cam.lookAt(cl);
 renderer.render(scene,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
