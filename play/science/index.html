@@ -378,7 +378,7 @@ for(id in here){if(id===myId)continue;var r=ro[id],h=here[id]||{};if(!r||!r.name
 if(!m){m=MATES[id]=makeChar((SE.TEAMS[r.team]||{c:'b'}).c,h.x,h.z,r.animal||0,0);m.sh.visible=false;tag(m,String(r.name),(SE.TEAMS[r.team]||{h:'#4c6fd0'}).h);}
 if(Math.hypot(m.pos.x-h.x,m.pos.z-h.z)>9)m.pos.set(h.x,0,h.z);m.target.set(h.x,0,h.z);}
 for(id in MATES){if(!here[id]){scene.remove(MATES[id].g);delete MATES[id];}}}
-tag(player,'나','#f2b632');npcs.forEach(function(n){tag(n,NAMES[n.kind],'#4c6fd0');});tag(teacher,'체육 선생님','#ef6a5e');teacher.g.children[teacher.g.children.length-1].position.y=2.7;
+tag(player,'나','#f2b632');npcs.forEach(function(n){tag(n,NAMES[n.kind],'#4c6fd0');});tag(teacher,'체육 선생님','#ef6a5e');teacher.g.children[teacher.g.children.length-1].position.y=5.2;
 var AC=null,muted=false;
 function tone(f,t0,d,type,v){if(!AC||muted)return;try{var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(v||0.12,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+0.03);}catch(e){}}
 function sfx(n){if(n==='click')tone(720,0,0.06,'square',0.04);
@@ -542,6 +542,7 @@ for(var fi=flashes.length-1;fi>=0;fi--){var f=flashes[fi];f.t-=dt;if(f.t<=0){f.m
 if(doorOpen)doorP.rotation.y+=(-1.95-doorP.rotation.y)*Math.min(1,dt*3);
 npcs.forEach(function(o){var moving=step(o,dt,t,2.0);if(!moving){if(o.job){o.jt=(o.jt||0)+dt;if(o.jt>1.0){o.jt=0;if(o.job.clue&&!o.job.clue.found)mark(o.job,NAMES[o.kind]);else see(o.job);nextJob(o);o.wait=1.5;hud();}}
 else if(!o.hold&&started){o.wait-=dt;if(o.wait<0){o.wait=1.5+Math.random()*3;o.target.set((Math.random()*2-1)*9.5,0,-4.5+Math.random()*12);}}}});
+/* 47차: 체육 선생님이 방 안을 돌아다님(대화 중엔 멈춰 서서 나를 봄) */(function(){var T=teacher;if(!started)return;if($('dlg').style.display==='flex'){T.path=[];T.target.set(T.pos.x,0,T.pos.z);var a=Math.atan2(player.pos.x-T.pos.x,player.pos.z-T.pos.z);T.face+=norm(a-T.face)*Math.min(1,dt*5);return;}if(T.wt==null)T.wt=1.5;if(Math.hypot(T.target.x-T.pos.x,T.target.z-T.pos.z)>0.08||(T.path&&T.path.length))return;T.wt-=dt;if(T.wt>0)return;T.wt=2.5+Math.random()*3.5;var P=OBJ.filter(function(o){return !o.zone;});if(!P.length)return;var q=P[Math.floor(Math.random()*P.length)],x=q.stand[0]+(Math.random()-.5)*0.8,z=q.stand[1]+(Math.random()-.5)*0.8;if(typeof goTo==='function')goTo(T,x,z);else T.target.set(x,0,z);})();
 step(teacher,dt,t,2.0);(function(){var u=teacher.model.userData,sw=Math.sin((teacher.wp||0)*0.55)*(teacher.amp||0);u.legs[0].rotation.x=sw*0.55;u.legs[1].rotation.x=-sw*0.55;u.armsP[0].rotation.x=-sw*0.45;u.armsP[1].rotation.x=sw*0.45;teacher.model.rotation.z=0;})();
 if(CO){for(var mk in MATES)step(MATES[mk],dt,t,3.6);
 if(started&&now-lastSend>320&&(Math.abs(player.pos.x-sentX)>0.15||Math.abs(player.pos.z-sentZ)>0.15)){lastSend=now;sentX=player.pos.x;sentZ=player.pos.z;SP.ref.child('players/'+myId).update({x:Math.round(sentX*10)/10,z:Math.round(sentZ*10)/10});}}
