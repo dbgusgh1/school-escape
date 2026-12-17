@@ -582,7 +582,7 @@ if(!walk(player,dt,t,4.8)&&pend){var q=pend;pend=null;trigger(q);}
 [player,teacher].concat(npcs).forEach(function(o){o.g.position.y=floorY(o.pos.x,o.pos.z);});var fy=player.g.position.y;
 var p=player.pos,fx=Math.sin(player.face),fz=Math.cos(player.face),tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.16)*22,tall?26:17,(tall?36:27)+Math.cos(t*0.16)*3);tl.set(0,1.2,-2);}
-else if(phase==='intro'){tp.set(3.2,1.9,tall?3.4:1.5);tl.set(1,1.75,-2.5);}
+else if(phase==='intro'){tp.set(3.2,1.9,tall?3.4:1.5);tl.set(1,1.75,-2.5);/* 47차: 선생님이 2배라 뒤로 물러나 전신이 보이게 */tl.y=2.4;tp.set(tl.x+(tp.x-tl.x)*1.75,3.3,tl.z+(tp.z-tl.z)*1.75);}
 else if(phase==='done'){tp.set(-9.2,tall?7.6:5.8,tall?-4.2:-6.0);tl.set(-13,2.6,-11.6);}
 else if(focus){tp.set(BX,3.7,BZ+(tall?8.2:6.2));tl.set(BX,3.2,BZ);}
 else if(mode===0){tp.set(p.x,(tall?15:11.5)+fy,p.z+(tall?13:10.5));tl.set(p.x,0.5+fy,p.z-0.8);}
