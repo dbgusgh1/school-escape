@@ -53,7 +53,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #title .btn{font-size:24px;padding:14px 38px;border-radius:20px;margin-top:10px}
 #banner{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(44px,10vw,88px);color:#fff;text-shadow:0 5px 0 var(--ink),4px 4px 0 var(--ink),-4px 4px 0 var(--ink),4px -3px 0 var(--ink),-4px -3px 0 var(--ink);pointer-events:none;display:none;animation:pop .5s}
 #note{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:14px;background:rgba(47,39,69,.88);color:#fff;padding:7px 14px;border-radius:999px;pointer-events:none;display:none;max-width:92vw;text-align:center}
-#toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center;border:2px solid var(--gold)}
+#toast{position:fixed;z-index:10001;left:50%;top:120px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center;border:2px solid var(--gold)}
 </style>
 <div id="banner"></div>
 <div id="note"></div>
@@ -375,7 +375,7 @@ party();
      doneAt           탈출한 시각
    가슴 남은 터치 = 1,000 − (모든 taps 합 − 50 × 모든 fails 합). 0이 되면 가슴은 더 눌러도 세지 않음.
    다 깎으면 teams/{팀}/cleared/boss=true (교사 화면 "학교 탈출 성공") */
-var SP=(window.SE_SPACE&&window.SE_SPACE.ref)?window.SE_SPACE:null,CO=!!SP,myId=CO?SP.uid:'me',ST={},stReady=!CO,begun=false,allIn=false,MC={},SLOT=[[-2.6,3],[2.6,3],[-5,3.6],[5,3.6],[-7.2,4.2],[7.2,4.2]],key0=CO?SP.key:'';
+var SP=(window.SE_SPACE&&window.SE_SPACE.ref)?window.SE_SPACE:null,CO=!!SP,myId=CO?SP.uid:'me',ST={},stReady=!CO,begun=false,allIn=false,autoAll=false,autoSent=false,autoIn=false,MC={},SLOT=[[-2.6,3],[2.6,3],[-5,3.6],[5,3.6],[-7.2,4.2],[7.2,4.2]],key0=CO?SP.key:'';
 var MAXHP=200000,CHEST_N=1000,TAP_DMG=100,PART_DMG=20000,HEAL_TAPS=50,PLAYED={},evSeen=null,firstST=true;
 function sget(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
 function sset(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}}
@@ -391,6 +391,8 @@ function mateIds(){var ro=SP.roster()||{},a=[];for(var k in ro){var r=ro[k];if(r
 function coParty(){if(!CO)return;if(SP.key!==key0){location.reload();return;}var ids=mateIds(),here=SP.here||{},ro=SP.roster()||{},e=$('party'),n=0,id;e.textContent='';
 ids.forEach(function(k){var inb=k===myId||!!here[k];if(inb)n++;var d=document.createElement('div'),sp=document.createElement('span');d.className=inb?'':'wait';d.appendChild(document.createTextNode(k===myId?nameOf2(k)+' (나)':nameOf2(k)));sp.textContent=inb?((here[k]&&here[k].mini)?'미니게임 중 🎮':'교문 앞 도착'):'오는 중…';d.appendChild(sp);e.appendChild(d);});
 allIn=n>=ids.length||SP.o('boss');
+/* 49차: 모두 도착하면 저절로 보스전 시작(미니게임·퀴즈 중이어도) */if(!ST.go&&ids.length&&n>=ids.length&&phase==='lobby'){if(!autoAll){autoAll=true;sfx('join');toast('🎉 팀 친구가 모두 도착! 곧 보스전을 시작합니다');}var ld=ids.filter(function(k){return k===myId||here[k];}).sort()[0];if(ld===myId&&!autoSent){autoSent=true;setTimeout(function(){if(!ST.go&&allIn)coOK();else autoSent=false;},2500);}}else if(!ST.go)autoAll=false;
+if(ST.go&&phase==='lobby'&&!autoIn){autoIn=true;var wasMini=!!bmBox;setTimeout(function(){if(phase!=='lobby')return;if(typeof bossMiniClose==='function'&&bmBox)bossMiniClose('');if($('wq').style.display==='flex')wqClose();$('go').onclick();},wasMini?1500:900);}
 $('go').textContent=ST.go?'보스전 시작! 눌러서 도전':(SP.o('boss')&&n<ids.length)?'보스전 시작 (테스트 모드 · 혼자 가능)':allIn?'보스전 시작 (팀 '+ids.length+'명 모두 도착)':'팀 친구를 기다리는 중… ('+n+'/'+ids.length+')';
 $('backc').style.display=ST.go?'none':'inline-block';$('waitQ').style.display=(ST.go||!window.SE_QZ||!(SE.MINI&&SE.MINI.length))?'none':'inline-block';if(ST.go&&$('wq').style.display==='flex')wqClose();
 for(id in here){if(id===myId||MC[id]||!ro[id]||!ro[id].name)continue;var used={},q,si=0;for(q in MC)used[MC[q].slot]=1;while(used[si])si++;var sl=SLOT[si%SLOT.length],T=SE.TEAMS[ro[id].team]||{c:'b',h:'#4c6fd0'};
@@ -585,7 +587,7 @@ SP.ref.child('state').on('value',function(q){var prevOthers=sumOf(ST.taps,0);ST=
 if(firstST){firstST=false;myTaps=Math.max(myTaps,+((ST.taps||{})[myId])||0);sentTaps=myTaps;stReady=true;}
 var d=sumOf(ST.taps,0)-prevOthers,ks=Object.keys(MC);if(d>0&&ks.length&&phase==='play'){for(var b=0;b<Math.min(3,Math.ceil(d/8));b++)throwBall(MC[ks[Math.floor(Math.random()*ks.length)]]);idleT=0;}
 coParty();applyBoss();if(ST.go&&!begun&&phase==='lobby'){begun=true;$('go').onclick();}},coErr);SP.onChange(coParty);coParty();}
-if(/dbg/.test(HASH))window.__boss={info:function(){return {co:CO,phase:phase,over:over,hp:hpNow(),chestLeft:chestLeft(),myTaps:myTaps,sent:sentTaps,go:$('go').textContent,party:[].map.call($('party').children,function(d){return d.textContent;}),team:team.length,dead:PARTS.filter(function(P){return P.dead;}).map(function(P){return P.name;}),card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,tech:$('tech').textContent,ban:banLeft(),banShown:$('ban').style.display};},
+if(/dbg/.test(HASH))window.__boss={mini:function(g){if(typeof bossMini==='function')bossMini(g||'tag-teacher');},w:function(){return {phase:phase,mini:typeof bmBox!=='undefined'&&!!bmBox,go:!!ST.go};},info:function(){return {co:CO,phase:phase,over:over,hp:hpNow(),chestLeft:chestLeft(),myTaps:myTaps,sent:sentTaps,go:$('go').textContent,party:[].map.call($('party').children,function(d){return d.textContent;}),team:team.length,dead:PARTS.filter(function(P){return P.dead;}).map(function(P){return P.name;}),card:cardOpen?$('ct').textContent+' | '+$('cb').textContent:'',btns:[].map.call($('btns').children,function(b){return b.textContent;}),toast:$('toast').textContent,tech:$('tech').textContent,ban:banLeft(),banShown:$('ban').style.display};},
 tap:function(n,ev){for(var i=0;i<n;i++)chestTap(ev||{clientX:100+Math.random()*80,clientY:300+Math.random()*80,isTrusted:true});return this.info();},
 pick:function(i){partTap(PARTS[i]);return partGames(PARTS[i]);},games:function(i){return partGames(PARTS[i]);},win:function(i){partWin(PARTS[i],'test');},fail:function(i){partFail(PARTS[i],'test');},
 macro:function(){tapLog=[];var t0=performance.now();for(var i=0;i<31;i++)tapLog.push([t0-3100+i*100,50,50,true]);return macro({clientX:50,clientY:50,isTrusted:true});},flush:function(){flush(true);},noWhistle:function(){whS=0;whT=999;stunT=0;}};
