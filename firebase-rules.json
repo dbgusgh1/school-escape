@@ -15,7 +15,7 @@
             ".write": "auth != null && auth.uid === $uid && root.child('sessions/' + $sid + '/meta/teacher').exists()",
             ".validate": "newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 6",
             "team": {
-              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7"
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
             },
             "animal": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
@@ -30,20 +30,20 @@
               }
             },
             "state": {
-              ".write": "auth != null && (($space.beginsWith('T1_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 1) || ($space.beginsWith('T2_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 2) || ($space.beginsWith('T3_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 3) || ($space.beginsWith('T4_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 4) || ($space.beginsWith('T5_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 5) || ($space.beginsWith('T6_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 6) || ($space.beginsWith('T7_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 7))"
+              ".write": "auth != null && (($space.beginsWith('T1_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 1) || ($space.beginsWith('T2_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 2) || ($space.beginsWith('T3_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 3) || ($space.beginsWith('T4_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 4) || ($space.beginsWith('T5_') && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 5))"
             }
           }
         },
         "teams": {
           "$t": {
             "cleared": {
-              ".write": "auth != null && (($t === '1' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 1) || ($t === '2' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 2) || ($t === '3' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 3) || ($t === '4' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 4) || ($t === '5' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 5) || ($t === '6' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 6) || ($t === '7' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 7))",
+              ".write": "auth != null && (($t === '1' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 1) || ($t === '2' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 2) || ($t === '3' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 3) || ($t === '4' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 4) || ($t === '5' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 5))",
               "$place": {
                 ".validate": "newData.isBoolean()"
               }
             },
             "keys": {
-              ".write": "auth != null && (($t === '1' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 1) || ($t === '2' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 2) || ($t === '3' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 3) || ($t === '4' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 4) || ($t === '5' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 5) || ($t === '6' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 6) || ($t === '7' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 7))",
+              ".write": "auth != null && (($t === '1' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 1) || ($t === '2' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 2) || ($t === '3' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 3) || ($t === '4' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 4) || ($t === '5' && root.child('sessions/' + $sid + '/players/' + auth.uid + '/team').val() === 5))",
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
             }
           }

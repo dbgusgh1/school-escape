@@ -132,7 +132,7 @@ a.card:hover{background:#2d3668}
 <!-- 방 없음 -->
 <div id="noRoom" hidden>
 <p class="note" style="margin:6px 0 0">방 하나가 수업 한 번입니다. 방을 만들면 방 번호가 나오고, 학생은 그 번호로 들어옵니다. 반마다 새 방을 만들면 반끼리 섞이지 않습니다.</p>
-<div class="row"><label for="tCnt">팀 수</label><select id="tCnt"><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></div>
+<div class="row"><label for="tCnt">팀 수</label><select id="tCnt"><option>2</option><option>3</option><option>4</option><option selected>5</option></select></div>
 <div class="row"><label for="kNeed" title="방을 이만큼 탈출하면 열쇠가 모여 1층 교문(보스전)이 열려요">탈출할 방 수</label><select id="kNeed"></select></div>
 <p class="note" style="margin:0">방 하나를 탈출하면 열쇠 조각 1개. 이만큼 모은 팀은 교문이 열려 보스전에 도전합니다. 수업 시간이 짧으면 적게 고르세요(만든 뒤에도 바꿀 수 있습니다).</p>
 <button id="mkRoom" class="btn gold big" type="button">방 만들기</button>
@@ -364,7 +364,7 @@ function botIds(){var a=[];for(var i=1;i<=BOT_N;i++)a.push('bot'+(i<10?'0':'')+i
 function botsExist(){return botIds().some(function(id){return players[id]&&players[id].bot;});}
 function botBtn(){var n=botIds().filter(function(id){return players[id]&&players[id].bot;}).length;$('botGo').textContent=n?'🤖 가상 학생 빼기 ('+n+'명)':'🤖 가상 학생 10명 넣기';
 $('botNote').textContent=n?'🤖 가상 학생이 이 탭에서 움직여요(이 탭을 닫으면 멈춤). 팀을 나눠 주면 같은 팀 학생을 따라 복도·교문 앞·보스전·최종전에 함께 다녀요. 방 문제·문 앞 게임은 사람이 풀어야 해요.':'';}
-$('botGo').onclick=function(){if(!sid)return;var b=SEN.ref('sessions/'+sid);if(botsExist()){var u={};botIds().forEach(function(id){u['players/'+id]=null;u['spaces/lobby/players/'+id]=null;for(var t=1;t<=7;t++){u['spaces/T'+t+'_corridor/players/'+id]=null;u['spaces/T'+t+'_boss/players/'+id]=null;}try{b.child('players/'+id+'/online').onDisconnect().cancel();}catch(e){}});botOn=false;b.update(u).then(botBtn).catch(function(e){tnote(SEN.why(e));});return;}
+$('botGo').onclick=function(){if(!sid)return;var b=SEN.ref('sessions/'+sid);if(botsExist()){var u={};botIds().forEach(function(id){u['players/'+id]=null;u['spaces/lobby/players/'+id]=null;for(var t=1;t<=5;t++){u['spaces/T'+t+'_corridor/players/'+id]=null;u['spaces/T'+t+'_boss/players/'+id]=null;}try{b.child('players/'+id+'/online').onDisconnect().cancel();}catch(e){}});botOn=false;b.update(u).then(botBtn).catch(function(e){tnote(SEN.why(e));});return;}
 var u={};botIds().forEach(function(id,i){u['players/'+id]={name:BOTNM[i],animal:i%5,team:0,online:true,bot:true,place:'lobby',updatedAt:SEN.TS};u['spaces/lobby/players/'+id]={x:Math.round((Math.random()*10-5)*10)/10,z:Math.round((Math.random()*6-3)*10)/10};});
 b.update(u).then(function(){botStart();botBtn();}).catch(function(e){tnote(SEN.why(e));});};
 function botStart(){if(botOn||!sid)return;botOn=true;var b=SEN.ref('sessions/'+sid);botIds().forEach(function(id){try{b.child('players/'+id+'/online').onDisconnect().set(false);}catch(e){}if(players[id])b.child('players/'+id+'/online').set(true).catch(function(){});});}
