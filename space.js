@@ -22,18 +22,18 @@ if(SE.trial())return; /* 교사의 "해 보기"는 혼자 하는 체험판 그�
 var sid=SE.room();if(!sid)return;
 var place=SE.page,uid='',base=null,team=0,roster={},gone=false,chip=null,open=false,cbs=[];
 var S={sid:sid,place:place,team:0,key:'',uid:'',ref:null,here:{},names:names,roster:function(){return roster;},onChange:function(cb){cbs.push(cb);},test:false,quick:false,shake:100,fitQ:10,opt:null,o:function(k){if(S.help&&S.help[k]&&+S.help[k]>SEN.now())return true;return !!S.test&&!(S.opt&&S.opt[k]===false);},help:null,onHelp:function(cb){hcbs.push(cb);},onTest:function(cb){tcbs.push(cb);try{cb(S.test,S.shake);}catch(e){}}};var tcbs=[],hcbs=[];window.SE_SPACE=S;
-var isRoom=SE.isRoom(place),clRef=null,clCb=null;
+var isRoom=SE.isRoom(place),clRef=null,clCb=null,fcRef=null;
 function from(p){try{sessionStorage.setItem('se_from',p);}catch(e){}}
 S.selfClear=false;
 S.toCorridor=function(){from(place);go('../corridor/');};
 S.clear=function(){S.selfClear=true;if(!team||!base)return Promise.resolve();var tb=base.child('teams/'+team);
 return tb.child('cleared/'+place).set(true).then(function(){return tb.child('cleared').once('value');}).then(function(q){var c=q.val()||{},k=0;for(var pl in c)if(c[pl]&&SE.isRoom(pl))k++;return tb.child('keys').set(k);});};
 /* 팀 친구가 먼저 이 방을 깼을 때 */
-function teamCleared(){if(gone||document.getElementById('seCleared'))return;var o=document.createElement('div');o.id='seCleared';o.setAttribute('role','dialog');
+function teamCleared(why){if(gone||document.getElementById('seCleared'))return;var o=document.createElement('div');o.id='seCleared';o.setAttribute('role','dialog');
 o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(42,35,64,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Jua,sans-serif';
 var c=document.createElement('div');c.style.cssText='background:#fbf3e2;border:4px solid #2f2745;border-radius:22px;box-shadow:0 8px 0 #2f2745;max-width:420px;width:100%;box-sizing:border-box;overflow:hidden;text-align:center;color:#2f2745';
 var h=document.createElement('div');h.textContent=SE.placeName(place)+' 탈출 성공!';h.style.cssText='font-size:21px;padding:12px 16px;background:#4cb87a;color:#fff;border-bottom:4px solid #2f2745';
-var p=document.createElement('p');p.textContent='우리 팀 친구가 이 방을 탈출했어요. 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요.';p.style.cssText='margin:16px 20px;font-size:17px;line-height:1.6';
+var p=document.createElement('p');p.textContent=(why||'우리 팀 친구가 이 방을 탈출했어요.')+' 열쇠 조각 하나를 얻었습니다! 복도로 나가 다음 방을 찾으세요.';p.style.cssText='margin:16px 20px;font-size:17px;line-height:1.6';
 var b=document.createElement('button');b.type='button';b.textContent='복도로 나가기';b.style.cssText='font:19px Jua,sans-serif;color:#2f2745;margin:0 0 18px;padding:11px 26px;border-radius:16px;border:3px solid #2f2745;background:#f2b632;box-shadow:0 4px 0 #2f2745;cursor:pointer';
 b.onclick=function(){S.toCorridor();};c.appendChild(h);c.appendChild(p);c.appendChild(b);o.appendChild(c);document.body.appendChild(o);}
 /* 교사 도움(33차): teams/{팀}/help = {hint:끝시각, clue:끝시각, ans:끝시각, msg:{t,at}} — 교사 화면 팀 칸 「💡 도움」.
@@ -42,7 +42,7 @@ var hRef=null,lastMsg=0,hFirst=true;function helpWatch(){if(hRef)hRef.off();if(!
 hRef.on('value',function(q){var h=q.val()||{};S.help=h;var m=h.msg;if(m&&m.at&&m.at!==lastMsg){var fresh=!hFirst||SEN.now()-m.at<120000;lastMsg=m.at;if(fresh&&m.t)say('📣 선생님: '+m.t);}
 if(!hFirst){var now=SEN.now();if(h.hint>now&&h.hint!==S._lh){S._lh=h.hint;say('💡 선생님이 힌트를 열어 주셨어요!');}if(h.clue>now&&h.clue!==S._lc){S._lc=h.clue;say('📍 선생님이 쪽지 위치를 알려 주셨어요!');}if(h.ans>now&&h.ans!==S._la){S._la=h.ans;say('🔑 선생님이 정답을 잠깐 보여 주셨어요!');}}
 hFirst=false;hcbs.forEach(function(cb){try{cb(h);}catch(e){}});});}
-function watchClear(){if(!isRoom)return;if(clRef)clRef.off('value',clCb);var first=true;clRef=base.child('teams/'+team+'/cleared/'+place);
+function watchClear(){if(!isRoom)return;if(clRef)clRef.off('value',clCb);/* 52차: 교사가 「방 열어 주기」를 누르면 teams/{팀}/forced/{장소} → 협동판 방(selfClear)에서도 안내 뒤 복도로 */if(fcRef)fcRef.off();var ff=true;fcRef=base.child('teams/'+team+'/forced/'+place);fcRef.on('value',function(q){if(ff){ff=false;return;}if(q.val())teamCleared('🔑 선생님이 이 방 문을 열어 주셨어요.');});var first=true;clRef=base.child('teams/'+team+'/cleared/'+place);
 clCb=clRef.on('value',function(s){var v=s.val()===true;if(first){first=false;if(v)S.toCorridor();return;}if(v&&!S.selfClear)teamCleared();});}
 function go(u,wait){if(gone)return;if(wait){setTimeout(function(){go(u);},wait);return;}gone=true;location.replace(u);}
 function names(){var a=[];for(var k in S.here){var r=roster[k];if(r&&r.name)a.push(String(r.name)+(k===uid?'(나)':''));}return a.sort();}
