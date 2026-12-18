@@ -593,7 +593,7 @@ walk(teacher,dt,t,2.4);(function(){var u=teacher.model.userData,sw=Math.sin((tea
 if(CO){for(var mk in MATES)step(MATES[mk],dt,t,3.6);
 if(started&&now-lastSend>320&&(Math.abs(player.pos.x-sentX)>0.15||Math.abs(player.pos.z-sentZ)>0.15)){lastSend=now;sentX=player.pos.x;sentZ=player.pos.z;SP.ref.child('players/'+myId).update({x:Math.round(sentX*10)/10,z:Math.round(sentZ*10)/10});}}
 if(!walk(player,dt,t,4.8)&&pend){var q=pend;pend=null;trigger(q);}
-[player,teacher].concat(npcs).forEach(function(o){o.g.position.y=floorY(o.pos.x,o.pos.z);});var fy=0;if(!coldSaid&&player.pos.x>13.4&&player.pos.z<-7.4){coldSaid=true;toast('으, 추워! 냉장고 안이에요');}
+[player,teacher].concat(npcs).concat(typeof MATES!=='undefined'?Object.keys(MATES).map(function(k){return MATES[k];}):[]).forEach(function(o){if(o&&o.g)o.g.position.y=floorY(o.pos.x,o.pos.z);}); /* 48차: 팀 친구도 2층 높이에 그리기 */var fy=0;if(!coldSaid&&player.pos.x>13.4&&player.pos.z<-7.4){coldSaid=true;toast('으, 추워! 냉장고 안이에요');}
 var p=player.pos,fx=Math.sin(player.face),fz=Math.cos(player.face),tall=window.innerWidth<window.innerHeight;
 if(phase==='title'){tp.set(Math.sin(t*0.16)*22,tall?26:17,(tall?36:27)+Math.cos(t*0.16)*3);tl.set(0,1.2,-2);}
 else if(phase==='intro'){tp.set(3.2,1.9,tall?3.4:1.5);tl.set(1,1.75,-2.5);/* 47차: 말하는 사람(나) 어깨 너머로 선생님을 바라보는 구도, 선생님은 나를 봄 */(function(){var T=teacher.pos,P=player.pos,dx=T.x-P.x,dz=T.z-P.z,L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;var D=tall?8.2:6.8;teacher.face+=norm(Math.atan2(-dx,-dz)-teacher.face)*Math.min(1,dt*6);tp.set(T.x-dx*D-dz*0.9,2.6,T.z-dz*D+dx*0.9);tl.set(T.x,2.5,T.z);})();}
