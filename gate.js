@@ -40,7 +40,7 @@ var KEYS_NEED=3;
 var DOOR_POOL=['volleyball','dodgeball','curling','tennis','soccer','bobsled','penalty','archery','sprint','freethrow','hurdles','dodge-survival','snow-zone','climbing'];
 /* 미니게임: 복도 아케이드 벽·보스전 대기 퀴즈에서 무작위로 하나 (문 앞·보스전 부위 게임에는 안 나옴) */
 var MINI=['hellfire-seesaw','snowball-fight','ball-collect','tag-teacher','bean-shop','zombie-hall'];
-var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
+var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'},{n:'6팀',c:'r',h:'#ff7eb6'},{n:'7팀',c:'b',h:'#2bb5b0'}]; /* 54차: 7팀까지(옷 색 코드 c 는 기존 5가지 중에서, 팀 색 h 는 새 색) */
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
 function get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
