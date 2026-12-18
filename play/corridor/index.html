@@ -469,7 +469,7 @@ function bfs(){dist={};var pc=[cellOf(player.pos.x),cellOf(player.pos.z)];if(!is
 while(q.length){var c=q.shift(),d0=dist[ck(c[0],c[1])];[[0,-1],[0,1],[1,0],[-1,0]].forEach(function(v){var a=c[0]+v[0],b=c[1]+v[1];if(isC(a,b)&&dist[ck(a,b)]===undefined){dist[ck(a,b)]=d0+1;q.push([a,b]);}});}}
 function spawnZ(){bfs();var far=CL().filter(function(c){return (dist[ck(c[0],c[1])]||0)>=4;});if(!far.length)far=CL().filter(function(c){return Math.hypot(c[0]*CS-player.pos.x,c[1]*CS-player.pos.z)>CS*4;});if(!far.length)far=CL();zombies.forEach(function(z){var c=far[Math.floor(Math.random()*far.length)];z.pos.set(c[0]*CS,0,c[1]*CS);z.target.copy(z.pos);z.tc=[c[0],c[1]];z.g.position.copy(z.pos);});}
 function stairCard(x){if(!x.multi&&!stairOn(x)){toast('이 계단은 공사 중이라 막혀 있어요. 다른 계단을 찾아보세요');return;}var bs=[];
-if(x.multi){if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);}
+if(true){/* 53차: 모든 계단에서 위·아래 고르기 */if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);}
 else{var to=x.top===floorN?floorN-1:floorN+1;bs.push([(to<floorN?'⬇ ':'⬆ ')+to+'층으로 '+(to<floorN?'내려가기':'올라가기'),function(){goFloor(to);},1]);}
 bs.push(['그대로 있기']);showCard('info',x.multi?'큰 계단':'계단','지금 '+floorN+'층이에요. 어느 층으로 갈까요?',bs);}
 function setFloor(f,msg){sNo=null;sBlk=performance.now()+1200;floorN=f;[4,3,2,1].forEach(function(k){FL[k].g.visible=k===f;});FEAT.forEach(function(x){if(x.type==='friend')x.o.g.visible=x.floor===f&&!x.used;});pcell='';
@@ -498,7 +498,7 @@ var d=fr?FEAT.filter(function(q){return q.type==='room'&&q.id===fr;})[0]:null;
 /* (13차) 체력 단련실(play/fitness)에서 풀려나 돌아옴 → 그 층 체력 단련실 문 앞, 5초 무적 */
 var jo=null,ja=null;try{jo=JSON.parse(sget('se_jailout')||'null');}catch(e){}sset('se_jailout',null);caught=parseInt(sget('se_caught')||'0',10)||0;shield=parseInt(sget('se_shield')||'0',10)||0;
 /* (36차) 방어 카드: 체력 단련실에 3번째(6·9번째…) 끌려갔다 돌아오면 1장. 다음에 좀비에게 닿으면 카드 1장으로 막고 3초 무적. sessionStorage se_shield, se_shgot(마지막으로 받은 잡힌 횟수) */
-if(jo&&caught>0&&caught%3===0&&String(caught)!==sget('se_shgot')){sset('se_shgot',String(caught));shield++;sset('se_shield',String(shield));setTimeout(function(){toast('🛡️ 방어 카드 1장 획득! 다음에 좀비에게 닿으면 한 번 막아 줘요');},2200);}
+if(jo&&caught>0&&caught%3===0&&String(caught)!==sget('se_shgot')){sset('se_shgot',String(caught));shield++;sset('se_shield',String(shield));setTimeout(function(){toast('🛡️ 방어 카드 1장 획득! 다음에 좀비에게 닿으면 한 번 막아 줘요');},2200);} /* 53차: 7번 이상 잡히면 무적권(방어 카드) 2장 한 번 더 */ if(jo&&caught>=7&&!sget('se_sh7')){sset('se_sh7','1');shield+=2;sset('se_shield',String(shield));setTimeout(function(){toast('🛡️🛡️ 7번이나 잡혔네요! 무적권 2장 선물! 좀비에게 닿아도 2번 막아 줘요');},caught%3===0?5600:2200);}
 if(!d&&jo&&FL[jo.f])ja=FEAT.filter(function(q){return q.type==='jail'&&q.floor===jo.f;})[0]||null;
 if(ja){f=jo.f;x=ja.at[0];z=ja.at[1];yw=(ja.g&&ja.g.rotation)?ja.g.rotation.y:yw;}else
 if(d){f=d.floor;x=d.at[0];z=d.at[1];yw=d.g.rotation.y;d.seen=true;}
@@ -525,8 +525,7 @@ if(CO&&x.type==='room'){coRoom(x);return;}if(CO&&x.type==='gate'){coGate();retur
 if(x.type==='room'){if(x.done){toast(x.name+'의 열쇠는 이미 얻었어요');return;}
 showCard('info',x.name,'여기서 방탈출이 시작됩니다. 쪽지를 찾고 문제를 풀면 이 방의 스포츠 게임이 열립니다.\n\n체험판에서는 방 안을 건너뛰고 바로 열쇠 조각을 받습니다. 방 안에 있는 동안은 좀비가 들어오지 못합니다.',[['열쇠 받고 복도로 나가기',function(){x.done=true;keys++;x.sign.material.map=doneT;x.sign.material.needsUpdate=true;sfx('key');toast(x.name+' 열쇠 조각을 얻었어요! ('+keys+'/10)');safeT=3;hud();},1],['아직 안 들어가기']]);}
 else if(x.type==='mini'){var left=ARC_MAX-arcUsed();if(left<=0)showCard('info','🎮 미니게임 아케이드','아케이드는 한 사람당 '+ARC_MAX+'번까지예요. 이제 다 썼어요!\n열쇠를 모아 교문으로 가요. 교문 앞에서 친구를 기다리는 동안 퀴즈 5개를 맞히면 미니게임을 또 할 수 있어요.',[['알겠어요',null,1]]);else showCard('info','🎮 미니게임 아케이드','무작위로 미니게임 한 판을 해요! (남은 기회 '+left+'/'+ARC_MAX+'번)\n이기면 ⚡ 우리 팀 모두 복도 이동 속도 ×2 부스터 30초!\n끝나면 왼쪽 위 「복도로 ◀」 버튼으로 이 자리에 돌아와요.',[['미니게임 하기',goMini,1],['나중에']]);}
-else if(x.type==='stair'&&x.multi){var bs=[];if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);if(bs.length===1){bs[0][1]();return;}bs.push(['그만두기']);showCard('info','큰 계단','지금 '+floorN+'층이에요. 어느 층으로 갈까요?',bs);}
-else if(x.type==='stair'){if(!stairOn(x)){toast('이 계단은 공사 중이라 막혀 있어요. 다른 계단을 찾아보세요');return;}goFloor(x.top===floorN?floorN-1:floorN+1);}
+else if(x.type==='stair'){/* 53차: 작은 계단도 위·아래 */var bs=[];if(floorN>1)bs.push(['⬇ '+(floorN-1)+'층으로 내려가기',function(){goFloor(floorN-1);},1]);if(floorN<4)bs.push(['⬆ '+(floorN+1)+'층으로 올라가기',function(){goFloor(floorN+1);},1]);if(bs.length===1){bs[0][1]();return;}bs.push(['그만두기']);showCard('info',x.multi?'큰 계단':'계단','지금 '+floorN+'층이에요. 어느 층으로 갈까요?',bs);}
 else if(x.type==='elev'){if(floorN===1){toast('여기가 1층이에요');return;}if(elevCD>0){toast('엘리베이터가 쉬는 중이에요. '+Math.ceil(elevCD)+'초 뒤에 다시 탈 수 있어요');return;}elevCD=30;sfx('ding');toast('엘리베이터는 한 층만 내려갑니다');goFloor(floorN-1);}
 else if(x.type==='quiz'){var q=QZ[Math.floor(Math.random()*QZ.length)],os=[[q[1],1],[q[2],0],[q[3],0]].sort(function(){return Math.random()-0.5;});
 showCard('lock','물음표 상자',q[0],os.map(function(o){return [o[0],function(){x.used=true;x.g.visible=false;if(o[1]){sfx('key');FEAT.forEach(function(y){if(y.floor===floorN)y.seen=true;});toast('정답! 이 층의 방과 계단이 지도에 모두 표시됩니다');}else{sfx('caught');rushT=8;toast('틀렸어요! 소리를 들은 좀비들이 8초 동안 몰려옵니다');}}];}));}
