@@ -39,7 +39,7 @@ function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAtt
 /* 결과 카드 글을 보스전에 맞게 바꿈(게임마다 "방 문이 열렸습니다" 같은 글이 들어 있음) */
 function fixText(win){setTimeout(function(){var c=document.getElementById('cb');if(!c)return;var t=c.textContent;
 t=t.replace(/\n*방 문이 열렸습니다!?/g,'').replace(/\n*문은 아직 잠겨 있습니다\.?\s*다시 도전해 보세요\.?/g,'').replace(/\n*다시 도전해서 이기면 방 문이 열립니다\.?/g,'');
-t+=win?'\n\n'+pname+' 격파! 체육 선생님 HP −20,000':(save.healed?'\n\n체육 선생님 HP +5,000 회복… (가슴 50번이 늘었어요)\n다시 도전하거나 보스전으로 돌아가세요.':'\n\n다시 도전하거나 보스전으로 돌아가세요.');c.textContent=t;},0);}
+t+=win?'\n\n'+pname+' 격파! 체육 선생님 HP −20,000':(save.healed?'\n\n체육 선생님 HP +5,000 회복… (터치 50번이 늘었어요)\n다시 도전하거나 보스전으로 돌아가세요.':'\n\n다시 도전하거나 보스전으로 돌아가세요.');c.textContent=t;},0);}
 var save={healed:false};
 function saveWin(){if(!team||!base||!stOK)return;var u={};if(!(ST.dead&&ST.dead[part]))u['dead/'+part]=uid;u['by/'+uid]=true;u.ev={k:'win',by:uid,p:part,g:game,at:SEN.TS};bref.update(u).catch(function(){});}
 function saveFail(){if(!team||!base||!stOK)return;if(ST.doneAt||(ST.dead&&ST.dead[part]))return;save.healed=true;var u={};u['fails/'+uid]=((ST.fails&&+ST.fails[uid])||0)+1;u.ev={k:'fail',by:uid,p:part,g:game,at:SEN.TS};bref.update(u).catch(function(){});}
