@@ -78,7 +78,7 @@ input.pin{font-size:30px;letter-spacing:6px;width:200px;max-width:100%}
 .team ul{list-style:none;margin:0;padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px}
 .team li{display:flex;align-items:center;gap:6px;background:#2d3668;border-radius:999px;padding:5px 6px 5px 8px;font-size:16px}
 .team li.off{opacity:.55}
-.team li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team li .nm{flex:1 1 auto;min-width:4.8em;white-space:normal;word-break:keep-all;line-height:1.25} /* 56차: 이름이 잘리지 않게(자리가 모자라면 팀 칸·버튼이 다음 줄로) */.team li{flex-wrap:wrap;border-radius:16px}.team li .nm small{white-space:nowrap;display:inline-block}
 .team li .nm small{font-size:12px;color:#b9c0e6;margin-left:4px}
 .team li .dot{flex:none;width:20px;height:20px;border-radius:50%;background:#8d93a8}
 .team li select{font-size:13px;padding:5px 6px}
