@@ -106,7 +106,7 @@ body.rot{position:fixed;left:0;top:0;width:100vh;height:100vw;transform-origin:0
 #warn{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px 26px rgba(239,106,94,0);transition:box-shadow .15s}
 </style>
 <div id="warn"></div><canvas id="mm" width="168" height="264"></canvas>
-<style>#mm{position:absolute;right:10px;top:58px;width:84px;height:132px;border:3px solid var(--ink);border-radius:10px;background:#4aa35b;display:none;box-shadow:0 3px 0 var(--ink);pointer-events:none;opacity:.92}
+<style>#mm{position:absolute;right:10px;top:var(--seR,58px);width:84px;height:132px;border:3px solid var(--ink);border-radius:10px;background:#4aa35b;display:none;box-shadow:0 3px 0 var(--ink);pointer-events:none;opacity:.92}
 #hud{white-space:nowrap}#gauge{bottom:150px}@media (max-width:520px){#hud{gap:7px;font-size:14px;padding:6px 8px}#mm{width:64px;height:100px}}</style><div id="tech"></div><div id="gauge"><i id="gz"></i><i id="gr"></i><b id="gf"></b><span id="gl"></span></div><div id="joy"><div id="knob"></div></div>
 <div id="pad"><div class="prow"><button class="btn sb lobc" id="lob" data-k="Z">로브</button></div><div class="prow"><button class="btn xs" id="dsh" data-k="C">대시</button><button class="btn sb drpc" id="drp" data-k="X">드롭</button><button class="btn gold big" id="thr" data-k="V">드라이브</button></div></div>
 <div id="title"><h1>축<b>구</b></h1><p>6 대 6 · 2분 30초 동안 더 많이 넣으면 방 문이 열립니다</p><div id="party"></div><button class="btn gold" id="go">친구를 기다리는 중…</button></div>

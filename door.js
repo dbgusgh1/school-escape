@@ -33,7 +33,7 @@ function draw(){if(!chip)return;if(result==='win'){chip.textContent=pname+' 격�
 else if(friend){chip.textContent=friend+'(이)가 '+pname+' 격파! 보스전으로 ▶';chip.style.background='#ffd84a';chip.style.color='#2f2745';}
 else{chip.textContent=pname+' 공략 · 보스전으로 ◀';chip.style.background='#fbf3e2';chip.style.color='#2f2745';}}
 function mount(){chip=document.createElement('button');chip.type='button';chip.id='seDoor';chip.setAttribute('aria-label','보스전으로 돌아가기');
-chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;visibility:visible;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;max-width:72vw;cursor:pointer';
+chip.id='seDoor';chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;visibility:visible;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;max-width:72vw;cursor:pointer';
 chip.onclick=back;document.body.appendChild(chip);draw();}
 function say(txt){var e=document.createElement('div');e.textContent=txt;e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9998;background:#2f2745;color:#fff;border:2px solid #f2b632;border-radius:999px;padding:9px 16px;font:16px Jua,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3600);}
 /* 결과 카드 글을 보스전에 맞게 바꿈(게임마다 "방 문이 열렸습니다" 같은 글이 들어 있음) */
@@ -78,7 +78,7 @@ function back(){sset('se_door',null);sset('se_from',place);go('../corridor/');}
 function draw(){if(!chip)return;if(open||won){chip.textContent=pname+' 문이 열렸어요! 들어가기 ▶';chip.style.background='#4cb87a';chip.style.color='#fff';}
 else{chip.textContent=pname+' 문 앞 게임 · 복도로 ◀';chip.style.background='#fbf3e2';chip.style.color='#2f2745';}}
 function mount(){chip=document.createElement('button');chip.type='button';chip.id='seDoor';chip.setAttribute('aria-label','문 앞 게임 안내');
-chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;visibility:visible;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;max-width:72vw;cursor:pointer';
+chip.id='seDoor';chip.style.cssText='position:fixed;left:10px;top:58px;z-index:9997;visibility:visible;font:14px Jua,sans-serif;border:3px solid #2f2745;border-radius:14px;padding:5px 11px;box-shadow:0 3px 0 #2f2745;max-width:72vw;cursor:pointer';
 chip.onclick=function(){if(open||won)enter();else back();};document.body.appendChild(chip);draw();}
 function save(){if(!won||!team||!base)return;var u={};u['open/'+place]=uid;u['played/'+SE.page]=uid;u['via/'+place]=SE.page;base.child('spaces/T'+team+'_corridor/state').update(u).catch(function(){});}
 function watch(){if(opRef)opRef.off('value',opCb);opRef=base.child('spaces/T'+team+'_corridor/state/open/'+place);opCb=opRef.on('value',function(s){open=!!s.val();draw();});}

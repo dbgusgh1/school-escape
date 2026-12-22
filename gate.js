@@ -112,10 +112,38 @@ var head=document.head||document.documentElement;[['apple-mobile-web-app-capable
 if(SE.isTeacher()||/\/watch\//.test(location.pathname))return;try{if(window.parent!==window)return;}catch(e){return;}
 var D=document,de=D.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen);
 function isFS(){return !!(D.fullscreenElement||D.webkitFullscreenElement);}
-SE.fullscreen=function(){if(!can||isFS())return;try{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){});}catch(e){}};
-if(!can)return;
-function first(){SE.fullscreen();}
-D.addEventListener('pointerup',first,{capture:true,once:true});
+/* 62차: 전체 화면은 SE.fsOn 한 곳에서만 요청(자동·버튼이 같은 순간에 두 번 요청해 "쓸 수 없어요" 오류가 나던 것). 첫 터치에 실패하면 성공할 때까지 다음 터치에서 다시 시도 */
+var busy=false,okOnce=false;
+function off(){try{return sessionStorage.getItem('se_fsoff')==='1';}catch(e){return false;}}
+function setOff(v){try{sessionStorage.setItem('se_fsoff',v?'1':'0');}catch(e){}}
+SE.isFS=isFS;
+SE.fsOn=function(cb){if(isFS()){if(cb)cb(true);return;}if(!can){if(cb)cb(false);return;}if(busy){if(cb)setTimeout(function(){cb(isFS());},700);return;}busy=true;var done=function(v){if(!busy)return;busy=false;if(v)okOnce=true;if(cb)cb(v);};
+try{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});if(r&&r.then)r.then(function(){done(true);},function(){done(isFS());});else setTimeout(function(){done(isFS());},500);}catch(e){done(false);}};
+SE.fullscreen=function(){SE.fsOn();};
+SE.fsToggle=function(){if(isFS()){setOff(true);try{(D.exitFullscreen||D.webkitExitFullscreen).call(D);}catch(e){}return;}setOff(false);SE.fsOn(function(v){if(!v)fsGuide();});};
+function fsGuide(){if(D.getElementById('seFsG'))return;var ua=navigator.userAgent||'',app=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),ios=/iPhone|iPod|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),o=D.createElement('div');o.id='seFsG';o.setAttribute('role','dialog');
+o.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(10,13,30,.72);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Jua,sans-serif';
+var t=app?'지금은 카카오톡 같은 앱 안의 창이라 전체 화면이 안 돼요.\n\n화면 구석의 메뉴(⋮ 또는 공유)에서\n「다른 브라우저로 열기」를 눌러 주세요.':ios?'아이폰은 버튼으로 전체 화면을 켤 수 없어요.\n대신 이렇게 하면 주소창 없이 열려요.\n\n1. 사파리로 게임 첫 화면 열기\n2. 공유 버튼(네모와 화살표) 누르기\n3. 「홈 화면에 추가」 누르기\n4. 홈 화면의 새 아이콘으로 들어가기\n\n게임 시작 전에 해 두세요. 새로 들어가면 방 번호와 이름을 다시 써야 해요.':'전체 화면을 켜지 못했어요.\n크롬으로 열었는지 확인하고 한 번 더 눌러 주세요.';
+var b=D.createElement('div');b.style.cssText='background:#222a52;color:#f2f4ff;border-radius:22px;padding:18px 20px;max-width:360px;max-height:88vh;overflow:auto;font-size:16px;line-height:1.5;white-space:pre-line;text-align:left';b.textContent=t;var x=D.createElement('button');x.type='button';x.textContent='알겠어요';x.style.cssText='display:block;margin:14px auto 0;font:18px Jua,sans-serif;background:#ffd84a;color:#12172b;border:0;border-radius:999px;padding:10px 26px;cursor:pointer';x.onclick=function(){o.remove();};b.appendChild(x);o.appendChild(b);D.body.appendChild(o);}
+if(can&&!SE.isTeacher())D.addEventListener('pointerup',function(e){if(okOnce||isFS()||off())return;if(e.target&&e.target.closest&&e.target.closest('#seFs,#seFsG'))return;SE.fsOn();},true);
+/* 왼쪽 위 ⛶ 버튼(모든 게임 화면) + 방 탈출 5곳은 방 이름을 누르면 화면 정리(UI 숨기기) */
+var solo=navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches));
+var ROOMS=/\/play\/(science|gym|library|cafeteria|music)\//.test(location.pathname);
+if(/\/play\//.test(location.pathname)){var stl=D.createElement('style');stl.textContent=
+'#fs{display:none!important}#seFs{pointer-events:auto;flex:none;width:38px;height:36px;padding:0;border:0;border-radius:12px;background:#3d4a8c;color:#f2f4ff;font-size:20px;line-height:36px;text-align:center;cursor:pointer;touch-action:manipulation}'+
+'#seSpace,#seDoor,#seMini{top:var(--seL,58px)!important}#testClues{top:var(--seR,52px)!important}'+
+'#top{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-left:calc(8px + env(safe-area-inset-left))!important;padding-right:calc(8px + env(safe-area-inset-right))!important}#top .btn{white-space:nowrap}#top>div:first-child{min-width:0}#top>div:last-child:not(:first-child){flex:none;justify-content:flex-end}'+
+'@media (max-width:540px),(max-height:430px){#top{gap:4px!important}#top>div{gap:4px!important}#room{font-size:14px!important;padding:5px 9px!important}#hud{font-size:12px!important;gap:3px 7px!important;padding:4px 8px!important;flex-wrap:wrap}#top .btn{font-size:12px!important;padding:6px 8px!important;min-height:0!important}#seFs{width:32px;height:30px;line-height:30px;font-size:17px}#seSpace,#seDoor,#seMini{font-size:12px!important;padding:3px 8px!important;border-width:2px!important}#seBug[style*="fixed"]{width:32px!important;height:32px!important;font-size:15px!important;border-width:2px!important}.gem{width:11px!important;height:11px!important}.lk{font-size:13px!important}}'+
+'@media (max-width:400px){#top>div:last-child:not(:first-child){max-width:52vw;flex-wrap:wrap}}'+
+(ROOMS?'#room{cursor:pointer;pointer-events:auto}#room::after{content:" 👁";font-size:.85em}body.uihide #room::after{content:" · 화면 켜기"}body.uihide #room{opacity:.8}body.uihide #hud,body.uihide #top>div:last-child,body.uihide #seSpace,body.uihide #seBug,body.uihide #note,body.uihide #testClues,body.uihide #tTalk,body.uihide #seTch{display:none!important}':'');
+if(/\/play\/(soccer|tennis|volleyball|beach-volleyball|dodgeball|curling|bobsled)\//.test(location.pathname))stl.textContent+='@media (max-width:460px),(max-height:430px){#note{top:calc(var(--seL,58px) + 32px)!important;bottom:auto!important;max-width:54vw!important;font-size:12px!important}}@media (max-width:460px){#joy{transform:scale(.76);transform-origin:left bottom}#pad{transform:scale(.76);transform-origin:right bottom}}@media (max-height:430px){#mini{transform:scale(.62);transform-origin:right top}#pad{transform:scale(.8);transform-origin:right bottom}#gauge{top:128px!important;bottom:auto!important;width:210px!important}}';
+head.appendChild(stl);
+/* 폰을 돌릴 때 화면이 축소된 채 남아 버튼이 가운데 뜨던 것 막기 */
+var fixVp=function(){var v=D.querySelector('meta[name=viewport]');if(v&&!/minimum-scale/.test(v.content))v.content+=',minimum-scale=1';};fixVp();D.addEventListener('DOMContentLoaded',fixVp);
+D.addEventListener('DOMContentLoaded',function(){var top=D.getElementById('top'),left=top&&top.firstElementChild,b;if(!solo){b=D.createElement('button');b.id='seFs';b.type='button';b.textContent='⛶';b.setAttribute('aria-label','전체 화면 켜기·끄기');b.onclick=function(e){e.stopPropagation();SE.fsToggle();};['pointerdown','touchstart','mousedown'].forEach(function(n){b.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});
+if(left&&left.tagName==='DIV')left.insertBefore(b,left.firstChild);else if(top){b.style.marginRight='auto';top.insertBefore(b,top.firstChild);}else{b.style.cssText='position:fixed;left:8px;top:8px;z-index:9996';D.body.appendChild(b);}}
+if(ROOMS){var rm=D.getElementById('room');if(rm){rm.setAttribute('role','button');rm.setAttribute('aria-label','누르면 화면의 버튼을 숨기거나 다시 보여 줍니다');rm.onclick=function(e){e.stopPropagation();D.body.classList.toggle('uihide');};}}
+var pL='',pR='';function lay(){if(!top)return;var k=top.children,h=function(e,d){var r=e&&e.getBoundingClientRect();return r&&r.height?Math.round(r.bottom+6)+'px':d;},hid=!top.getBoundingClientRect().height,L=hid?'10px':h(left,'58px'),R=hid?'10px':h(k[k.length-1],'52px');if(L!==pL)de.style.setProperty('--seL',pL=L);if(R!==pR)de.style.setProperty('--seR',pR=R);/* 옆에 세로로 붙던 「게임 목록·교사 화면」도 작은 폰에선 위쪽에 가로로 */var tb=D.getElementById('seTch');if(tb){var sm=(innerWidth<=540||innerHeight<=430)&&!D.getElementById('seSpace')&&!D.getElementById('seDoor')&&!D.getElementById('seMini');tb.style.top=sm?L:'42%';tb.style.left=sm?'8px':'0';tb.style.writingMode=sm?'horizontal-tb':'vertical-rl';tb.style.padding=sm?'4px 9px':'10px 7px';tb.style.fontSize=sm?'12px':'15px';tb.style.letterSpacing=sm?'0':'2px';tb.style.borderRadius=sm?'10px':'0 12px 12px 0';}}lay();setInterval(lay,400);addEventListener('resize',lay);});}
 }catch(e){}})();
 /* 학교탈출 첫 화면(학생 입장)에 오면 혼자 체험판 표시를 지움 */
 if(/school-escape\/?(index\.html)?$/.test(location.pathname)||/^\/(index\.html)?$/.test(location.pathname))SE.setSolo(null);
@@ -124,9 +152,9 @@ var parts=location.pathname.split('/').filter(Boolean),last=parts[parts.length-1
 if(at>=1&&parts[at-1]==='play'){var id=parts[at];SE.page=id;
 if(!SE.allowed(id)){try{var st=document.createElement('style');st.textContent='html{display:none!important}';document.documentElement.appendChild(st);}catch(e){}window.SE_BLOCKED=true;location.replace('../../index.html#closed');return;}
 /* 교사에게만: 교사 화면으로 돌아가는 버튼 */
-window.addEventListener('DOMContentLoaded',function(){if(SE.isSolo()&&!SE.isTeacher()){var sb=document.createElement('a');sb.href='../../solo/?r='+SE.soloRoom();sb.textContent='🎮 게임 목록';sb.setAttribute('aria-label','혼자 게임하기 목록으로');
+window.addEventListener('DOMContentLoaded',function(){if(SE.isSolo()&&!SE.isTeacher()){var sb=document.createElement('a');sb.href='../../solo/?r='+SE.soloRoom();sb.id='seTch';sb.textContent='🎮 게임 목록';sb.setAttribute('aria-label','혼자 게임하기 목록으로');
 sb.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.78);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(sb);return;}
-if(!SE.isTeacher())return;var a=document.createElement('a');a.href='../../index.html';a.textContent='교사 화면';a.setAttribute('aria-label','교사 화면으로 돌아가기');
+if(!SE.isTeacher())return;var a=document.createElement('a');a.href='../../index.html';a.textContent='교사 화면';a.id='seTch';a.setAttribute('aria-label','교사 화면으로 돌아가기');
 a.style.cssText='position:fixed;left:0;top:42%;z-index:9999;background:rgba(47,39,69,.72);color:#fff;font:15px Jua,sans-serif;text-decoration:none;padding:10px 7px;border-radius:0 12px 12px 0;writing-mode:vertical-rl;letter-spacing:2px';document.body.appendChild(a);});}
 })();
 /* 가로 화면(키 작은 폰)에서 설명·퀴즈 카드 작게 + 답 칸이 키보드에 가리지 않게 */
