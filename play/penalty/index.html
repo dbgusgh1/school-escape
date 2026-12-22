@@ -382,10 +382,10 @@ if(!kp)kp={bx:sg(tx)*1.2,a:sg(tx)*0.5,y:0,start:0.2,dur:Math.max(0.15,T-0.2),t:0
 lastSide=sg(tx);fl={mine:true,tx:tx,ty:ty,T:T,C:C,h:0.2+(1-p)*1.0,u:0,res:res,done:false};st='fly';stT=0;sfx('throw');tone(140,0,0.12,'square',0.09);me.amp=1;shake=0.15+p*0.2;}
 /* ---------- 선생님이 찬다 ---------- */
 function beginKeep(){st='runG';stT=0;ts=1;fl=null;inGoal=false;bv.set(0,0,0);bp.set(0,BR,0);mk={x:0,y:0.5,tx:0,ty:0.5,dive:false,dir:0,dk:0,tapped:false};
-var n=them.length,side=Math.random()<0.5?-1:1,r=Math.random(),tx,ty=0.25+Math.random()*2.1,res='on';
-if(Math.random()<0.18)tx=(Math.random()*2-1)*0.9;else tx=side*(1.2+Math.random()*2.4);
+var n=them.length,side=Math.random()<0.5?-1:1,r=Math.random(),tx,ty=0.25+Math.random()*1.45,res='on'; /* 60차: 막기 쉽게 — 슛 높이 낮춤(예전 0.25~2.35, 머리 위로 너무 자주 넘어감) */
+if(Math.random()<0.22)tx=(Math.random()*2-1)*0.9;else tx=side*(1.1+Math.random()*2.0);
 if(r<0.1){res='miss';if(Math.random()<0.5)tx=sg(tx||1)*(GWH+0.5+Math.random());else ty=GH+0.5+Math.random()*0.8;}else if(r<0.16){res='post';tx=sg(tx||1)*GWH;}
-tk={tx:tx,ty:ty,T:Math.max(0.6,0.9-0.05*n),res:res,tell:sg(tx)*(Math.random()<0.75?1:-1)};
+tk={tx:tx,ty:ty,T:Math.max(0.75,1.05-0.05*n),res:res,tell:sg(tx)*(Math.random()<0.75?1:-1)};
 turn((them.length+1)+'번째 슛 · 내가 막는다');note('공이 날아올 곳을 눌러 몸을 날리세요. 선생님의 몸 방향이 힌트!');}
 function launchTheirs(){fl={mine:false,tx:tk.tx,ty:tk.ty,T:tk.T,C:0,h:0.25,u:0,res:tk.res,done:false,auto:false};st='fly';stT=0;sfx('hit');shake=0.3;if(mk.tapped&&Math.abs(mk.tx-mk.x)>0.3){mk.dive=true;mk.dir=sg(mk.tx-mk.x);}}
 function keepTap(q){if(!mk||!q)return;mk.tapped=true;mk.tx=Math.max(-GWH+0.2,Math.min(GWH-0.2,q[0]));mk.ty=Math.max(0.5,Math.min(GH-0.2,q[1]));if(st==='fly'){if(!mk.dive)sfx('pick');mk.dive=true;mk.dir=sg(mk.tx-mk.x);}}
@@ -395,7 +395,7 @@ if(fl.mine){if(fl.res==='goal'){us.push(1);banner('골!!',1500);sfx('win');confe
 else{us.push(0);if(fl.res==='save'){banner('막혔다!',1300);sfx('hit');bv.set(s*3.5,2.6,5.5);tech(['"하하! 다 보인다!"','"그 정도 슛으로는 안 된다!"','"같은 쪽만 차면 다 읽힌다!"'][us.length%3],'foe');}
 else if(fl.res==='post'){banner('골대!',1300);tone(900,0,0.25,'triangle',0.1);tone(1350,0,0.3,'triangle',0.06);bv.set(-s*2.5,1.5,6);}
 else{banner('빗나갔다!',1300);sfx('ouch');bv.set(fl.tx/fl.T*0.6,1.5,GZ/fl.T*0.5);}}shake=0.5;}
-else{if(fl.res==='on'){var d=Math.hypot(mk.x-fl.tx,mk.y-fl.ty);if(d<0.85){them.push(0);banner('선방!!',1500);sfx('catch');confetti(70);cheer=1.6;bv.set(s*3,2.8,5);tech('"뭐?! 그걸 막아?!"','best');}
+else{if(fl.res==='on'){var d=Math.hypot(mk.x-fl.tx,(mk.y-fl.ty)*0.6);if(d<1.15){ /* 60차: 막는 범위 넓힘(0.85→1.15, 높이 차이는 덜 따짐) */them.push(0);banner('선방!!',1500);sfx('catch');confetti(70);cheer=1.6;bv.set(s*3,2.8,5);tech('"뭐?! 그걸 막아?!"','best');}
 else{them.push(1);banner('실점…',1300);sfx('ouch');netPulse=1;inGoal=true;bv.set(fl.tx/fl.T*0.25,-0.5,-5);tech('"하하하! 수행평가는 냉정한 법!"','foe');}}
 else{them.push(0);banner(fl.res==='post'?'골대! 살았다!':'선생님 실축!',1500);sfx('catch');cheer=1.2;if(fl.res==='post'){tone(900,0,0.25,'triangle',0.1);bv.set(-s*2.5,1.5,6);}else bv.set(fl.tx/fl.T*0.6,1.5,GZ/fl.T*0.5);tech('"이, 이건 바람 때문이다!"','best');}shake=0.5;}
 hud();st='res';stT=0;turn('');note('');}
@@ -466,7 +466,7 @@ else{tx2=Math.sin(t*2.1)*0.3+(hold?showS*0.45:0);K.x+=(tx2-K.x)*Math.min(1,rdt*6
 tg.position.set(tx2,ty2,GZ+0.3);tg.rotation.set(0,0,-ta);BU.armsP[0].rotation.z=-(0.1+2.6*up);BU.armsP[1].rotation.z=0.1+2.6*up;BU.armsP[0].rotation.x=BU.armsP[1].rotation.x=0;BU.legs[0].rotation.z=-0.16;BU.legs[1].rotation.z=0.16;}
 else{BU.armsP[0].rotation.z=-0.1;BU.armsP[1].rotation.z=0.1;BU.legs[0].rotation.z=BU.legs[1].rotation.z=0;}
 /* 내 골키퍼 */
-if(mk&&(st==='runG'||(fl&&!fl.mine&&(st==='fly'||st==='res')))){if(!(st==='res')){if(!mk.dive){var dx=mk.tx-mk.x,mv=3.6*dt;mk.x+=Math.max(-mv,Math.min(mv,dx));}else{var ddx=mk.tx-mk.x,ddy=mk.ty-mk.y,dd=Math.hypot(ddx,ddy),m2=6.5*dt;if(dd>m2){mk.x+=ddx/dd*m2;mk.y+=ddy/dd*m2;}else{mk.x=mk.tx;mk.y=mk.ty;}mk.dk=Math.min(1,mk.dk+dt*7);}}
+if(mk&&(st==='runG'||(fl&&!fl.mine&&(st==='fly'||st==='res')))){if(!(st==='res')){if(!mk.dive){var dx=mk.tx-mk.x,mv=3.6*dt;mk.x+=Math.max(-mv,Math.min(mv,dx));}else{var ddx=mk.tx-mk.x,ddy=mk.ty-mk.y,dd=Math.hypot(ddx,ddy),m2=8*dt;if(dd>m2){mk.x+=ddx/dd*m2;mk.y+=ddy/dd*m2;}else{mk.x=mk.tx;mk.y=mk.ty;}mk.dk=Math.min(1,mk.dk+dt*7);}}
 else{mk.y=Math.max(0.5,mk.y-rdt*2.5);mk.dk=Math.max(0,mk.dk-rdt*1.5);}
 me.pos.set(mk.x,0,GZ+0.35);me.target.copy(me.pos);me.face=0;}
 ballUpd(dt);}

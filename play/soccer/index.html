@@ -327,11 +327,11 @@ function keeperOf(team){return P[team*6];}if(/dbg/.test(location.hash))window.__
 function take(p){owner=p;passTo=null;bv.set(0,0,0);p.cd=Math.max(p.cd,0.3);p.hold=0;lastTeam=p.team;if(p===me||lastKick===me)labels();if(p===me)sfx('pick');}
 /* ---------- 컴퓨터 판단 ---------- */
 function clampT(v,p){v.x=Math.max(-W+0.6,Math.min(W-0.6,v.x));v.z=Math.max(-L+0.6,Math.min(L-0.6,v.z));}
-/* 50차: 상대 팀(컴퓨터) 난이도 낮춤 — 숫자를 키우면 다시 어려워짐(예전 값: sp 5.6, spBall 5.2, aim 0.115, 태클 거리 1.5·바로, 골키퍼 반응 1.3초·범위 1.3·속도 7.8) */var EZ={sp:4.7,spBall:4.5,aim:0.2,tackR:1.1,tackP:2.2,gkT:0.85,gkR:0.4,gkSp:6.0};
-function gkAI(p,dt){var s=p.team?-1:1,lz=s*(L-1.3),o=p.o;p.sp=5.6;
+/* 50차: 상대 팀(컴퓨터) 난이도 낮춤 — 숫자를 키우면 다시 어려워짐(예전 값: sp 5.6, spBall 5.2, aim 0.115, 태클 거리 1.5·바로, 골키퍼 반응 1.3초·범위 1.3·속도 7.8) */var EZ={sp:4.7,spBall:4.5,aim:0.2,tackR:1.1,tackP:2.2,gkT:0.5,gkR:-0.6,gkSp:4.4,gkBase:4.3,gkRush:4.6,gkRad:0.9,gkH:1.9}; /* 60차: 상대 골키퍼 더 약하게(반응 0.85→0.5초, 몸 날리는 범위 골대 안쪽만, 속도 6→4.4, 잡는 범위 1.3→0.9m·높이 2.5→1.9m) */
+function gkAI(p,dt){var s=p.team?-1:1,lz=s*(L-1.3),o=p.o;p.sp=p.team?EZ.gkBase:5.6;
 if(owner===p){p.hold+=dt;o.target.set(o.pos.x,0,lz);if(p.hold>0.9){var q=pickPass(p,0,-s,0.1);if(q)doPass(p,q,q.ln<2.2||Math.hypot(q.o.pos.x-o.pos.x,q.o.pos.z-o.pos.z)>15);else{kick(p,g1()*4,8,-s*17,null);sfx('throw');}}return;}
 if(!owner&&bv.z*s>4){var tt=(lz-bp.z)/bv.z;if(tt>0&&tt<(p.team?EZ.gkT:1.3)){var px=bp.x+bv.x*tt;if(Math.abs(px)<GW+(p.team?EZ.gkR:1.3)){o.target.set(Math.max(-GW,Math.min(GW,px)),0,lz);p.sp=p.team?EZ.gkSp:8.8;return;}}}
-var gd=Math.hypot(bp.x,bp.z-s*L);if(!owner&&gd<8&&bv.length()<9){o.target.set(bp.x,0,bp.z);p.sp=6.5;return;}
+var gd=Math.hypot(bp.x,bp.z-s*L);if(!owner&&gd<8&&bv.length()<9){o.target.set(bp.x,0,bp.z);p.sp=p.team?EZ.gkRush:6.5;return;}
 o.target.set(Math.max(-GW*0.85,Math.min(GW*0.85,bp.x*0.45)),0,lz);}
 function startTackle(p){p.tack=0.3;p.rolled=false;p.cd=1.25;}
 function ai(p,dt){var s=p.team?-1:1,o=p.o,gz=-s*L,px=o.pos.x,pz=o.pos.z;p.sp=p.team?EZ.sp:5.8;
@@ -423,7 +423,7 @@ for(var i=0;i<12;i++)for(var j=i+1;j<12;j++){var a=P[i].o.pos,b=P[j].o.pos,dx=b.
 if(owner&&owner.gk&&state==='play'){var ko=owner.o.pos;P.forEach(function(q){if(q.team===owner.team)return;var dx=q.o.pos.x-ko.x,dz=q.o.pos.z-ko.z,d=Math.hypot(dx,dz)||0.01;if(d<3){q.o.pos.x=ko.x+dx/d*3;q.o.pos.z=ko.z+dz/d*3;q.o.target.set(q.o.pos.x+dx/d,0,q.o.pos.z+dz/d);clampT(q.o.target);q.o.pos.x=Math.max(-W+0.6,Math.min(W-0.6,q.o.pos.x));q.o.pos.z=Math.max(-L+0.6,Math.min(L-0.6,q.o.pos.z));q.tack=0;}});}
 /* 공 */
 if(owner){var o=owner.o;bp.set(o.pos.x+Math.sin(o.face)*0.62,BR,o.pos.z+Math.cos(o.face)*0.62);bp.x=Math.max(-W+BR,Math.min(W-BR,bp.x));bp.z=Math.max(-L+BR,Math.min(L-BR,bp.z));ball.rotation.x-=dt*owner.sp*1.5;}
-else{ballFree(dt);if(state!=='play')return;var best=null,bd=9;P.forEach(function(p){if(p.stun>0||p.noTake>0)return;var d=Math.hypot(p.o.pos.x-bp.x,p.o.pos.z-bp.z),rad=p.gk?1.3:(p===passTo?1.25:0.9),hh=p.gk?2.5:1.25;if(d<rad&&bp.y<hh&&d<bd){bd=d;best=p;}});
+else{ballFree(dt);if(state!=='play')return;var best=null,bd=9;P.forEach(function(p){if(p.stun>0||p.noTake>0)return;var d=Math.hypot(p.o.pos.x-bp.x,p.o.pos.z-bp.z),rad=p.gk?(p.team?EZ.gkRad:1.3):(p===passTo?1.25:0.9),hh=p.gk?(p.team?EZ.gkH:2.5):1.25;if(d<rad&&bp.y<hh&&d<bd){bd=d;best=p;}});
 if(best){var sp=bv.length();if(best.gk){var s=best.team?-1:1;if(bv.z*s>6){window.__st[4+best.team]++;}if(sp>20&&Math.random()<0.3){bv.set(bv.x*0.3+g1()*3,3.5,-bv.z*0.35);best.noTake=0.4;sfx('hit');}else{take(best);if(sp>12){sfx('catch');if(best.team===1)tech('골키퍼에게 막혔다!','foe');else tech('우리 골키퍼 선방!','best');}}}
 else if(sp>17&&best!==passTo&&lastKick&&lastKick.team!==best.team){bv.set(bv.x*-0.25+g1()*2,2.5,bv.z*-0.25+g1()*2);best.noTake=0.35;sfx('hit');}else take(best);}}}
 function ballFree(dt,noGoal){if(bp.y>BR+0.01||bv.y>0)bv.y-=G*dt;bp.addScaledVector(bv,dt);if(bp.y<BR){bp.y=BR;if(bv.y<-2.5){bv.y*=-0.5;}else bv.y=0;}
