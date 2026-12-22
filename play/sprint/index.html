@@ -108,6 +108,11 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #sta b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:13px;font-weight:normal;color:var(--ink);z-index:2}
 #sta.low{animation:bob .5s ease-in-out infinite}
 #db{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(250px + env(safe-area-inset-bottom));display:none;font-size:24px;padding:12px 26px;background:#ef6a5e;color:#fff;animation:bob .8s ease-in-out infinite;touch-action:none;z-index:3}
+/* 61차: 왼발=화면 왼쪽 끝(왼손), 오른발=오른쪽 끝(오른손). 예전엔 세로로 쌓여 오른쪽에 몰려 있었음 */
+#pad{flex-direction:row;justify-content:space-between;align-items:flex-end;gap:24px;padding:0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
+#pad .btn{flex:0 1 42%;max-width:230px;min-width:0;height:124px}
+#sta{bottom:calc(158px + env(safe-area-inset-bottom))}#db{bottom:calc(194px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:520px){#pad .btn{flex:0 1 27%;height:116px}#sta{bottom:calc(22px + env(safe-area-inset-bottom));width:34vw}#db{bottom:calc(58px + env(safe-area-inset-bottom))}}
 </style>
 <div id="pop"></div><div id="prog"><i></i><i></i><i></i><i></i><b>결승</b></div>
 <div id="nx"></div>
