@@ -39,7 +39,7 @@ var KEYS_NEED=3;
    비치 배구는 넣지 않음(사용자 결정). 위의 DOORS 는 더 이상 쓰지 않음(예전 기록용). */
 var DOOR_POOL=['volleyball','dodgeball','curling','tennis','soccer','bobsled','penalty','archery','sprint','freethrow','hurdles','dodge-survival','snow-zone','climbing'];
 /* 미니게임: 복도 아케이드 벽·보스전 대기 퀴즈에서 무작위로 하나 (문 앞·보스전 부위 게임에는 안 나옴) */
-var MINI=['hellfire-seesaw','snowball-fight','ball-collect','tag-teacher','bean-shop','zombie-hall'];
+var MINI=['hellfire-seesaw','snowball-fight','ball-collect','tag-teacher','zombie-hall']; /* 57차: 붕어빵 타이쿤(bean-shop) 뺌 — 교사 「게임 해 보기」에는 남음 */
 var TEAMS=[null,{n:'1팀',c:'r',h:'#ef6a5e'},{n:'2팀',c:'b',h:'#4c8fe6'},{n:'3팀',c:'g',h:'#4cb87a'},{n:'4팀',c:'p',h:'#8f74dc'},{n:'5팀',c:'y',h:'#f2b632'}];
 function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
 function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);}
